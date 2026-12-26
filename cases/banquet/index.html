@@ -3,17 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>散席之前｜消失的尾牙頭獎</title>
-<link rel="stylesheet" href="style.css?v=6">
-<script src="script.js?v=6" defer></script>
+<title>散席之前｜消失的尾牙頭獎 v14 旗艦深度推理版</title>
+<link rel="stylesheet" href="style.css?v=7">
+<script src="script.js?v=7" defer></script>
   <meta name="robots" content="noindex, nofollow">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="theme-color" content="#0b0e14">
+  <link rel="icon" href="../../icons/icon-180.png">
   <link rel="apple-touch-icon" href="../../icons/icon-180.png">
 </head>
 <body>
-<main id="stage" aria-label="松月廳保全室真人互動電影畫面">
+<main id="stage" aria-label="松月廳全寫實多房間推理畫面">
   <div id="backdrop">
     <img id="img-room" class="scene-img active" src="room.jpg" alt="松月廳保全室第一人稱實景">
     <img id="img-laochen" class="scene-img" src="laochen.jpg" alt="前班保全老陳">
@@ -26,65 +27,113 @@
     <img id="img-mailbox" class="scene-img" src="stage2_mailbox.jpg" alt="舞台右側傾倒時光信箱的周柏翰">
     <img id="img-goldbar" class="scene-img" src="finale_goldbar.jpg" alt="牛皮信封裡黏著紅絨細毛的 0716 金條">
   </div>
-  <div class="vignette"></div>
+  <div id="scene-fade" aria-hidden="true"></div>
+  <div class="vignette" aria-hidden="true"></div>
   <div class="grain" aria-hidden="true"></div>
 
-  <!-- 2.5D 保全室實景可互動熱點 -->
-  <div id="hotspots" hidden>
-    <button type="button" class="hotspot" data-obj="簿" style="left:44%;top:77%">
-      <span class="dot"></span><span class="tag">晚班值班簿</span>
-    </button>
-    <button type="button" class="hotspot" data-obj="機" style="left:72%;top:75%">
-      <span class="dot"></span><span class="tag">對講機</span>
-    </button>
-    <button type="button" class="hotspot" data-obj="台" style="left:59%;top:35%">
-      <span class="dot"></span><span class="tag">宴會廳轉播</span>
-    </button>
-    <button type="button" class="hotspot" data-obj="錄" style="left:82%;top:43%">
-      <span class="dot"></span><span class="tag">後門監視器</span>
-    </button>
-  </div>
+  <!-- 動態多房間實景可互動熱點（由 script.js 依目前房間渲染） -->
+  <div id="hotspots" hidden></div>
+
+  <!-- 第二幕：20:09:12 玻璃反光親手抓破綻層 -->
   <div id="spot-layer" hidden>
     <div id="spot-banner">🔍 親手抓破綻：別看旁白，直接點畫面中 20:09:12 出現可疑身影的位置！</div>
-    <button type="button" id="spot-target" aria-label="點選左側玻璃反光裡的異常身影" style="left:20%;top:22%;width:22%;height:48%"></button>
+    <button type="button" id="spot-target" aria-label="點選左側玻璃反光裡的異常身影" style="left:19%;top:20%;width:24%;height:52%"></button>
     <div id="spot-msg" hidden></div>
   </div>
 </main>
 
+<!-- 頂部狀態列：地點、時間、信任值、地圖、筆記本、靜音、演出控制與選單 -->
 <header>
-  <div><b>松月廳</b>　<span id="loc">保全室</span> <span id="time">20:27</span></div>
-  <nav>
+  <div class="hud-left">
+    <span class="brand">松月廳</span>
+    <span id="loc">保全室</span>
+    <span id="time">20:27</span>
+    <span id="trust-badge" class="trust-badge" title="現場信任值（歸零將遭撤職）" hidden>❤️❤️❤️ 3/3</span>
+  </div>
+  <nav aria-label="值班工具列">
+    <button type="button" id="btn-map" hidden title="開啟松月廳平面地圖">🗺️ 地圖</button>
+    <button type="button" id="btn-notebook" hidden title="開啟辦案筆記本">📓 筆記 <span id="nb-count" class="badge">0/10</span></button>
     <button type="button" id="mute" title="開關音效與配音">🔊 有聲</button>
     <button type="button" id="next-line" hidden>下一句 →</button>
-    <button type="button" id="skip" hidden>跳過演出</button>
-    <button type="button" id="pause" hidden>暫停 Ⅱ</button>
+    <button type="button" id="skip" hidden>跳過</button>
+    <button type="button" id="pause" hidden title="系統選單與結局圖鑑">☰ 選單</button>
   </nav>
 </header>
 
+<!-- 封面 -->
 <section id="cover">
-  <small>散席之前　·　完整三幕交互懸疑</small>
+  <small>散席之前 v14　·　旗艦深度推理多結局版</small>
   <h1>消失的<br>尾牙頭獎</h1>
-  <p>距離開獎還有一分鐘。<br>老陳指著你八點簽名的那一欄。</p>
-  <button type="button" id="start">開始值班　 →</button>
-  <p class="fine">真人電影寫實互動　·　全三幕完整結局　·　全程語音與音效</p>
+  <p>五處現場自由搜查 · 雙證據當面拆穿 · 四大分支結局。<br>距離開獎還有一分鐘，老陳指著你八點簽名的那一欄。</p>
+  <div class="cover-actions">
+    <button type="button" id="start">開始值班　 →</button>
+    <button type="button" id="cover-continue" hidden>⏯️ 讀取分歧存檔</button>
+    <button type="button" id="cover-endings" hidden>🔀 結局圖鑑 (<span id="cover-end-count">0/4</span>)</button>
+  </div>
+  <p class="fine">全寫實多房間自由探索　·　58 句台灣實境配音　·　本機離線可玩</p>
 </section>
 
+<!-- 電影字幕列 -->
 <div id="caption" aria-live="polite" hidden>
   <strong id="who"></strong>
   <span id="line"></span>
 </div>
 
+<!-- 底部狀態與選配提示列（不發光劇透，卡關才點提示） -->
 <footer id="foot" hidden>
   <div id="hint"></div>
-  <button type="button" id="act"></button>
-  <button type="button" id="guide">找目標</button>
+  <div class="foot-actions">
+    <button type="button" id="act" hidden></button>
+    <button type="button" id="btn-tip" title="卡關時查看模糊方向提示">💡 提示</button>
+  </div>
 </footer>
 
+<!-- 半透明右側抽屜：辦案筆記本 -->
+<aside id="notebook-drawer" aria-label="辦案筆記本" hidden>
+  <div class="drawer-head">
+    <div>
+      <small>松月廳晚班搜查紀錄</small>
+      <h3>📓 辦案筆記本 (<span id="nb-drawer-count">0/10</span>)</h3>
+    </div>
+    <button type="button" id="nb-close" class="icon-btn" aria-label="關閉筆記本">✕ 關閉</button>
+  </div>
+  <p class="drawer-sub">自動收錄現場物證與口供（含部分無關雜訊，對質時請自行篩選互證的兩條證據）。</p>
+  <div id="nb-list" class="nb-list"></div>
+</aside>
+
+<!-- 半透明彈層：松月廳平面小地圖 -->
+<aside id="map-drawer" aria-label="松月廳現場地圖" hidden>
+  <div class="drawer-head">
+    <div>
+      <small>自由切換已解鎖現場</small>
+      <h3>🗺️ 松月廳平面地圖</h3>
+    </div>
+    <button type="button" id="map-close" class="icon-btn" aria-label="關閉地圖">✕ 關閉</button>
+  </div>
+  <p class="drawer-sub">隨三幕進度解鎖新現場，隨時可來回翻查證物與補問口供。</p>
+  <div id="map-grid" class="map-grid"></div>
+</aside>
+
+<!-- 主互動對話／證據／監控／校時／雙證據對質對話框 -->
 <dialog id="panel" aria-labelledby="title">
-  <small id="source"></small>
+  <div class="panel-top">
+    <small id="source"></small>
+    <button type="button" id="panel-nb-toggle" class="mini-nb-btn" hidden>📓 翻看筆記本</button>
+  </div>
   <h2 id="title"></h2>
+
+  <!-- 對話框內嵌筆記本速查抽屜（對質或推理時一鍵展開，不用退出死背時間） -->
+  <section id="inline-nb" hidden>
+    <div class="inline-nb-head">
+      <strong>已收錄證據速查</strong>
+      <button type="button" id="inline-nb-close" class="mini-close-btn">收合</button>
+    </div>
+    <div id="inline-nb-list" class="inline-nb-list"></div>
+  </section>
+
   <div id="detail"></div>
 
+  <!-- 監視器／錄影亭動態回放（含手機微調大按鈕） -->
   <section id="video" hidden>
     <div class="feed">
       <canvas id="film" width="896" height="504"></canvas>
@@ -95,20 +144,45 @@
       <button type="button" id="toggle">播放</button>
       <input id="seek" aria-label="錄影時間軸" type="range" min="0" max="8" step="0.05" value="0">
     </div>
+    <div class="nudge-row" aria-label="時間軸微調按鈕">
+      <button type="button" class="nudge-btn" data-nudge="-1">-1.0s</button>
+      <button type="button" class="nudge-btn" data-nudge="-0.2">-0.2s</button>
+      <button type="button" class="nudge-btn" data-nudge="0.2">+0.2s</button>
+      <button type="button" class="nudge-btn" data-nudge="1">+1.0s</button>
+    </div>
   </section>
 
+  <!-- 磅秤校時（含手機單手微調大按鈕） -->
   <section id="sync" hidden>
-    <div class="bar">
+    <div class="bar sync-clocks">
       <div>大廳報時<b>19:50:00</b></div>
       <div>磅秤校正<b id="clock">19:54:20</b></div>
     </div>
     <label for="offset" id="delta">往前調 0 分 0 秒</label>
     <input type="range" min="0" max="480" step="10" id="offset" value="0">
+    <div class="nudge-row" aria-label="磅秤秒數微調按鈕">
+      <button type="button" class="sync-nudge-btn" data-sync="-60">-60s</button>
+      <button type="button" class="sync-nudge-btn" data-sync="-10">-10s</button>
+      <button type="button" class="sync-nudge-btn" data-sync="10">+10s</button>
+      <button type="button" class="sync-nudge-btn" data-sync="60">+60s</button>
+    </div>
     <output id="check" aria-live="polite"></output>
     <div id="result"></div>
   </section>
 
+  <!-- 雙證據對質勾選面板 -->
+  <section id="confront-box" hidden>
+    <div class="confront-meta">
+      <span id="confront-trust">信任值：❤️❤️❤️ 3/3</span>
+      <span id="confront-picked">已選證據：0 / 2</span>
+    </div>
+    <div id="confront-list" class="confront-list"></div>
+    <div id="confront-feedback" class="confront-feedback" hidden></div>
+  </section>
+
+  <!-- 紙條／磅單／門禁表／結局流程圖／真相檔案室容器 -->
   <div id="receipt" hidden></div>
+  <div id="extra-view" hidden></div>
   <div id="actions"></div>
 </dialog>
 
@@ -139,6 +213,9 @@
   }
   #spot-banner{
     top:calc(env(safe-area-inset-top, 0px) + 96px) !important;
+  }
+  #notebook-drawer, #map-drawer{
+    padding-top:calc(env(safe-area-inset-top, 0px) + 46px) !important;
   }
   /* 修正 iOS Safari 自動 focus / 黏滯 hover 導致的黃底淺黃字低對比問題 */
   #start, #start:hover, #start:focus, #start:focus-visible, #start:active,

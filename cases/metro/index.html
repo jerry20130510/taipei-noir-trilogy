@@ -4,11 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>最後一班捷運：末班車的遺失公事包</title>
-  <link rel="stylesheet" href="style.css?v=6">
+  <link rel="stylesheet" href="style.css?v=7">
   <meta name="robots" content="noindex, nofollow">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="theme-color" content="#0b0e14">
+  <link rel="icon" href="../../icons/icon-180.png">
   <link rel="apple-touch-icon" href="../../icons/icon-180.png">
 </head>
 <body>
@@ -85,7 +86,7 @@
     <div id="actions"></div>
   </dialog>
 
-  <script src="script.js?v=6"></script>
+  <script src="script.js?v=7"></script>
 
 <!-- PWA 手機體驗補強：防繞過檢查＋iPhone 首次觸控解鎖音效＋返回合輯浮動鈕 -->
 <script>
@@ -112,6 +113,9 @@
   }
   #spot-banner{
     top:calc(env(safe-area-inset-top, 0px) + 96px) !important;
+  }
+  #notebook-drawer, #map-drawer{
+    padding-top:calc(env(safe-area-inset-top, 0px) + 46px) !important;
   }
   /* 修正 iOS Safari 自動 focus / 黏滯 hover 導致的黃底淺黃字低對比問題 */
   #start, #start:hover, #start:focus, #start:focus-visible, #start:active,
