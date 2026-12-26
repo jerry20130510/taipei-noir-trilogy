@@ -1,23 +1,25 @@
 /* ==========================================================================
-   散席之前｜消失的尾牙頭獎 v15（6 關流暢密室故事版）
-   手機優先 · 高對比度（>=7:1）· PWA 安全區防遮擋
+   散席之前｜消失的尾牙頭獎 v16（真實密室逃脫・道具連鎖故事版）
+   手機優先 · 高對比度（>=7:1）· PWA 安全區防遮擋 · 底部常駐 4 格道具欄
    ========================================================================== */
 
 :root {
   --bg: #0b0d12;
   --surface: #141821;
   --surface-2: #1c2230;
-  --border: #2e3748;
+  --border: #313b4f;
   --text: #f8fafc;
   --text-muted: #cbd5e1;
   --gold: #f5c451;
-  --gold-hover: #ffda75;
-  --gold-ink: #0e1015;
-  --green-bg: #0f5c2e;
+  --gold-hover: #ffdb7d;
+  --gold-ink: #0b0d12;
+  --green-bg: #14532d;
+  --green-hover: #166534;
   --green-bright: #4ade80;
   --red-bg: #991b1b;
+  --red-hover: #b91c1c;
   --red-bright: #f87171;
-  --cyan-bright: #38bdf8;
+  --uv-glow: #a855f7;
   --radius: 14px;
   --header-offset: calc(env(safe-area-inset-top, 0px) + 44px);
 }
@@ -48,20 +50,21 @@ img {
 }
 
 /* ==========================================================================
-   頂部固定進度列（嚴守 PWA 左上角 ← 合輯 安全距離）
+   頂部固定進度列（嚴守 PWA 左上角 ← 合輯 安全區與實心背板規範）
    ========================================================================== */
 .topbar {
   position: fixed;
   top: var(--header-offset);
   left: 0;
   right: 0;
-  z-index: 50;
-  background: rgba(11, 13, 18, 0.94);
+  z-index: 60;
+  background: rgba(11, 13, 18, 0.96);
   backdrop-filter: blur(10px);
-  border-top: 1px solid rgba(245, 196, 81, 0.22);
+  border-top: 1px solid rgba(245, 196, 81, 0.25);
   border-bottom: 1px solid var(--border);
 }
-/* 實心深色背板填滿頂部安全區（y=0~44px），防止捲動文字穿透至 ← 合輯 下方 */
+
+/* 實心深色背板填滿頂部安全區，徹底防止捲動文字穿透至 ← 合輯 下方 */
 .topbar::before {
   content: "";
   position: absolute;
@@ -92,26 +95,25 @@ img {
 }
 
 .stage-pill {
-  font-size: 0.88rem;
-  font-weight: 700;
+  font-size: 0.9rem;
+  font-weight: 800;
   color: var(--gold);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  letter-spacing: 0.02em;
 }
 
 .progress-track {
   display: grid;
-  grid-template-columns: repeat(6, 1fr);
-  gap: 4px;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
   height: 6px;
 }
 
 .prog-seg {
-  background: #273042;
+  background: #283246;
   border-radius: 999px;
-  transition: background-color 0.25s ease, transform 0.25s ease;
+  transition: background-color 0.25s ease;
 }
 
 .prog-seg.done {
@@ -138,17 +140,21 @@ header nav button {
 }
 
 /* ==========================================================================
-   主容器
+   主容器（當底部常駐道具欄開啟時自動增加下邊距）
    ========================================================================== */
 .app-shell {
   max-width: 720px;
   margin: 0 auto;
-  padding: calc(var(--header-offset) + 74px) 14px calc(env(safe-area-inset-bottom, 0px) + 28px);
+  padding: calc(var(--header-offset) + 74px) 14px calc(env(safe-area-inset-bottom, 0px) + 32px);
   min-height: 100dvh;
 }
 
+.app-shell.with-dock {
+  padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 168px);
+}
+
 .view {
-  animation: fadeSlideIn 0.28s ease;
+  animation: fadeSlideIn 0.26s ease;
 }
 
 @keyframes fadeSlideIn {
@@ -157,121 +163,161 @@ header nav button {
 }
 
 /* ==========================================================================
-   高對比度按鈕系統（全狀態鎖死，對比度 >= 7:1，絕無黃底淺字）
+   高對比按鈕系統（normal / hover / focus / focus-visible / active 全鎖死，對比度 >= 7:1）
    ========================================================================== */
 button {
   font-family: inherit;
-  font-weight: 700;
   cursor: pointer;
   border-radius: 11px;
   min-height: 44px;
-  border: 2px solid transparent;
-  transition: transform 0.1s ease, background-color 0.15s ease, border-color 0.15s ease;
-  touch-action: manipulation;
+  font-weight: 700;
+  transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease;
 }
 
 button:active {
-  transform: scale(0.97);
+  transform: scale(0.98);
 }
 
-/* 主行動金色按鈕：暖金底 + 極深黑字（對比度 ~11.9:1） */
+/* 金底黑字按鈕（對比度 ~11.8:1） */
 .btn-gold,
 .btn-gold:hover,
 .btn-gold:focus,
 .btn-gold:focus-visible,
 .btn-gold:active {
-  background-color: #f5c451;
-  color: #0e1015;
-  -webkit-text-fill-color: #0e1015;
-  border-color: #ffe394;
+  background: var(--gold);
+  color: var(--gold-ink);
+  -webkit-text-fill-color: var(--gold-ink);
+  border: 2px solid #fde68a;
+  padding: 10px 16px;
+  font-size: 0.98rem;
 }
-
 .btn-gold:hover,
 .btn-gold:focus-visible {
-  background-color: #ffda75;
-  color: #0b0d12;
-  -webkit-text-fill-color: #0b0d12;
+  background: var(--gold-hover);
   outline: 2px solid #ffffff;
   outline-offset: 2px;
 }
 
-.btn-gold:active {
-  background-color: #e5b23a;
-  color: #0b0d12;
-  -webkit-text-fill-color: #0b0d12;
-}
-
-/* 次要深色按鈕：深墨藍底 + 純白字（對比度 ~14.3:1） */
+/* 深底白字按鈕（對比度 ~13.4:1） */
 .btn-dark,
 .btn-dark:hover,
 .btn-dark:focus,
 .btn-dark:focus-visible,
 .btn-dark:active {
-  background-color: #1e2533;
+  background: #1e2636;
   color: #ffffff;
   -webkit-text-fill-color: #ffffff;
-  border-color: #4b5870;
+  border: 2px solid #475569;
+  padding: 10px 14px;
+  font-size: 0.94rem;
 }
-
 .btn-dark:hover,
 .btn-dark:focus-visible {
-  background-color: #2b3549;
-  color: #ffffff;
-  -webkit-text-fill-color: #ffffff;
-  border-color: #f5c451;
-  outline: 2px solid #f5c451;
+  background: #2b364d;
+  border-color: var(--gold);
+  outline: 2px solid var(--gold);
   outline-offset: 2px;
 }
 
-.btn-dark:active {
-  background-color: #151b26;
+/* 提示按鈕（靛藍深底純白字，對比度 > 9:1） */
+.btn-hint,
+.btn-hint:hover,
+.btn-hint:focus,
+.btn-hint:focus-visible,
+.btn-hint:active {
+  background: #1e3a8a;
   color: #ffffff;
   -webkit-text-fill-color: #ffffff;
+  border: 2px solid #60a5fa;
+  padding: 8px 14px;
+  font-size: 0.9rem;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.btn-hint:hover,
+.btn-hint:focus-visible {
+  background: #1d4ed8;
+  outline: 2px solid #93c5fd;
+  outline-offset: 2px;
 }
 
-/* 鍵盤與微調大鈕：深炭灰底 + 純白字（對比度 ~15.5:1） */
+/* 綠底白字按鈕（對比度 ~8.9:1） */
+.btn-green,
+.btn-green:hover,
+.btn-green:focus,
+.btn-green:focus-visible,
+.btn-green:active {
+  background: var(--green-bg);
+  color: #ffffff;
+  -webkit-text-fill-color: #ffffff;
+  border: 2px solid #4ade80;
+  padding: 12px 18px;
+  font-size: 1rem;
+}
+.btn-green:hover,
+.btn-green:focus-visible {
+  background: var(--green-hover);
+  outline: 2px solid #86efac;
+  outline-offset: 2px;
+}
+
+/* 紅底白字警報按鈕（對比度 ~7.6:1） */
+.btn-red,
+.btn-red:hover,
+.btn-red:focus,
+.btn-red:focus-visible,
+.btn-red:active {
+  background: var(--red-bg);
+  color: #ffffff;
+  -webkit-text-fill-color: #ffffff;
+  border: 2px solid #fca5a5;
+  padding: 12px 18px;
+  font-size: 1rem;
+}
+.btn-red:hover,
+.btn-red:focus-visible {
+  background: var(--red-hover);
+  outline: 2px solid #fecaca;
+  outline-offset: 2px;
+}
+
+/* 密碼盤按鍵（深底純白字） */
 .btn-pad,
 .btn-pad:hover,
 .btn-pad:focus,
 .btn-pad:focus-visible,
 .btn-pad:active {
-  background-color: #19202e;
+  background: #1a2130;
   color: #ffffff;
   -webkit-text-fill-color: #ffffff;
-  border-color: #3f4c64;
-  font-size: 1.05rem;
+  border: 2px solid #475569;
+  font-size: 1.15rem;
+  font-weight: 800;
+  min-height: 48px;
 }
-
 .btn-pad:hover,
 .btn-pad:focus-visible {
-  background-color: #283349;
-  color: #ffffff;
-  -webkit-text-fill-color: #ffffff;
-  border-color: #f5c451;
-  outline: 2px solid #f5c451;
+  background: #273248;
+  border-color: var(--gold);
+  outline: 2px solid var(--gold);
   outline-offset: 1px;
 }
 
-.btn-pad:active {
-  background-color: #0f141e;
-  color: #ffffff;
-  -webkit-text-fill-color: #ffffff;
-}
-
 .btn-xl {
-  min-height: 54px;
-  font-size: 1.08rem;
-  padding: 12px 20px;
+  width: 100%;
+  min-height: 52px;
+  font-size: 1.04rem;
 }
 
 .btn-lg {
-  min-height: 50px;
-  font-size: 1rem;
-  padding: 10px 18px;
+  width: 100%;
+  min-height: 48px;
 }
 
-.btn-full {
-  width: 100%;
+.btn-sm {
+  min-height: 44px;
+  padding: 6px 12px;
+  font-size: 0.88rem;
 }
 
 /* ==========================================================================
@@ -279,435 +325,876 @@ button:active {
    ========================================================================== */
 .cover-hero {
   position: relative;
-  border-radius: 18px;
+  border-radius: var(--radius);
   overflow: hidden;
-  border: 1px solid rgba(245, 196, 81, 0.35);
-  min-height: 74dvh;
-  display: flex;
-  align-items: flex-end;
-  background: #10131a;
+  border: 1px solid var(--border);
+  background: var(--surface);
 }
 
-.cover-bg {
-  position: absolute;
-  inset: 0;
+.cover-img {
   width: 100%;
-  height: 100%;
+  aspect-ratio: 16 / 10;
   object-fit: cover;
-  filter: brightness(0.62) contrast(1.06);
+  filter: brightness(0.58);
 }
 
-.cover-scrim {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(180deg, rgba(11,13,18,0.2) 0%, rgba(11,13,18,0.75) 55%, rgba(11,13,18,0.97) 100%);
-}
-
-.cover-content {
+.cover-overlay {
   position: relative;
-  z-index: 2;
-  padding: 26px 20px 24px;
-  width: 100%;
+  padding: 20px 18px 22px;
+  background: linear-gradient(180deg, rgba(11, 13, 18, 0.25) 0%, #111622 45%);
+  margin-top: -68px;
 }
 
-.cover-kicker {
-  margin: 0 0 8px;
-  font-size: 0.85rem;
-  font-weight: 700;
-  color: var(--gold);
-  letter-spacing: 0.08em;
+.badge-gold {
+  display: inline-block;
+  background: rgba(245, 196, 81, 0.16);
+  color: #fde68a;
+  border: 1px solid rgba(245, 196, 81, 0.55);
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 800;
+  margin-bottom: 10px;
 }
 
-.cover-title {
-  margin: 0;
-  font-size: 2.35rem;
-  line-height: 1.15;
-  letter-spacing: 0.06em;
+#cover-title {
+  margin: 0 0 10px;
+  font-size: 1.85rem;
+  line-height: 1.2;
   color: #ffffff;
 }
 
-.cover-sub {
-  margin: 4px 0 14px;
-  font-size: 1.15rem;
-  font-weight: 700;
-  color: #fde68a;
+.title-sub {
+  font-size: 1.25rem;
+  color: var(--gold);
 }
 
 .cover-lead {
-  margin: 0 0 20px;
-  font-size: 0.98rem;
-  color: #e2e8f0;
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.96rem;
+}
+
+.cover-features {
+  display: grid;
+  gap: 10px;
+  margin: 14px 0 18px;
+}
+
+.feat-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px 14px;
+}
+
+.feat-icon {
+  font-size: 1.5rem;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.feat-card strong {
+  display: block;
+  color: #ffffff;
+  font-size: 0.96rem;
+  margin-bottom: 2px;
+}
+
+.feat-card p {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.88rem;
 }
 
 .cover-actions {
-  display: flex;
-  flex-direction: column;
+  display: grid;
   gap: 10px;
 }
 
-.cover-hint {
-  margin: 14px 0 0;
-  font-size: 0.82rem;
-  color: var(--text-muted);
-  text-align: center;
-}
-
 /* ==========================================================================
-   故事演出視圖
+   故事演出播放器
    ========================================================================== */
-.scene-stage {
+.story-frame {
   position: relative;
-  border-radius: 16px;
+  border-radius: var(--radius);
   overflow: hidden;
   border: 1px solid var(--border);
-  background: #000;
+  background: #07090e;
+  margin-bottom: 12px;
+}
+
+.story-img {
+  width: 100%;
   aspect-ratio: 16 / 10;
-  max-height: 46dvh;
-  width: 100%;
-}
-
-.scene-stage-compact {
-  aspect-ratio: 16 / 9;
-  max-height: 36dvh;
-}
-
-.scene-img {
-  width: 100%;
-  height: 100%;
   object-fit: cover;
-  transition: opacity 0.35s ease, transform 4.5s ease;
 }
 
-.scene-img.zoom-in {
-  transform: scale(1.06);
+.story-img.zoom-in {
+  animation: slowPush 6s ease-out forwards;
 }
 
-.scene-vignette {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: linear-gradient(180deg, rgba(0,0,0,0.45) 0%, transparent 32%, transparent 68%, rgba(11,13,18,0.85) 100%);
+@keyframes slowPush {
+  from { transform: scale(1); }
+  to   { transform: scale(1.06); }
 }
 
-.scene-meta {
+.story-meta {
   position: absolute;
   top: 10px;
   left: 10px;
-  right: 10px;
   display: flex;
-  align-items: center;
-  gap: 8px;
   flex-wrap: wrap;
+  gap: 6px;
 }
 
-.scene-badge {
-  background: rgba(11, 13, 18, 0.88);
-  color: var(--gold);
+.meta-chip {
+  background: rgba(11, 13, 18, 0.86);
+  color: #fde68a;
   border: 1px solid rgba(245, 196, 81, 0.45);
-  padding: 3px 10px;
+  padding: 3px 9px;
   border-radius: 999px;
-  font-size: 0.82rem;
+  font-size: 0.78rem;
   font-weight: 700;
-  font-variant-numeric: tabular-nums;
-}
-
-.scene-loc {
-  background: rgba(11, 13, 18, 0.82);
-  color: #f1f5f9;
-  padding: 3px 10px;
-  border-radius: 999px;
-  font-size: 0.82rem;
-  font-weight: 600;
 }
 
 .voice-indicator {
   position: absolute;
   bottom: 10px;
   right: 10px;
-  background: rgba(11, 13, 18, 0.88);
-  border: 1px solid rgba(245, 196, 81, 0.5);
-  color: var(--gold);
+  background: rgba(20, 83, 45, 0.92);
+  color: #ffffff;
+  border: 1px solid #4ade80;
   padding: 4px 10px;
   border-radius: 999px;
   font-size: 0.78rem;
   font-weight: 700;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
 }
 
-.voice-indicator .bar {
-  width: 3px;
-  height: 11px;
-  background: var(--gold);
-  border-radius: 2px;
-  animation: waveBar 0.8s ease-in-out infinite;
-}
-
-.voice-indicator .bar:nth-child(2) { animation-delay: 0.18s; }
-.voice-indicator .bar:nth-child(3) { animation-delay: 0.36s; }
-
-@keyframes waveBar {
-  0%, 100% { transform: scaleY(0.35); }
-  50% { transform: scaleY(1); }
-}
-
-.dialogue-panel {
-  margin-top: 12px;
+.story-box {
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 16px;
+  border-radius: var(--radius);
   padding: 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
 }
 
-.dialogue-head {
+.story-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
+  margin-bottom: 10px;
 }
 
 .speaker-tag {
   display: inline-block;
-  padding: 4px 12px;
+  padding: 4px 10px;
   border-radius: 8px;
-  font-size: 0.88rem;
+  font-size: 0.86rem;
   font-weight: 800;
-  background: #273142;
-  color: #ffffff;
-  border-left: 4px solid var(--gold);
 }
 
-.speaker-laochen { border-left-color: #f5c451; }
-.speaker-chair   { border-left-color: #f87171; }
-.speaker-jialing { border-left-color: #38bdf8; }
-.speaker-zhou    { border-left-color: #c084fc; }
-.speaker-host    { border-left-color: #fb923c; }
-.speaker-you     { border-left-color: #4ade80; }
+.speaker-laochen { background: #422006; color: #fde68a; border: 1px solid #d97706; }
+.speaker-you     { background: #0c4a6e; color: #e0f2fe; border: 1px solid #38bdf8; }
+.speaker-host    { background: #4c1d95; color: #f3e8ff; border: 1px solid #a855f7; }
+.speaker-chair   { background: #7f1d1d; color: #fee2e2; border: 1px solid #f87171; }
+.speaker-jialing { background: #14532d; color: #dcfce7; border: 1px solid #4ade80; }
+.speaker-zhou    { background: #3f1d2e; color: #fbcfe8; border: 1px solid #f472b6; }
 
-.line-counter {
-  font-size: 0.82rem;
+.story-counter {
+  font-size: 0.84rem;
   color: var(--text-muted);
-  font-variant-numeric: tabular-nums;
+  font-weight: 700;
 }
 
-.dialogue-text {
-  margin: 0;
-  min-height: 76px;
-  font-size: 1.08rem;
+.story-text {
+  margin: 0 0 16px;
+  font-size: 1.06rem;
   line-height: 1.65;
   color: #ffffff;
-  font-weight: 500;
+  min-height: 3.4em;
 }
 
-.dialogue-actions {
-  display: grid;
-  grid-template-columns: auto 1fr;
+.story-controls {
+  display: flex;
   gap: 10px;
+  align-items: center;
 }
 
-.btn-auto {
-  padding: 0 14px;
-  font-size: 0.86rem;
-  white-space: nowrap;
-}
-
-.btn-next {
-  font-size: 1.02rem;
-  padding: 0 18px;
+.btn-story-next {
+  flex: 1;
 }
 
 /* ==========================================================================
-   通用謎題外框
+   密室探索共用區塊與場景熱點（像《紙嫁衣》《鏽湖》）
    ========================================================================== */
-.view-puzzle {
+.room-header {
   display: flex;
-  flex-direction: column;
-  gap: 14px;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
 }
 
-.puzzle-header {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-left: 4px solid var(--gold);
-  border-radius: var(--radius);
-  padding: 14px 16px;
-}
-
-.puzzle-tag {
+.room-badge {
   display: inline-block;
   font-size: 0.8rem;
   font-weight: 800;
   color: var(--gold);
-  letter-spacing: 0.04em;
-  margin-bottom: 4px;
+  margin-bottom: 2px;
 }
 
-.puzzle-title {
-  margin: 0 0 6px;
-  font-size: 1.25rem;
+.room-header h2 {
+  margin: 0;
+  font-size: 1.24rem;
   color: #ffffff;
 }
 
-.puzzle-desc {
-  margin: 0;
-  font-size: 0.94rem;
-  color: var(--text-muted);
+.clue-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 8px 10px;
+  margin-bottom: 10px;
+  font-size: 0.82rem;
 }
 
-.feedback-msg {
-  margin: 0;
-  min-height: 24px;
-  font-size: 0.94rem;
+.clue-strip-label {
+  color: var(--gold);
+  font-weight: 800;
+}
+
+.clue-chip {
+  background: #1f2937;
+  color: #cbd5e1;
+  border: 1px solid #475569;
+  padding: 2px 8px;
+  border-radius: 999px;
   font-weight: 700;
-  color: #fde68a;
-  text-align: center;
 }
 
-.feedback-msg.error { color: #fca5a5; }
-.feedback-msg.ok    { color: #86efac; }
-
-/* 震動動畫（答錯回饋） */
-.shake {
-  animation: shakeX 0.36s ease;
+.clue-chip.found {
+  background: #14532d;
+  color: #ffffff;
+  border-color: #4ade80;
 }
 
-@keyframes shakeX {
-  0%, 100% { transform: translateX(0); }
-  20% { transform: translateX(-7px); }
-  45% { transform: translateX(7px); }
-  70% { transform: translateX(-4px); }
+.scene-stage {
+  position: relative;
+  border-radius: var(--radius);
+  overflow: hidden;
+  border: 2px solid var(--border);
+  background: #06080c;
+  user-select: none;
+}
+
+.scene-stage.equip-active {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 2px rgba(245, 196, 81, 0.35);
+}
+
+.scene-img {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+}
+
+/* 紫外光照射全畫面紫光特效 */
+.uv-flash-overlay {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 26% 35%, rgba(168, 85, 247, 0.58), rgba(59, 7, 100, 0.45) 60%, transparent 100%);
+  pointer-events: none;
+  animation: uvPulse 1.1s ease-out;
+}
+
+@keyframes uvPulse {
+  0%   { opacity: 0; }
+  30%  { opacity: 1; }
+  100% { opacity: 0.25; }
+}
+
+/* 場景熱點按鈕（保證觸控面積 >= 44px 與高對比） */
+.hotspot,
+.hotspot:hover,
+.hotspot:focus,
+.hotspot:focus-visible,
+.hotspot:active {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 6px 11px;
+  border-radius: 999px;
+  background: rgba(11, 13, 18, 0.88);
+  color: #ffffff;
+  -webkit-text-fill-color: #ffffff;
+  border: 2px solid var(--gold);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.65);
+  font-size: 0.84rem;
+  font-weight: 800;
+  white-space: nowrap;
+  z-index: 5;
+}
+
+.hotspot:hover,
+.hotspot:focus-visible {
+  background: #1e293b;
+  border-color: #ffffff;
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+.hotspot:active {
+  transform: translate(-50%, -50%) scale(0.95);
+}
+
+.hs-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--gold);
+  box-shadow: 0 0 0 0 rgba(245, 196, 81, 0.75);
+  animation: hsPulse 1.8s infinite;
+  flex-shrink: 0;
+}
+
+@keyframes hsPulse {
+  0%   { box-shadow: 0 0 0 0 rgba(245, 196, 81, 0.75); }
+  70%  { box-shadow: 0 0 0 9px rgba(245, 196, 81, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(245, 196, 81, 0); }
+}
+
+.hotspot.done,
+.hotspot.done:hover,
+.hotspot.done:focus,
+.hotspot.done:focus-visible,
+.hotspot.done:active {
+  background: rgba(20, 83, 45, 0.9);
+  border-color: #4ade80;
+  color: #ffffff;
+  -webkit-text-fill-color: #ffffff;
+}
+
+.hotspot.done .hs-dot {
+  background: #4ade80;
+  animation: none;
+}
+
+.room-feedback {
+  margin-top: 10px;
+  padding: 11px 14px;
+  border-radius: 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: #f8fafc;
+  font-size: 0.94rem;
+  min-height: 46px;
+}
+
+.room-feedback.ok {
+  background: #0f3d22;
+  border-color: #4ade80;
+  color: #ffffff;
+}
+
+.room-feedback.error {
+  background: #451015;
+  border-color: #f87171;
+  color: #ffffff;
+}
+
+.room-feedback.hint {
+  background: #172554;
+  border-color: #60a5fa;
+  color: #ffffff;
 }
 
 /* ==========================================================================
-   謎題 1：值班簿驗收單 ＋ 4 位數密碼鎖
+   底部常駐道具欄（4 格實體槽位）
    ========================================================================== */
-.paper-card {
-  background: #f5efe0;
-  color: #1c1917;
-  border-radius: 12px;
-  padding: 14px 16px;
-  border: 2px solid #d6c5a3;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+.inventory-dock {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 70;
+  background: rgba(11, 13, 18, 0.97);
+  border-top: 2px solid rgba(245, 196, 81, 0.45);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.65);
 }
 
-.paper-head {
+.equip-banner {
+  background: #f5c451;
+  color: #0b0d12;
+  padding: 7px 12px;
   display: flex;
+  align-items: center;
   justify-content: space-between;
-  font-size: 0.88rem;
+  gap: 8px;
+  font-size: 0.86rem;
   font-weight: 800;
-  color: #44403c;
-  border-bottom: 2px dashed #c4b59a;
-  padding-bottom: 6px;
+}
+
+.btn-unequip,
+.btn-unequip:hover,
+.btn-unequip:focus,
+.btn-unequip:focus-visible,
+.btn-unequip:active {
+  background: #0b0d12;
+  color: #ffffff;
+  -webkit-text-fill-color: #ffffff;
+  border: 1px solid #0b0d12;
+  min-height: 34px;
+  padding: 4px 10px;
+  font-size: 0.8rem;
+  border-radius: 8px;
+  white-space: nowrap;
+}
+
+.inventory-inner {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 8px 12px 10px;
+}
+
+.inv-title {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.inv-slots {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.inv-slot,
+.inv-slot:hover,
+.inv-slot:focus,
+.inv-slot:focus-visible,
+.inv-slot:active {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-height: 64px;
+  padding: 6px 4px;
+  border-radius: 10px;
+  background: #141a26;
+  color: #ffffff;
+  -webkit-text-fill-color: #ffffff;
+  border: 2px solid #334155;
+  text-align: center;
+}
+
+.inv-slot.empty,
+.inv-slot.empty:hover,
+.inv-slot.empty:focus,
+.inv-slot.empty:focus-visible {
+  border-style: dashed;
+  border-color: #36445a;
+  background: #0e121b;
+  color: #94a3b8;
+  -webkit-text-fill-color: #94a3b8;
+  cursor: default;
+}
+
+.inv-slot.equipped,
+.inv-slot.equipped:hover,
+.inv-slot.equipped:focus,
+.inv-slot.equipped:focus-visible,
+.inv-slot.equipped:active {
+  background: #2b220c;
+  border: 2px solid #f5c451;
+  box-shadow: 0 0 12px rgba(245, 196, 81, 0.55);
+  color: #fde68a;
+  -webkit-text-fill-color: #fde68a;
+}
+
+.inv-icon {
+  font-size: 1.35rem;
+  line-height: 1;
+}
+
+.inv-name {
+  font-size: 0.72rem;
+  line-height: 1.2;
+  font-weight: 700;
+  word-break: keep-all;
+}
+
+/* ==========================================================================
+   第一幕收尾機關 1｜後門監視器停格
+   ========================================================================== */
+.cctv-panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px;
+}
+
+.cctv-canvas {
+  width: 100%;
+  height: auto;
+  border-radius: 10px;
+  border: 1px solid #334155;
+  background: #05070b;
+  display: block;
+}
+
+.cctv-status-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin: 10px 0 8px;
+}
+
+.cctv-time {
+  font-family: Consolas, monospace;
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--gold);
+}
+
+.cctv-badge {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: #fde68a;
+}
+
+.cctv-badge.locked {
+  color: #4ade80;
+}
+
+.cctv-slider {
+  width: 100%;
+  accent-color: var(--gold);
+  margin: 6px 0 10px;
+  min-height: 32px;
+}
+
+.cctv-btn-row {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+}
+
+.cctv-btn-row button {
+  padding: 8px 4px;
+  font-size: 0.84rem;
+}
+
+.action-bar {
+  margin-top: 12px;
+}
+
+/* ==========================================================================
+   第一幕收尾機關 2｜電子磅秤對時
+   ========================================================================== */
+.clock-compare {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.clock-card {
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px 10px;
+  text-align: center;
+}
+
+.clock-card.aligned {
+  border-color: #4ade80;
+  background: #0d2b1a;
+}
+
+.clock-label {
+  display: block;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+}
+
+.clock-digits {
+  font-family: Consolas, monospace;
+  font-size: 1.55rem;
+  font-weight: 900;
+  color: #ffffff;
+  letter-spacing: 0.04em;
+}
+
+.clock-card.aligned .clock-digits {
+  color: #4ade80;
+}
+
+.clock-sub {
+  display: block;
+  margin-top: 6px;
+  font-size: 0.8rem;
+  color: #fde68a;
+  font-weight: 700;
+}
+
+.clock-card.aligned .clock-sub {
+  color: #86efac;
+}
+
+.clock-controls {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.reveal-card {
+  margin-top: 14px;
+  background: #102318;
+  border: 2px solid #4ade80;
+  border-radius: var(--radius);
+  padding: 16px;
+}
+
+.reveal-tag {
+  font-weight: 800;
+  color: #86efac;
   margin-bottom: 8px;
 }
 
-.paper-list {
-  margin: 0;
-  padding-left: 18px;
-  font-size: 0.94rem;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.paper-highlight {
-  list-style: none;
-  margin-left: -18px;
-  margin-top: 4px;
-  background: #fef08a;
-  border: 2px solid #dc2626;
-  border-radius: 8px;
-  padding: 6px 10px;
-  font-weight: 800;
-  color: #1c1917;
-}
-
-.code-red {
-  color: #b91c1c;
-  font-size: 1.25rem;
-  letter-spacing: 0.18em;
-  font-family: ui-monospace, Consolas, monospace;
-}
-
-.lock-box {
-  background: var(--surface);
-  border: 2px solid var(--border);
-  border-radius: 16px;
-  padding: 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-
-.lock-box.unlocked {
-  border-color: #22c55e;
-  box-shadow: 0 0 22px rgba(34, 197, 94, 0.32);
-}
-
-.lock-status {
-  text-align: center;
-  font-size: 0.92rem;
-  font-weight: 800;
-  padding: 8px 12px;
-  border-radius: 10px;
-  background: #101520;
-  color: #fde68a;
-  border: 1px solid #334155;
-}
-
-.lock-box.unlocked .lock-status {
-  background: #0f5c2e;
+.reveal-card p {
+  margin: 0 0 14px;
   color: #ffffff;
+  font-size: 0.96rem;
+}
+
+.reveal-card code {
+  background: #0b0d12;
+  color: #fde68a;
+  padding: 2px 6px;
+  border-radius: 6px;
+  font-family: Consolas, monospace;
+}
+
+/* ==========================================================================
+   第二幕收尾機關｜玻璃反光尋物
+   ========================================================================== */
+.reflect-stage {
+  position: relative;
+  border-radius: var(--radius);
+  overflow: hidden;
+  border: 2px solid var(--border);
+  cursor: crosshair;
+  background: #05070b;
+}
+
+.reflect-img {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  transition: transform 0.6s ease;
+}
+
+.reflect-stage.zoomed .reflect-img {
+  transform: scale(1.35);
+  transform-origin: 28% 45%;
+}
+
+.reflect-ripple {
+  position: absolute;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 3px solid #f87171;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  animation: rippleOut 0.65s ease-out forwards;
+}
+
+@keyframes rippleOut {
+  0%   { opacity: 1; transform: translate(-50%, -50%) scale(0.4); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(1.8); }
+}
+
+.reflect-found-ring {
+  position: absolute;
+  left: 18%;
+  top: 20%;
+  width: 26%;
+  height: 52%;
+  border: 3px solid #4ade80;
+  border-radius: 12px;
+  box-shadow: 0 0 18px rgba(74, 222, 128, 0.75);
+  pointer-events: none;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 6px;
+}
+
+.found-tag {
+  background: rgba(11, 13, 18, 0.9);
+  color: #86efac;
+  font-size: 0.75rem;
+  font-weight: 800;
+  padding: 3px 8px;
+  border-radius: 6px;
+  white-space: nowrap;
+}
+
+/* ==========================================================================
+   彈窗系統（特寫／密碼鎖／時光信箱秤重／選關器）
+   ========================================================================== */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: rgba(5, 7, 12, 0.84);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.modal-card {
+  width: 100%;
+  max-width: 500px;
+  max-height: 88dvh;
+  overflow-y: auto;
+  background: var(--surface);
+  border: 2px solid var(--gold);
+  border-radius: var(--radius);
+  padding: 16px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.75);
+}
+
+.modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.modal-head h3 {
+  margin: 0;
+  font-size: 1.08rem;
+  color: #ffffff;
+}
+
+.modal-foot {
+  margin-top: 14px;
+}
+
+/* 殘頁與紫外光特寫紙卡 */
+.paper-closeup {
+  background: #fef3c7;
+  color: #1c1917;
+  border: 2px dashed #b45309;
+  border-radius: 10px;
+  padding: 16px;
+  font-weight: 700;
+}
+
+.paper-closeup .paper-code {
+  display: inline-block;
+  margin-top: 8px;
+  font-family: Consolas, monospace;
+  font-size: 1.5rem;
+  font-weight: 900;
+  color: #991b1b;
+  background: #fde68a;
+  padding: 4px 12px;
+  border-radius: 8px;
+}
+
+.uv-closeup {
+  background: radial-gradient(circle at 50% 45%, #3b0764, #140726 75%);
+  border: 2px solid #c084fc;
+  border-radius: 10px;
+  padding: 18px;
+  color: #f3e8ff;
+  text-align: center;
+}
+
+.uv-glow-text {
+  font-family: Consolas, monospace;
+  font-size: 1.7rem;
+  font-weight: 900;
+  color: #e9d5ff;
+  text-shadow: 0 0 14px #c084fc, 0 0 28px #a855f7;
+  margin: 10px 0;
+}
+
+/* 4 格密碼鎖 */
+.lock-status {
+  margin: 0 0 12px;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+.lock-modal-card.unlocked {
   border-color: #4ade80;
 }
 
 .dial-row {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 10px;
+  gap: 8px;
+  margin-bottom: 14px;
 }
 
 .dial-slot {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 6px;
+  gap: 5px;
 }
 
 .dial-arrow {
-  width: 100%;
   min-height: 44px;
-  font-size: 1rem;
+  font-size: 0.95rem;
 }
 
-.dial-screen {
-  width: 100%;
-  min-height: 58px;
-  border-radius: 12px;
-  background: #090c12;
+.dial-screen,
+.dial-screen:hover,
+.dial-screen:focus,
+.dial-screen:focus-visible,
+.dial-screen:active {
+  background: #080b10;
   color: #ffffff;
   -webkit-text-fill-color: #ffffff;
   border: 2px solid #475569;
-  font-size: 1.85rem;
+  font-family: Consolas, monospace;
+  font-size: 1.7rem;
   font-weight: 900;
-  font-family: ui-monospace, Consolas, monospace;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  min-height: 54px;
 }
 
 .dial-screen.active-slot,
 .dial-screen.active-slot:hover,
 .dial-screen.active-slot:focus {
   border-color: var(--gold);
-  background: #161d2b;
-  color: #ffda75;
-  -webkit-text-fill-color: #ffda75;
-  box-shadow: 0 0 12px rgba(245, 196, 81, 0.35);
+  color: var(--gold);
+  -webkit-text-fill-color: var(--gold);
+  box-shadow: 0 0 10px rgba(245, 196, 81, 0.35);
 }
 
 .numpad {
@@ -716,558 +1203,49 @@ button:active {
   gap: 8px;
 }
 
-.numpad button {
-  min-height: 48px;
-  font-size: 1.15rem;
-}
-
-/* ==========================================================================
-   謎題 2：後門監視器定格 ＋ 2 位胸牌號碼
-   ========================================================================== */
-.cctv-frame {
-  position: relative;
-  border-radius: 14px;
-  overflow: hidden;
-  border: 2px solid #334155;
-  background: #000;
-}
-
-#p2-canvas {
-  width: 100%;
-  height: auto;
-  display: block;
-}
-
-.cctv-hint-bar {
-  padding: 8px 12px;
-  background: #111827;
-  color: #fde68a;
-  font-size: 0.88rem;
-  font-weight: 700;
-  text-align: center;
-  border-top: 1px solid #2e3748;
-}
-
-.cctv-hint-bar.locked {
-  background: #0f5c2e;
-  color: #ffffff;
-}
-
-.cctv-controls {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  padding: 12px;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.cctv-scrub-row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.mono-time {
-  font-family: ui-monospace, Consolas, monospace;
-  font-size: 0.82rem;
-  font-weight: 700;
-  color: var(--gold);
-  white-space: nowrap;
-}
-
-#p2-range {
-  flex: 1;
-  accent-color: #f5c451;
-  min-height: 36px;
-}
-
-.btn-grid-5 {
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 6px;
-}
-
-.btn-grid-5 button {
-  padding: 0 4px;
-  font-size: 0.86rem;
-  white-space: nowrap;
-}
-
-.badge-input-box {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  padding: 14px;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.badge-input-title {
-  text-align: center;
-  font-size: 0.96rem;
-  font-weight: 800;
-  color: #ffffff;
-}
-
-.two-digit-row {
-  display: grid;
-  grid-template-columns: repeat(2, 120px);
-  justify-content: center;
-  gap: 18px;
-}
-
-.quick-num-strip {
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 6px;
-}
-
-.btn-mini {
-  min-height: 44px;
-  font-size: 1rem;
-}
-
-/* ==========================================================================
-   謎題 3：電子磅秤對時校正
-   ========================================================================== */
-.clock-compare {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 10px;
-}
-
-.clock-card {
-  background: #0d121b;
-  border: 2px solid #334155;
-  border-radius: 14px;
-  padding: 14px 10px;
-  text-align: center;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.clock-ref {
-  border-color: #38bdf8;
-}
-
-.clock-scale {
-  border-color: #f97316;
-}
-
-.clock-scale.aligned {
-  border-color: #22c55e;
-  background: #0a2617;
-  box-shadow: 0 0 20px rgba(34, 197, 94, 0.35);
-}
-
-.clock-label {
-  font-size: 0.82rem;
-  font-weight: 700;
-  color: var(--text-muted);
-}
-
-.clock-digits {
-  font-family: ui-monospace, Consolas, monospace;
-  font-size: 1.75rem;
-  font-weight: 900;
-  letter-spacing: 0.04em;
-  color: #ffffff;
-}
-
-.clock-ref .clock-digits { color: #7dd3fc; }
-.clock-scale .clock-digits { color: #fdba74; }
-.clock-scale.aligned .clock-digits { color: #86efac; }
-
-.clock-sub {
-  font-size: 0.82rem;
-  font-weight: 700;
-  color: #fde68a;
-}
-
-.clock-scale.aligned .clock-sub {
-  color: #86efac;
-}
-
-.clock-controls {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  padding: 14px;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.btn-grid-4 {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 8px;
-}
-
-.btn-tall {
-  min-height: 56px;
-  font-size: 1.05rem;
-}
-
-.conclusion-banner {
-  background: #0c2c1a;
-  border: 2px solid #22c55e;
-  border-radius: 16px;
-  padding: 18px 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  animation: fadeSlideIn 0.35s ease;
-}
-
-.conclusion-badge {
-  display: inline-block;
-  align-self: flex-start;
-  background: #0f5c2e;
-  color: #ffffff;
-  padding: 4px 10px;
-  border-radius: 999px;
-  font-size: 0.82rem;
-  font-weight: 800;
-}
-
-.conclusion-title {
-  margin: 0;
-  font-size: 1.25rem;
-  line-height: 1.4;
-  color: #ffffff;
-}
-
-.conclusion-sub {
-  margin: 0;
-  font-size: 0.94rem;
-  color: #dcfce7;
-}
-
-/* ==========================================================================
-   謎題 4：3 位嫌疑人頭像排除法
-   ========================================================================== */
-.step-banner {
-  background: #1a2234;
-  border: 2px solid var(--gold);
-  border-radius: 12px;
-  padding: 10px 14px;
-  text-align: center;
-  font-size: 0.95rem;
-  color: #ffffff;
-}
-
-.suspect-grid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 12px;
-}
-
-@media (min-width: 600px) {
-  .suspect-grid {
-    grid-template-columns: repeat(3, 1fr);
-  }
-}
-
-.suspect-card,
-.suspect-card:hover,
-.suspect-card:focus,
-.suspect-card:focus-visible,
-.suspect-card:active {
-  background-color: #161c27;
-  color: #ffffff;
-  -webkit-text-fill-color: #ffffff;
-  border: 2px solid #3b465c;
-  border-radius: 14px;
-  padding: 0;
-  overflow: hidden;
-  text-align: left;
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-}
-
-.suspect-card:hover,
-.suspect-card:focus-visible {
-  border-color: var(--gold);
-  background-color: #1e2636;
-}
-
-.suspect-card.cleared {
-  border-color: #22c55e;
-  background-color: #0e2418;
-}
-
-.suspect-card.guilty {
-  border-color: #ef4444;
-  background-color: #2c1215;
-  box-shadow: 0 0 18px rgba(239, 68, 68, 0.35);
-}
-
-.suspect-photo-wrap {
-  position: relative;
-  aspect-ratio: 16 / 10;
-  overflow: hidden;
-  background: #000;
-}
-
-.suspect-photo {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center 22%;
-}
-
-.stamp {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%) rotate(-12deg);
-  padding: 6px 14px;
-  border-radius: 8px;
-  font-size: 1.05rem;
-  font-weight: 900;
-  letter-spacing: 0.08em;
-  border: 3px solid;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.55);
-  animation: stampDrop 0.25s cubic-bezier(0.2, 1.4, 0.4, 1);
-  white-space: nowrap;
-}
-
-@keyframes stampDrop {
-  from { transform: translate(-50%, -50%) scale(1.9) rotate(-20deg); opacity: 0; }
-  to   { transform: translate(-50%, -50%) scale(1) rotate(-12deg); opacity: 1; }
-}
-
-.stamp-ok {
-  background: #0f5c2e;
-  color: #ffffff;
-  border-color: #86efac;
-}
-
-.stamp-guilty {
-  background: #991b1b;
-  color: #ffffff;
-  border-color: #fca5a5;
-}
-
-.suspect-body {
-  padding: 12px;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.suspect-name {
-  font-size: 1.02rem;
-  font-weight: 800;
-  color: #ffda75;
-}
-
-.suspect-role {
-  font-size: 0.8rem;
-  font-weight: 600;
-  color: #cbd5e1;
-  margin-left: 4px;
-}
-
-.suspect-quote {
-  margin: 0;
-  font-size: 0.9rem;
-  line-height: 1.5;
-  color: #f8fafc;
-  font-weight: 500;
-}
-
-/* ==========================================================================
-   謎題 5：照片尋物（玻璃反光）
-   ========================================================================== */
-.spot-stage {
-  position: relative;
-  border-radius: 14px;
-  overflow: hidden;
-  border: 2px solid var(--gold);
-  background: #000;
-  cursor: crosshair;
-  user-select: none;
-  touch-action: manipulation;
-}
-
-.spot-img {
-  width: 100%;
-  height: auto;
-  display: block;
-  transition: transform 0.65s ease;
-  transform-origin: 31% 46%;
-}
-
-.spot-stage.zoomed .spot-img {
-  transform: scale(1.65);
-}
-
-/* 熱區座標：left:18%; top:20%; width:26%; height:52% */
-.spot-hotspot {
-  position: absolute;
-  left: 18%;
-  top: 20%;
-  width: 26%;
-  height: 52%;
-  pointer-events: none;
-}
-
-.spot-ripple {
-  position: absolute;
-  width: 44px;
-  height: 44px;
-  margin-left: -22px;
-  margin-top: -22px;
-  border-radius: 50%;
-  border: 3px solid #f87171;
-  background: rgba(248, 113, 113, 0.25);
-  pointer-events: none;
-  animation: rippleOut 0.65s ease-out forwards;
-}
-
-@keyframes rippleOut {
-  from { transform: scale(0.4); opacity: 1; }
-  to   { transform: scale(1.8); opacity: 0; }
-}
-
-.spot-found-ring {
-  position: absolute;
-  left: 18%;
-  top: 20%;
-  width: 26%;
-  height: 52%;
-  border: 3px solid #f5c451;
-  border-radius: 10px;
-  background: rgba(245, 196, 81, 0.14);
-  box-shadow: 0 0 24px rgba(245, 196, 81, 0.85);
-  pointer-events: none;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  padding-bottom: 6px;
-}
-
-.spot-found-ring span {
-  background: #0b0d12;
-  color: #ffda75;
-  padding: 3px 8px;
-  border-radius: 6px;
-  font-size: 0.78rem;
-  font-weight: 800;
-  white-space: nowrap;
-}
-
-.p5-reveal {
-  background: #14261c;
-  border: 2px solid #22c55e;
-  border-radius: 14px;
-  padding: 14px;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  animation: fadeSlideIn 0.3s ease;
-}
-
-.p5-reveal-text {
-  margin: 0;
-  font-size: 0.96rem;
-  color: #f8fafc;
-}
-
-/* ==========================================================================
-   謎題 6：電子小秤抓金條
-   ========================================================================== */
+/* 電子小秤彈窗 */
 .scale-machine {
-  background: linear-gradient(180deg, #1d2433 0%, #121722 100%);
-  border: 2px solid #475569;
-  border-radius: 18px;
-  padding: 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
+  background: #0a0f18;
+  border: 2px solid #334155;
+  border-radius: 12px;
+  padding: 12px 14px;
+  margin-bottom: 12px;
+  text-align: center;
 }
 
 .scale-machine.alarm {
-  border-color: #ef4444;
-  box-shadow: 0 0 26px rgba(239, 68, 68, 0.45);
+  border-color: #f87171;
+  background: #2b0c10;
 }
 
-.scale-screen {
-  background: #061217;
-  border: 2px solid #1e3a4c;
-  border-radius: 12px;
-  padding: 14px;
-  text-align: center;
-}
-
-.scale-machine.alarm .scale-screen {
-  background: #23090c;
-  border-color: #ef4444;
-}
-
-.scale-screen-top {
+.scale-top {
   display: flex;
   justify-content: space-between;
-  align-items: center;
-  font-family: ui-monospace, Consolas, monospace;
-  font-size: 0.76rem;
-  color: #94a3b8;
-  margin-bottom: 6px;
+  gap: 8px;
+  font-size: 0.8rem;
+  color: #cbd5e1;
 }
 
-.scale-led {
-  padding: 2px 8px;
-  border-radius: 999px;
-  background: #1e293b;
-  color: #e2e8f0;
-  font-weight: 800;
-}
-
-.scale-machine.alarm .scale-led {
-  background: #991b1b;
-  color: #ffffff;
-}
-
-.scale-weight {
-  font-family: ui-monospace, Consolas, monospace;
-  font-size: 2.6rem;
+.scale-readout {
+  font-family: Consolas, monospace;
+  font-size: 2.2rem;
   font-weight: 900;
   color: #4ade80;
-  line-height: 1.15;
+  margin: 6px 0;
 }
 
-.scale-machine.alarm .scale-weight {
-  color: #fca5a5;
+.scale-machine.alarm .scale-readout {
+  color: #f87171;
 }
 
 .scale-note {
-  margin-top: 6px;
-  font-size: 0.88rem;
+  font-size: 0.86rem;
+  color: #fde68a;
   font-weight: 700;
-  color: #e2e8f0;
 }
 
-.scale-plate {
-  background: #293245;
-  border-radius: 10px;
-  padding: 10px;
-  text-align: center;
-  font-size: 0.88rem;
-  font-weight: 700;
-  color: #f8fafc;
-  border-top: 3px solid #64748b;
-}
-
-.envelope-grid {
+.env-list {
   display: grid;
-  grid-template-columns: 1fr;
   gap: 8px;
 }
 
@@ -1276,212 +1254,112 @@ button:active {
 .env-btn:focus,
 .env-btn:focus-visible,
 .env-btn:active {
-  background-color: #231e16;
-  color: #ffffff;
-  -webkit-text-fill-color: #ffffff;
-  border: 2px solid #8a6d3b;
-  padding: 12px 14px;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 4px;
+  gap: 3px;
+  width: 100%;
+  padding: 10px 12px;
+  background: #1b2333;
+  color: #ffffff;
+  -webkit-text-fill-color: #ffffff;
+  border: 2px solid #475569;
   text-align: left;
-  min-height: 60px;
 }
 
 .env-btn:hover,
 .env-btn:focus-visible {
-  background-color: #332a1d;
   border-color: var(--gold);
 }
 
 .env-btn.weighed {
-  background-color: #151e2b;
-  border-color: #475569;
+  border-color: #4ade80;
+  background: #112a1d;
 }
 
 .env-btn.weighed-hit {
-  background-color: #3b1116;
   border-color: #f87171;
+  background: #3d1218;
 }
 
-.env-title {
-  font-size: 0.96rem;
+.env-name {
+  font-size: 0.94rem;
   font-weight: 800;
-  color: #fef3c7;
-  -webkit-text-fill-color: #fef3c7;
 }
 
 .env-meta {
-  font-size: 0.84rem;
-  font-weight: 700;
+  font-size: 0.8rem;
   color: #cbd5e1;
-  -webkit-text-fill-color: #cbd5e1;
-}
-
-.env-btn.weighed-hit .env-meta {
-  color: #fecaca;
-  -webkit-text-fill-color: #fecaca;
 }
 
 /* ==========================================================================
-   最終雙結局抉擇 & 結局結算頁
+   最終抉擇、雙結局與選關器
    ========================================================================== */
-.choice-card {
-  margin-top: 12px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 16px;
-  padding: 18px 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.choice-title {
-  margin: 0;
-  font-size: 1.25rem;
-  color: #ffffff;
-}
-
-.choice-desc {
-  margin: 0;
-  font-size: 0.96rem;
-  color: #e2e8f0;
-  line-height: 1.65;
-}
-
-.choice-buttons {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  margin-top: 4px;
-}
-
-.btn-choice {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  text-align: left;
-  padding: 14px 16px;
-  gap: 4px;
-}
-
-.btn-choice strong {
-  font-size: 0.98rem;
-}
-
-.btn-choice span {
-  font-size: 0.84rem;
-  font-weight: 600;
-  opacity: 0.9;
-}
-
+.choice-card,
 .ending-card {
   background: var(--surface);
-  border: 2px solid var(--gold);
-  border-radius: 18px;
-  padding: 20px 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px;
 }
 
-.ending-kicker {
-  text-align: center;
-  font-size: 0.88rem;
-  font-weight: 800;
-  color: var(--gold);
-  letter-spacing: 0.08em;
-}
-
-.ending-title {
-  margin: 0;
-  text-align: center;
-  font-size: 1.9rem;
-  color: #ffffff;
-}
-
-.ending-subtitle {
-  margin: -6px 0 0;
-  text-align: center;
-  font-size: 1rem;
-  font-weight: 700;
+.choice-quote {
   color: #fde68a;
+  font-size: 1rem;
+  line-height: 1.65;
+  border-left: 3px solid var(--gold);
+  padding-left: 12px;
+  margin: 12px 0 18px;
 }
 
-.ending-photo-wrap {
-  border-radius: 12px;
-  overflow: hidden;
-  border: 1px solid var(--border);
-  aspect-ratio: 16 / 9;
-}
-
-.ending-photo {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.ending-epilogue {
-  margin: 0;
-  font-size: 0.98rem;
-  line-height: 1.7;
-  color: #f1f5f9;
-  background: #0f131c;
-  padding: 14px;
-  border-radius: 12px;
-  border: 1px solid var(--border);
-}
-
-.ending-stats {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
-}
-
-.ending-stats > div {
-  background: #0f131c;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 10px 6px;
-  text-align: center;
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-}
-
-.ending-stats span {
-  font-size: 0.76rem;
-  color: var(--text-muted);
-}
-
-.ending-stats strong {
-  font-size: 0.9rem;
-  color: var(--gold);
-}
-
+.choice-actions,
 .ending-actions {
-  display: flex;
-  flex-direction: column;
+  display: grid;
   gap: 10px;
 }
 
-.replay-box {
-  margin-top: 6px;
-  padding-top: 14px;
+.end-title {
+  margin: 6px 0;
+  font-size: 1.7rem;
+  color: #ffffff;
+}
+
+.end-subtitle {
+  margin: 0 0 14px;
+  color: var(--gold);
+  font-weight: 700;
+}
+
+.end-photo {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  border-radius: 10px;
+  margin-bottom: 14px;
+  border: 1px solid var(--border);
+}
+
+.end-epilogue {
+  margin: 0 0 18px;
+  color: #e2e8f0;
+  font-size: 0.98rem;
+  line-height: 1.7;
+}
+
+.ending-chapters {
+  margin-top: 20px;
+  padding-top: 16px;
   border-top: 1px solid var(--border);
 }
 
-.replay-title {
+.ending-chapters h3 {
   margin: 0 0 10px;
-  font-size: 1rem;
-  color: #ffffff;
+  font-size: 0.96rem;
+  color: var(--text-muted);
 }
 
 .chapter-grid {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
   gap: 8px;
 }
 
@@ -1489,74 +1367,37 @@ button:active {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  text-align: left;
-  padding: 10px 12px;
   gap: 2px;
-  min-height: 58px;
+  width: 100%;
+  text-align: left;
+  padding: 12px 14px;
 }
 
 .btn-chapter span {
   font-size: 0.78rem;
-  color: #ffda75;
-  -webkit-text-fill-color: #ffda75;
+  color: #fde68a;
 }
 
 .btn-chapter strong {
-  font-size: 0.92rem;
+  font-size: 0.98rem;
   color: #ffffff;
-  -webkit-text-fill-color: #ffffff;
 }
 
-/* ==========================================================================
-   關卡選單彈窗
-   ========================================================================== */
-.modal-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 100;
-  background: rgba(5, 7, 12, 0.84);
-  backdrop-filter: blur(6px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 16px;
+/* 震動回饋動畫 */
+.shake {
+  animation: shakeX 0.36s ease;
 }
 
-.modal-sheet {
-  width: 100%;
-  max-width: 520px;
-  background: var(--surface);
-  border: 2px solid var(--gold);
-  border-radius: 16px;
-  padding: 18px 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  max-height: 85dvh;
-  overflow-y: auto;
+@keyframes shakeX {
+  0%, 100% { transform: translateX(0); }
+  20%      { transform: translateX(-7px); }
+  40%      { transform: translateX(7px); }
+  60%      { transform: translateX(-5px); }
+  80%      { transform: translateX(5px); }
 }
 
-.modal-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-}
-
-.modal-head h2 {
-  margin: 0;
-  font-size: 1.15rem;
-  color: var(--gold);
-}
-
-.btn-close {
-  padding: 0 14px;
-  font-size: 0.9rem;
-  white-space: nowrap;
-}
-
-.modal-desc {
-  margin: 0;
-  font-size: 0.9rem;
-  color: var(--text-muted);
+@media (max-width: 420px) {
+  .clock-digits { font-size: 1.32rem; }
+  .hotspot { font-size: 0.78rem; padding: 5px 9px; }
+  .inv-name { font-size: 0.68rem; }
 }
