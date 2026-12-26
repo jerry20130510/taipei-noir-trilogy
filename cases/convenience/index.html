@@ -1,10 +1,10 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>午夜超商失蹤案：最後一張發票</title>
-  <link rel="stylesheet" href="style.css?v=11">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>午夜超商失蹤案｜最後一張發票 v2（道具連鎖密室逃脫版）</title>
+  <link rel="stylesheet" href="style.css?v=12">
   <meta name="robots" content="noindex, nofollow">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -13,75 +13,420 @@
   <link rel="apple-touch-icon" href="../../icons/icon-180.png">
 </head>
 <body>
-  <div id="stage">
-    <div id="backdrop">
-      <img id="bg-counter" class="scene-img active" src="counter.jpg" alt="松江三店大夜收銀櫃檯">
-      <img id="bg-safe" class="scene-img" src="safe.jpg" alt="空保險箱與遺留手機">
-      <img id="bg-xiaoyu" class="scene-img" src="xiaoyu.jpg" alt="淋雨衝回門市的小宇">
-      <img id="bg-reflection" class="scene-img" src="reflection.jpg" alt="冷藏櫃玻璃反光">
-      <img id="bg-truck" class="scene-img" src="truck.jpg" alt="雨夜巷口物流車 738 號阿強">
-      <img id="bg-cashbag" class="scene-img" src="cashbag.jpg" alt="B-0419 營收現金袋證物特寫">
+  <!-- 頂部固定導覽列（嚴守 PWA 左上角 ← 合輯 安全區與實心背板規範） -->
+  <header class="topbar" role="banner">
+    <div class="topbar-inner">
+      <div class="stage-info">
+        <div class="stage-pill" id="stage-pill">序章 · 松江三店大夜班</div>
+        <div class="progress-track" aria-label="三幕破案進度">
+          <span class="prog-seg" data-seg="1"></span>
+          <span class="prog-seg" data-seg="2"></span>
+          <span class="prog-seg" data-seg="3"></span>
+        </div>
+      </div>
+      <nav class="top-nav" aria-label="快捷控制">
+        <button type="button" class="btn-dark" id="btn-chapters" aria-label="開啟第 1 至 3 幕選關器">幕次</button>
+        <button type="button" class="btn-dark" id="btn-mute" aria-label="切換靜音">🔊 有聲</button>
+      </nav>
     </div>
-    <div class="vignette"></div>
-    <div class="grain"></div>
-    <div id="hotspots" hidden>
-      <button class="hotspot" data-obj="pos" style="left:31%;top:54%"><span class="dot"></span>POS 收銀機</button>
-      <button class="hotspot" data-obj="book" style="left:50%;top:84%"><span class="dot"></span>交班盤點本</button>
-      <button class="hotspot" data-obj="phone" style="left:77%;top:72%"><span class="dot"></span>門市電話</button>
-      <button class="hotspot" data-obj="cctv" style="left:59%;top:16%"><span class="dot"></span>冷藏區監視器</button>
+  </header>
+
+  <main class="app-shell" id="app-shell">
+    <!-- ==================== 0. 封面頁 ==================== -->
+    <section class="view" id="view-cover" aria-labelledby="cover-title">
+      <div class="cover-hero">
+        <img src="counter.jpg" alt="午夜松江三店大夜櫃檯" class="cover-img">
+        <div class="cover-overlay">
+          <span class="badge-gold">真實密室逃脫 · 道具連鎖故事版 v2</span>
+          <h1 id="cover-title">午夜超商失蹤案<br><span class="title-sub">最後一張發票</span></h1>
+          <p class="cover-lead">
+            凌晨兩點十分，NT$ 18,500 藍色營收袋在保險箱內離奇蒸發。<br>
+            翻找櫃檯、收進道具欄、手持破解連鎖機關，在雨夜巷口攔下真兇！
+          </p>
+        </div>
+      </div>
+
+      <div class="cover-features">
+        <div class="feat-card">
+          <span class="feat-icon" aria-hidden="true">🗝️</span>
+          <div>
+            <strong>真實道具連鎖</strong>
+            <p>翻找場景撿道具、點底部道具欄手持裝備，層層解開超商密室機關。</p>
+          </div>
+        </div>
+        <div class="feat-card">
+          <span class="feat-icon" aria-hidden="true">🔦</span>
+          <div>
+            <strong>發票殘單 × 紫光顯影</strong>
+            <p>從收銀抽屜與交班本湊齊 POS 後台密碼，絕不把答案寫在鎖旁邊。</p>
+          </div>
+        </div>
+        <div class="feat-card">
+          <span class="feat-icon" aria-hidden="true">🎧</span>
+          <div>
+            <strong>全角色語音懸疑劇</strong>
+            <p>3 大密室 × 15 句真人感語音自動順播，雙結局與專屬結案 PNG 圖卡。</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="cover-actions">
+        <button type="button" class="btn-gold btn-xl" id="btn-start">▶ 接起督導來電・開始破案</button>
+        <button type="button" class="btn-dark btn-lg" id="btn-cover-chapters">📑 選擇第 1～3 幕</button>
+      </div>
+    </section>
+
+    <!-- ==================== 1. 故事演出播放器 ==================== -->
+    <section class="view" id="view-story" hidden aria-label="故事演出">
+      <div class="story-frame">
+        <img id="story-img" src="counter.jpg" alt="故事場景" class="story-img">
+        <div class="story-meta">
+          <span class="meta-chip" id="story-time">02:10</span>
+          <span class="meta-chip" id="story-loc">松江三店 · 大夜櫃檯</span>
+        </div>
+        <div class="voice-indicator" id="voice-indicator" hidden>🔊 語音播放中</div>
+      </div>
+
+      <div class="story-box">
+        <div class="story-header">
+          <span class="speaker-tag speaker-sup" id="story-speaker">區督導阿哲</span>
+          <span class="story-counter" id="story-counter">1 / 4</span>
+        </div>
+        <p class="story-text" id="story-text">……</p>
+        <div class="story-controls">
+          <button type="button" class="btn-dark" id="btn-auto-toggle" aria-pressed="true">自動順播：開</button>
+          <button type="button" class="btn-gold btn-story-next" id="btn-story-next">下一句 →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 2. 第一幕｜大夜櫃檯密室 ==================== -->
+    <section class="view" id="view-room1" hidden aria-labelledby="r1-title">
+      <div class="room-header">
+        <div>
+          <span class="room-badge">第一幕密室 · 大夜櫃檯</span>
+          <h2 id="r1-title">解開 POS 收銀後台防偽密碼</h2>
+        </div>
+        <button type="button" class="btn-hint" id="btn-r1-hint">💡 提示</button>
+      </div>
+
+      <div class="clue-strip" id="r1-clue-strip" aria-live="polite">
+        <span class="clue-strip-label">📋 現場筆記：</span>
+        <span class="clue-chip" id="r1-note-half1">發票殘單：尚未取得</span>
+        <span class="clue-chip" id="r1-note-half2">盤點本紫光：尚未照射</span>
+      </div>
+
+      <div class="scene-stage" id="r1-stage">
+        <img src="counter.jpg" alt="松江三店大夜櫃檯現場" class="scene-img">
+        <div class="uv-flash-overlay" id="r1-uv-overlay" hidden></div>
+
+        <!-- 4 個互不重疊場景熱點（間距皆 >= 36%） -->
+        <button type="button" class="hotspot" id="hs-r1-coaster" data-hs="r1-coaster" style="left: 78%; top: 76%;" aria-label="咖啡杯墊">
+          <span class="hs-dot"></span>
+          <span class="hs-label">咖啡杯墊</span>
+        </button>
+
+        <button type="button" class="hotspot" id="hs-r1-drawer" data-hs="r1-drawer" style="left: 42%; top: 76%;" aria-label="上鎖收銀抽屜">
+          <span class="hs-dot"></span>
+          <span class="hs-label">上鎖收銀抽屜</span>
+        </button>
+
+        <button type="button" class="hotspot" id="hs-r1-book" data-hs="r1-book" style="left: 22%; top: 38%;" aria-label="交班盤點本">
+          <span class="hs-dot"></span>
+          <span class="hs-label">交班盤點本</span>
+        </button>
+
+        <button type="button" class="hotspot" id="hs-r1-pos" data-hs="r1-pos" style="left: 78%; top: 38%;" aria-label="POS 收銀後台">
+          <span class="hs-dot"></span>
+          <span class="hs-label">POS 收銀後台</span>
+        </button>
+      </div>
+
+      <div class="room-feedback" id="r1-feedback" aria-live="polite">
+        點擊大夜櫃檯上的物件四處翻找，把道具收進底部道具欄！
+      </div>
+    </section>
+
+    <!-- ==================== 3. 第二幕｜冷藏區監視器密室 ==================== -->
+    <section class="view" id="view-room2" hidden aria-labelledby="r2-title">
+      <div class="room-header">
+        <div>
+          <span class="room-badge">第二幕密室 · 冷藏區監視器</span>
+          <h2 id="r2-title">接線讀卡調出冷藏區監視器備份</h2>
+        </div>
+        <button type="button" class="btn-hint" id="btn-r2-hint">💡 提示</button>
+      </div>
+
+      <div class="clue-strip" aria-live="polite">
+        <span class="clue-strip-label">📼 主機狀態：</span>
+        <span class="clue-chip" id="r2-status-cable">監視器轉接線：未連接</span>
+        <span class="clue-chip" id="r2-status-card">備份記憶卡：未插入</span>
+      </div>
+
+      <div class="scene-stage" id="r2-stage">
+        <img src="counter.jpg" alt="松江三店監視器主機與櫃檯區域" class="scene-img">
+
+        <!-- 3 個互不重疊場景熱點（間距皆 >= 45%） -->
+        <button type="button" class="hotspot" id="hs-r2-toolbox" data-hs="r2-toolbox" style="left: 22%; top: 74%;" aria-label="櫃檯工具箱">
+          <span class="hs-dot"></span>
+          <span class="hs-label">櫃檯工具箱</span>
+        </button>
+
+        <button type="button" class="hotspot" id="hs-r2-shelf" data-hs="r2-shelf" style="left: 78%; top: 74%;" aria-label="茶水架暗格">
+          <span class="hs-dot"></span>
+          <span class="hs-label">茶水架暗格</span>
+        </button>
+
+        <button type="button" class="hotspot" id="hs-r2-dvr" data-hs="r2-dvr" style="left: 50%; top: 38%;" aria-label="監視器主機">
+          <span class="hs-dot"></span>
+          <span class="hs-label">監視器主機</span>
+        </button>
+      </div>
+
+      <div class="room-feedback" id="r2-feedback" aria-live="polite">
+        監視器備份主機的線材與記憶卡被收起來了。先翻找櫃檯找出轉接線與備份記憶卡！
+      </div>
+    </section>
+
+    <!-- ==================== 4. 第二幕收尾機關｜冷藏櫃玻璃反光尋物 ==================== -->
+    <section class="view" id="view-reflect" hidden aria-labelledby="ref-title">
+      <div class="room-header">
+        <div>
+          <span class="room-badge">第二幕機關 · 01:59:30 冷藏區反光畫面</span>
+          <h2 id="ref-title">點出玻璃反光中偷進倉庫的身影</h2>
+        </div>
+        <button type="button" class="btn-hint" id="btn-ref-hint">💡 提示</button>
+      </div>
+
+      <div class="reflect-stage" id="ref-stage" role="button" tabindex="0" aria-label="01:59:30 冷藏區監視器畫面，點擊左側玻璃反光處">
+        <img src="reflection.jpg" alt="01:59:30 冷藏區玻璃反光畫面" class="reflect-img">
+        <div class="reflect-ripple" id="ref-ripple" hidden></div>
+        <div class="reflect-found-ring" id="ref-found-ring" hidden>
+          <span class="found-tag">🎯 抓包！阿強拿著紅繩鑰匙溜進倉庫</span>
+        </div>
+      </div>
+
+      <div class="room-feedback" id="ref-feedback" aria-live="polite">
+        仔細檢視畫面中的玻璃反光，點擊「拿著紅繩鑰匙偷進倉庫」的阿強身影！
+      </div>
+
+      <div class="reveal-card" id="ref-reveal" hidden>
+        <div class="reveal-tag">✓ 拍到鐵證！01:59:30 冷藏櫃玻璃反光</div>
+        <p>
+          左側飲料冷藏櫃的玻璃反光清楚照出：<strong>738 號物流司機阿強</strong>拿著借來的紅繩鑰匙溜過收銀台內側，正把藍色營收袋塞進牛皮紙箱封口！
+        </p>
+        <button type="button" class="btn-gold btn-xl" id="btn-ref-next">抓到鐵證！衝往雨夜巷口卸貨區 →</button>
+      </div>
+    </section>
+
+    <!-- ==================== 5. 第三幕｜雨夜巷口卸貨區密室 ==================== -->
+    <section class="view" id="view-room3" hidden aria-labelledby="r3-title">
+      <div class="room-header">
+        <div>
+          <span class="room-badge">第三幕密室 · 雨夜巷口卸貨區</span>
+          <h2 id="r3-title">修好條碼掃描槍並查封假退貨箱</h2>
+        </div>
+        <button type="button" class="btn-hint" id="btn-r3-hint">💡 提示</button>
+      </div>
+
+      <div class="clue-strip" aria-live="polite">
+        <span class="clue-strip-label">📦 現場裝備：</span>
+        <span class="clue-chip" id="r3-status-scanner">手持掃描槍：沒電關機</span>
+        <span class="clue-chip" id="r3-status-cutter">拆箱工具：尚未取得</span>
+      </div>
+
+      <div class="scene-stage" id="r3-stage">
+        <img src="truck.jpg" alt="雨夜巷口物流貨車卸貨區現場" class="scene-img">
+
+        <!-- 4 個互不重疊場景熱點 -->
+        <button type="button" class="hotspot" id="hs-r3-bag" data-hs="r3-bag" style="left: 20%; top: 80%;" aria-label="貨車側欄工具袋">
+          <span class="hs-dot"></span>
+          <span class="hs-label">貨車側欄工具袋</span>
+        </button>
+
+        <button type="button" class="hotspot" id="hs-r3-cart" data-hs="r3-cart" style="left: 80%; top: 80%;" aria-label="卸貨推車籃">
+          <span class="hs-dot"></span>
+          <span class="hs-label">卸貨推車籃</span>
+        </button>
+
+        <button type="button" class="hotspot" id="hs-r3-scanner" data-hs="r3-scanner" style="left: 50%; top: 52%;" aria-label="沒電的手持條碼掃描槍">
+          <span class="hs-dot"></span>
+          <span class="hs-label">手持條碼掃描槍</span>
+        </button>
+
+        <button type="button" class="hotspot" id="hs-r3-boxes" data-hs="r3-boxes" style="left: 50%; top: 26%;" aria-label="三箱可疑退貨箱">
+          <span class="hs-dot"></span>
+          <span class="hs-label">三箱可疑退貨箱</span>
+        </button>
+      </div>
+
+      <div class="room-feedback" id="r3-feedback" aria-live="polite">
+        帶來的手持條碼掃描槍沒電了，而且退貨箱被厚膠帶纏死。先在貨車旁找齊電池與美工刀！
+      </div>
+    </section>
+
+    <!-- ==================== 6. 最終抉擇｜區督導阿哲的異常報告 ==================== -->
+    <section class="view" id="view-choice" hidden aria-labelledby="choice-title">
+      <div class="story-frame">
+        <img src="counter.jpg" alt="深夜松江三店大夜櫃檯" class="story-img">
+        <div class="story-meta">
+          <span class="meta-chip">02:42</span>
+          <span class="meta-chip">松江三店 · 大夜櫃檯</span>
+        </div>
+      </div>
+
+      <div class="choice-card">
+        <span class="room-badge">最終場 · 門市異常報告</span>
+        <h2 id="choice-title">區督導阿哲把異常報告推到你面前</h2>
+        <p class="choice-quote">
+          「現金袋 B-0419 一毛沒少，阿強已由警方帶回。不過小宇 01:55 提早簽核沒投庫這件事，寫實話他這個月全勤跟獎金全沒；不寫，總部查下來扛責的就是你。你打算怎麼報？」
+        </p>
+        <div class="choice-actions">
+          <button type="button" class="btn-gold btn-xl" id="btn-end-truth">
+            📋 照實呈報所有細節（真結局：鐵面大夜店長）
+          </button>
+          <button type="button" class="btn-dark btn-xl" id="btn-end-mercy">
+            🤝 只報尋回現金、私下給小宇一次機會（溫情結局：護短的深夜店長）
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 7. 結案結局與圖卡下載 ==================== -->
+    <section class="view" id="view-ending" hidden aria-labelledby="end-title">
+      <div class="ending-card">
+        <span class="badge-gold" id="end-kicker">真結局 · 案件完美偵破</span>
+        <h2 class="end-title" id="end-title">鐵面大夜店長</h2>
+        <p class="end-subtitle" id="end-subtitle">「規矩守住了，人才不會在下次摔得更重。」</p>
+        <img id="end-photo" src="cashbag.jpg" alt="結案劇照" class="end-photo">
+        <p class="end-epilogue" id="end-epilogue"></p>
+
+        <div class="ending-actions">
+          <button type="button" class="btn-gold btn-xl" id="btn-download-card">📥 下載結案稱號圖卡 (PNG)</button>
+          <button type="button" class="btn-dark btn-lg" id="btn-restart-all">🔄 從第一幕重新破案</button>
+        </div>
+
+        <div class="ending-chapters">
+          <h3>快速重玩指定幕次</h3>
+          <div class="chapter-grid" id="ending-chapter-grid"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== 底部常駐道具欄（4 格實體槽位） ==================== -->
+  <aside class="inventory-dock" id="inventory-dock" hidden aria-label="道具欄">
+    <div class="equip-banner" id="equip-banner" hidden>
+      <span id="equip-banner-text">已手持：🗝️ 收銀抽屜鑰匙 — 點擊畫面目標使用</span>
+      <button type="button" class="btn-unequip" id="btn-unequip">放下</button>
     </div>
-    <div id="spot-layer" hidden>
-      <div id="spot-banner">🔍 親手抓破綻：別看旁白，直接點畫面中 01:59:30 正在藏匿證物的位置！</div>
-      <button type="button" id="spot-target" aria-label="點選左側冷藏櫃反光裡的藍色營收袋" style="left:24%;top:32%;width:22%;height:48%"></button>
-      <div id="spot-msg" hidden></div>
+    <div class="inventory-inner">
+      <div class="inv-title">道具欄（點擊道具手持裝備，再點畫面目標使用）</div>
+      <div class="inv-slots" id="inv-slots" role="list">
+        <button type="button" class="inv-slot empty" data-slot-idx="0" aria-label="道具槽 1 空"></button>
+        <button type="button" class="inv-slot empty" data-slot-idx="1" aria-label="道具槽 2 空"></button>
+        <button type="button" class="inv-slot empty" data-slot-idx="2" aria-label="道具槽 3 空"></button>
+        <button type="button" class="inv-slot empty" data-slot-idx="3" aria-label="道具槽 4 空"></button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ==================== 彈窗 1：特寫檢視（發票殘單／紫光盤點本／POS 紀錄） ==================== -->
+  <div class="modal-backdrop" id="closeup-modal" hidden role="dialog" aria-modal="true" aria-labelledby="closeup-title">
+    <div class="modal-card closeup-card" id="closeup-card">
+      <div class="modal-head">
+        <h3 id="closeup-title">現場特寫</h3>
+        <button type="button" class="btn-dark btn-sm" id="btn-close-closeup">收起 ✕</button>
+      </div>
+      <div class="closeup-body" id="closeup-body"></div>
+      <div class="modal-foot">
+        <button type="button" class="btn-gold btn-lg" id="btn-closeup-ok">記下來了，回到現場</button>
+      </div>
     </div>
   </div>
 
-  <header>
-    <div>松江三店　<span id="loc">大夜櫃檯</span>　<span id="time">02:14</span></div>
-    <nav>
-      <button id="mute" type="button">🔊 有聲</button>
-      <button id="next-line" type="button" hidden>下一句 →</button>
-      <button id="skip" type="button" hidden>跳過演出</button>
-      <button id="pause" type="button" hidden>暫停 Ⅱ</button>
-    </nav>
-  </header>
+  <!-- ==================== 彈窗 2：第一幕 POS 收銀後台 4 碼密碼鎖（絕不提示答案） ==================== -->
+  <div class="modal-backdrop" id="lock-modal" hidden role="dialog" aria-modal="true" aria-labelledby="lock-title">
+    <div class="modal-card lock-modal-card" id="lock-box">
+      <div class="modal-head">
+        <h3 id="lock-title">🔒 POS 收銀後台</h3>
+        <button type="button" class="btn-dark btn-sm" id="btn-close-lock">返回現場 ✕</button>
+      </div>
+      <p class="lock-status" id="lock-status">請輸入 4 位數 POS 後台防偽密碼</p>
 
-  <section id="cover">
-    <small>台灣深夜職場懸疑系列・第二案・全三幕寫實互動完整版</small>
-    <h1>午夜超商失蹤案<br>最後一張發票</h1>
-    <p>凌晨 02:14，台北雨夜。晚班工讀生把手機留在櫃檯底下人間蒸發，<br>剛封袋的 18,500 元門市營收不翼而飛。</p>
-    <button id="start" type="button">接班值勤 →</button>
-    <p class="fine">統一電影寫實　·　台灣國語實景配音　·　POS 發票 × 玻璃反光 × 條碼槍破案</p>
-  </section>
+      <div class="dial-row" id="lock-dials"></div>
 
-  <div id="caption" hidden><span id="who"></span><span id="line"></span></div>
+      <div class="numpad" id="lock-numpad" aria-label="數字鍵盤">
+        <button type="button" class="btn-pad" data-num="1">1</button>
+        <button type="button" class="btn-pad" data-num="2">2</button>
+        <button type="button" class="btn-pad" data-num="3">3</button>
+        <button type="button" class="btn-pad" data-num="4">4</button>
+        <button type="button" class="btn-pad" data-num="5">5</button>
+        <button type="button" class="btn-pad" data-num="6">6</button>
+        <button type="button" class="btn-pad" data-num="7">7</button>
+        <button type="button" class="btn-pad" data-num="8">8</button>
+        <button type="button" class="btn-pad" data-num="9">9</button>
+        <button type="button" class="btn-dark" id="lock-clear">歸零</button>
+        <button type="button" class="btn-pad" data-num="0">0</button>
+        <button type="button" class="btn-gold" id="lock-unlock">解鎖</button>
+      </div>
 
-  <footer id="foot" hidden>
-    <span id="hint"></span>
-    <button id="act" type="button"></button>
-    <button id="guide" type="button">找目標</button>
-  </footer>
+      <div class="room-feedback" id="lock-feedback" aria-live="polite"></div>
+    </div>
+  </div>
 
-  <dialog id="panel">
-    <small id="source"></small>
-    <h2 id="title"></h2>
-    <p id="detail"></p>
+  <!-- ==================== 彈窗 3：第三幕 三箱可疑退貨箱掃描介面 ==================== -->
+  <div class="modal-backdrop" id="boxes-modal" hidden role="dialog" aria-modal="true" aria-labelledby="bx-title">
+    <div class="modal-card boxes-modal-card">
+      <div class="modal-head">
+        <h3 id="bx-title">📦 貨車退貨箱 · 逐箱條碼掃描</h3>
+        <button type="button" class="btn-dark btn-sm" id="btn-close-boxes">返回現場 ✕</button>
+      </div>
 
-    <div id="video" hidden>
-      <canvas id="feed" width="640" height="360"></canvas>
-      <div class="bar">
-        <button id="toggle" type="button">暫停</button>
-        <input id="seek" type="range" min="0" max="8" step="0.05" value="0">
-        <span id="stamp">01:59:10</span>
+      <div class="scanner-machine" id="bx-scanner">
+        <div class="scanner-top">
+          <span class="scanner-led" id="bx-led">🟢 掃描槍已開機 · 待機中</span>
+          <span class="scanner-target" id="bx-target">尚未對準紙箱</span>
+        </div>
+        <div class="scanner-readout" id="bx-code">READY</div>
+        <div class="scanner-note" id="bx-note">點擊下方退貨箱進行條碼掃描核對</div>
+      </div>
+
+      <div class="box-list" id="bx-list">
+        <button type="button" class="box-btn" data-box="A">
+          <span class="box-name">📦 箱 A · 上層（常溫飲料報廢退貨）</span>
+          <span class="box-meta" id="box-meta-A">尚未掃描 · 點擊刷條碼</span>
+        </button>
+        <button type="button" class="box-btn" data-box="B">
+          <span class="box-name">📦 箱 B · 中層（過期雜誌下架退貨）</span>
+          <span class="box-meta" id="box-meta-B">尚未掃描 · 點擊刷條碼</span>
+        </button>
+        <button type="button" class="box-btn" data-box="C">
+          <span class="box-name">📦 箱 C · 底層（高價禮盒退貨・膠帶重貼）</span>
+          <span class="box-meta" id="box-meta-C">尚未掃描 · 點擊刷條碼</span>
+        </button>
+      </div>
+
+      <div class="room-feedback" id="bx-feedback" aria-live="polite"></div>
+
+      <div class="action-bar">
+        <button type="button" class="btn-red btn-xl" id="btn-bx-open-c" hidden>拆開 C 箱</button>
       </div>
     </div>
+  </div>
 
-    <pre id="receipt" hidden></pre>
-    <div id="actions"></div>
-  </dialog>
+  <!-- ==================== 彈窗 4：第 1～3 幕選關器 ==================== -->
+  <div class="modal-backdrop" id="chapter-modal" hidden role="dialog" aria-modal="true" aria-labelledby="chapter-modal-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="chapter-modal-title">📑 選擇幕次（隨時跳幕重玩）</h3>
+        <button type="button" class="btn-dark btn-sm" id="btn-close-chapters">關閉 ✕</button>
+      </div>
+      <div class="chapter-grid" id="modal-chapter-grid"></div>
+    </div>
+  </div>
 
-  <script src="script.js?v=11"></script>
+  <script src="script.js?v=12"></script>
 
 <!-- PWA 手機體驗補強：防繞過檢查＋iPhone 首次觸控解鎖音效＋返回合輯浮動鈕 -->
 <script>

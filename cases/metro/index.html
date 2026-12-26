@@ -1,10 +1,10 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>最後一班捷運：末班車的遺失公事包</title>
-  <link rel="stylesheet" href="style.css?v=11">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>最後一班捷運｜末班車的遺失公事包 v2（道具連鎖密室逃脫版）</title>
+  <link rel="stylesheet" href="style.css?v=12">
   <meta name="robots" content="noindex, nofollow">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -13,80 +13,432 @@
   <link rel="apple-touch-icon" href="../../icons/icon-180.png">
 </head>
 <body>
-  <div id="stage">
-    <div id="backdrop">
-      <img id="bg-station" class="scene-img active" src="station.jpg" alt="忠孝復興站大夜詢問處">
-      <img id="bg-booth" class="scene-img" src="booth_confront.jpg" alt="詢問處前爭執的兩位乘客">
-      <img id="bg-reflection" class="scene-img" src="metro_reflection.jpg" alt="第三節車廂車窗倒影">
-      <img id="bg-platform" class="scene-img" src="platform_cctv.jpg" alt="深夜空蕩捷運月台">
-      <img id="bg-briefcase" class="scene-img" src="briefcase_lock.jpg" alt="M-1108 公事包密碼鎖 804 特寫">
-      <img id="bg-wu" class="scene-img" src="chief_wu.jpg" alt="站長老吳">
+  <!-- 頂部固定導覽列（嚴守 PWA 左上角 ← 合輯 安全區與實心背板規範） -->
+  <header class="topbar" role="banner">
+    <div class="topbar-inner">
+      <div class="stage-info">
+        <div class="stage-pill" id="stage-pill">序章 · 準備大夜值班</div>
+        <div class="progress-track" aria-label="三幕破案進度">
+          <span class="prog-seg" data-seg="1"></span>
+          <span class="prog-seg" data-seg="2"></span>
+          <span class="prog-seg" data-seg="3"></span>
+        </div>
+      </div>
+      <nav class="top-nav" aria-label="快捷控制">
+        <button type="button" class="btn-dark" id="btn-chapters" aria-label="開啟第 1 至 3 幕選關器">幕次</button>
+        <button type="button" class="btn-dark" id="btn-mute" aria-label="切換靜音">🔊 有聲</button>
+      </nav>
     </div>
-    <div class="vignette"></div>
-    <div class="grain"></div>
-    <div id="hotspots" hidden>
-      <button class="hotspot" data-obj="card" style="left:19%;top:75%"><span class="dot"></span>悠遊卡查詢機</button>
-      <button class="hotspot" data-obj="book" style="left:53%;top:85%"><span class="dot"></span>遺失物登記簿</button>
-      <button class="hotspot" data-obj="phone" style="left:77%;top:77%"><span class="dot"></span>詢問處對講機</button>
-      <button class="hotspot" data-obj="cctv" style="left:83%;top:15%"><span class="dot"></span>月台監視器</button>
+  </header>
+
+  <main class="app-shell" id="app-shell">
+    <!-- ==================== 0. 封面頁 ==================== -->
+    <section class="view" id="view-cover" aria-labelledby="cover-title">
+      <div class="cover-hero">
+        <img src="station.jpg" alt="台北捷運忠孝復興站大夜班站務詢問處" class="cover-img">
+        <div class="cover-overlay">
+          <span class="badge-gold">真實密室逃脫 · 道具連鎖故事版 v2</span>
+          <h1 id="cover-title">最後一班捷運<br><span class="title-sub">末班車的遺失公事包</span></h1>
+          <p class="cover-lead">
+            凌晨 00:32，末班車第三節車廂拾獲一只 M-1108 黑色公事包。<br>
+            兩名乘客在詢問處外搶認不休——翻找站務道具、調閱車窗倒影、照出提把暗碼，在收班前揪出真正的竊密者！
+          </p>
+        </div>
+      </div>
+
+      <div class="cover-features">
+        <div class="feat-card">
+          <span class="feat-icon" aria-hidden="true">🗝️</span>
+          <div>
+            <strong>底部 4 格道具連鎖</strong>
+            <p>翻找站務室與監控室道具，點道具欄手持裝備，層層解開機台與暗鎖。</p>
+          </div>
+        </div>
+        <div class="feat-card">
+          <span class="feat-icon" aria-hidden="true">🔦</span>
+          <div>
+            <strong>車窗倒影 × 強光顯影</strong>
+            <p>親手點出末班車窗倒影中的現行犯，再用手電筒照出公事包提把刻字破譯密碼鎖。</p>
+          </div>
+        </div>
+        <div class="feat-card">
+          <span class="feat-icon" aria-hidden="true">🎧</span>
+          <div>
+            <strong>全角色語音故事</strong>
+            <p>3 大密室×連貫對質劇情自動順播，雙結局與專屬結案 PNG 圖卡。</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="cover-actions">
+        <button type="button" class="btn-gold btn-xl" id="btn-start">▶ 開始大夜值班破案</button>
+        <button type="button" class="btn-dark btn-lg" id="btn-cover-chapters">📑 選擇第 1～3 幕</button>
+      </div>
+    </section>
+
+    <!-- ==================== 1. 故事演出播放器 ==================== -->
+    <section class="view" id="view-story" hidden aria-label="故事演出">
+      <div class="story-frame">
+        <img id="story-img" src="platform_cctv.jpg" alt="故事場景" class="story-img">
+        <div class="story-meta">
+          <span class="meta-chip" id="story-time">00:32</span>
+          <span class="meta-chip" id="story-loc">捷運忠孝復興站 · 末班車月台</span>
+        </div>
+        <div class="voice-indicator" id="voice-indicator" hidden>🔊 語音播放中</div>
+      </div>
+
+      <div class="story-box">
+        <div class="story-header">
+          <span class="speaker-tag speaker-pa" id="story-speaker">站內廣播</span>
+          <span class="story-counter" id="story-counter">1 / 4</span>
+        </div>
+        <p class="story-text" id="story-text">……</p>
+        <div class="story-controls">
+          <button type="button" class="btn-dark" id="btn-auto-toggle" aria-pressed="true">自動順播：開</button>
+          <button type="button" class="btn-gold btn-story-next" id="btn-story-next">下一句 →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 2. 第一幕｜站務詢問處密室 ==================== -->
+    <section class="view" id="view-room1" hidden aria-labelledby="r1-title">
+      <div class="room-header">
+        <div>
+          <span class="room-badge">第一幕密室 · 站務詢問處</span>
+          <h2 id="r1-title">比對兩張乘客悠遊卡進站紀錄</h2>
+        </div>
+        <button type="button" class="btn-hint" id="btn-r1-hint">💡 提示</button>
+      </div>
+
+      <div class="clue-strip" id="r1-clue-strip" aria-live="polite">
+        <span class="clue-strip-label">📋 查詢機狀態：</span>
+        <span class="clue-chip" id="r1-status-auth">查詢授權卡：未刷卡</span>
+        <span class="clue-chip" id="r1-status-cards">乘客悠遊卡：未比對</span>
+      </div>
+
+      <div class="scene-stage" id="r1-stage">
+        <img src="station.jpg" alt="捷運站務詢問處現場" class="scene-img">
+
+        <!-- 4 個互不重疊場景熱點（彼此間距皆 >= 20%） -->
+        <button type="button" class="hotspot" id="hs-r1-folder" data-hs="r1-folder" style="left: 78%; top: 76%;" aria-label="桌邊失物登記夾">
+          <span class="hs-dot"></span>
+          <span class="hs-label">失物登記夾</span>
+        </button>
+
+        <button type="button" class="hotspot" id="hs-r1-locker" data-hs="r1-locker" style="left: 22%; top: 74%;" aria-label="上鎖遺失物櫃">
+          <span class="hs-dot"></span>
+          <span class="hs-label">上鎖遺失物櫃</span>
+        </button>
+
+        <button type="button" class="hotspot" id="hs-r1-reader" data-hs="r1-reader" style="left: 50%; top: 40%;" aria-label="悠遊卡查詢機">
+          <span class="hs-dot"></span>
+          <span class="hs-label">悠遊卡查詢機</span>
+        </button>
+
+        <button type="button" class="hotspot" id="hs-r1-board" data-hs="r1-board" style="left: 80%; top: 32%;" aria-label="末班車清車通報板">
+          <span class="hs-dot"></span>
+          <span class="hs-label">清車通報板</span>
+        </button>
+      </div>
+
+      <div class="room-feedback" id="r1-feedback" aria-live="polite">
+        兩名乘客都堅稱 M-1108 公事包是自己的！先在詢問處翻找鑰匙，取出兩張悠遊卡刷機查核進站紀錄！
+      </div>
+    </section>
+
+    <!-- ==================== 3. 第二幕｜月台監視器倒影密室 ==================== -->
+    <section class="view" id="view-room2" hidden aria-labelledby="r2-title">
+      <div class="room-header">
+        <div>
+          <span class="room-badge">第二幕密室 · 月台監控控制室</span>
+          <h2 id="r2-title">接線授權並調出第 3 節車廂監控</h2>
+        </div>
+        <button type="button" class="btn-hint" id="btn-r2-hint">💡 提示</button>
+      </div>
+
+      <div class="clue-strip" aria-live="polite">
+        <span class="clue-strip-label">🖥️ 監控主機狀態：</span>
+        <span class="clue-chip" id="r2-status-cable">影像讀取線：未連接</span>
+        <span class="clue-chip" id="r2-status-card">監視器權限卡：未授權</span>
+      </div>
+
+      <div class="scene-stage" id="r2-stage">
+        <img src="platform_cctv.jpg" alt="月台監控控制室現場" class="scene-img">
+
+        <!-- 3 個互不重疊場景熱點 -->
+        <button type="button" class="hotspot" id="hs-r2-drawer" data-hs="r2-drawer" style="left: 22%; top: 74%;" aria-label="控制檯抽屜">
+          <span class="hs-dot"></span>
+          <span class="hs-label">控制檯抽屜</span>
+        </button>
+
+        <button type="button" class="hotspot" id="hs-r2-basket" data-hs="r2-basket" style="left: 78%; top: 74%;" aria-label="機櫃側邊籃">
+          <span class="hs-dot"></span>
+          <span class="hs-label">機櫃側邊籃</span>
+        </button>
+
+        <button type="button" class="hotspot" id="hs-r2-host" data-hs="r2-host" style="left: 50%; top: 38%;" aria-label="月台監控主機">
+          <span class="hs-dot"></span>
+          <span class="hs-label">月台監控主機</span>
+        </button>
+      </div>
+
+      <div class="room-feedback" id="r2-feedback" aria-live="polite">
+        林副理死不承認碰過公事包！快在監控室找到影像讀取線與監視器權限卡，調出第 3 節車廂畫面！
+      </div>
+    </section>
+
+    <!-- ==================== 4. 第二幕收尾機關｜車窗倒影尋物 ==================== -->
+    <section class="view" id="view-reflect" hidden aria-labelledby="ref-title">
+      <div class="room-header">
+        <div>
+          <span class="room-badge">第二幕機關 · 末班車第 3 節車廂監控</span>
+          <h2 id="ref-title">點出車窗倒影裡偷踢公事包的身影</h2>
+        </div>
+        <button type="button" class="btn-hint" id="btn-ref-hint">💡 提示</button>
+      </div>
+
+      <div class="reflect-stage" id="ref-stage" role="button" tabindex="0" aria-label="末班車車窗倒影監控畫面，點擊異常倒影處">
+        <img src="metro_reflection.jpg" alt="末班車車窗倒影監控畫面" class="reflect-img">
+        <div class="reflect-ripple" id="ref-ripple" hidden></div>
+        <div class="reflect-found-ring" id="ref-found-ring" hidden>
+          <span class="found-tag">🎯 抓包！林副理趁機踢走公事包</span>
+        </div>
+      </div>
+
+      <div class="room-feedback" id="ref-feedback" aria-live="polite">
+        仔細盯著夜間黑暗的捷運車窗倒影，親手點出偷把公事包踢到對面座位底下的身影！
+      </div>
+
+      <div class="reveal-card" id="ref-reveal" hidden>
+        <div class="reveal-tag">✓ 拍到現行鐵證！00:26 末班車第 3 節車廂</div>
+        <p>
+          車窗玻璃的反光清清楚楚照出：<strong>林副理</strong>趁陳小姐打瞌睡時，用腳把她身旁的黑色公事包偷偷踢到對面空座位底下，打算等清車後再搶先冒領！
+        </p>
+        <button type="button" class="btn-gold btn-xl" id="btn-ref-next">⚡ 拿監控鐵證當面抓包林副理 →</button>
+      </div>
+    </section>
+
+    <!-- ==================== 5. 第三幕｜公事包三位數密碼鎖密室 ==================== -->
+    <section class="view" id="view-room3" hidden aria-labelledby="r3-title">
+      <div class="room-header">
+        <div>
+          <span class="room-badge">第三幕密室 · 公事包檢驗台</span>
+          <h2 id="r3-title">湊齊 3 位數密碼開箱驗明物主</h2>
+        </div>
+        <button type="button" class="btn-hint" id="btn-r3-hint">💡 提示</button>
+      </div>
+
+      <div class="clue-strip" aria-live="polite">
+        <span class="clue-strip-label">📋 密碼線索筆記：</span>
+        <span class="clue-chip" id="r3-note-first">簽收單第 1 碼：尚未檢視</span>
+        <span class="clue-chip" id="r3-note-last">提把暗處刻字：尚未照射</span>
+      </div>
+
+      <div class="scene-stage" id="r3-stage">
+        <img src="briefcase_lock.jpg" alt="M-1108 黑色公事包與三位數密碼鎖" class="scene-img">
+        <div class="beam-flash-overlay" id="r3-beam-overlay" hidden></div>
+
+        <!-- 4 個互不重疊場景熱點 -->
+        <button type="button" class="hotspot" id="hs-r3-receipt" data-hs="r3-receipt" style="left: 22%; top: 80%;" aria-label="陳小姐的標案簽收單">
+          <span class="hs-dot"></span>
+          <span class="hs-label">標案簽收單</span>
+        </button>
+
+        <button type="button" class="hotspot" id="hs-r3-bag" data-hs="r3-bag" style="left: 78%; top: 80%;" aria-label="桌角站務工具袋">
+          <span class="hs-dot"></span>
+          <span class="hs-label">站務工具袋</span>
+        </button>
+
+        <button type="button" class="hotspot" id="hs-r3-handle" data-hs="r3-handle" style="left: 50%; top: 54%;" aria-label="公事包金屬提把側邊">
+          <span class="hs-dot"></span>
+          <span class="hs-label">金屬提把側邊</span>
+        </button>
+
+        <button type="button" class="hotspot" id="hs-r3-lock" data-hs="r3-lock" style="left: 50%; top: 26%;" aria-label="三位數密碼鎖">
+          <span class="hs-dot"></span>
+          <span class="hs-label">三位數密碼鎖</span>
+        </button>
+      </div>
+
+      <div class="room-feedback" id="r3-feedback" aria-live="polite">
+        站長老吳要當面驗明公事包內的標案文件！翻找線索與強光手電筒，湊出 3 位數密碼解鎖！
+      </div>
+    </section>
+
+    <!-- ==================== 6. 最終抉擇｜站長老吳的提問 ==================== -->
+    <section class="view" id="view-choice" hidden aria-labelledby="choice-title">
+      <div class="story-frame">
+        <img src="chief_wu.jpg" alt="站長老吳在站務室詢問後續處置" class="story-img">
+        <div class="story-meta">
+          <span class="meta-chip">00:54</span>
+          <span class="meta-chip">忠孝復興站 · 站務詢問處</span>
+        </div>
+      </div>
+
+      <div class="choice-card">
+        <span class="room-badge">最終場 · 站務處置抉擇</span>
+        <h2 id="choice-title">站長老吳轉頭看著你</h2>
+        <p class="choice-quote">
+          「悠遊卡紀錄、車窗倒影、加上開箱驗出的標案正本，林副理商業竊密跑不掉了。不過他剛才哀求說不想鬧上警局，陳小姐也說只要文件回來就好……你是今晚守住這只公事包的人，你覺得怎麼結案最妥當？」
+        </p>
+        <div class="choice-actions">
+          <button type="button" class="btn-gold btn-xl" id="btn-end-truth">
+            🚔 立刻通報捷運警察依法移送（真結局）
+          </button>
+          <button type="button" class="btn-dark btn-xl" id="btn-end-mercy">
+            🤝 交由陳小姐公司自行提告、站內先低調結案（溫情結局）
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 7. 結案結局與圖卡下載 ==================== -->
+    <section class="view" id="view-ending" hidden aria-labelledby="end-title">
+      <div class="ending-card">
+        <span class="badge-gold" id="end-kicker">真結局 · 案件完美偵破</span>
+        <h2 class="end-title" id="end-title">末班車正義守門人</h2>
+        <p class="end-subtitle" id="end-subtitle">「每一趟末班車的最後一件遺失物，都值得被認真對待。」</p>
+        <img id="end-photo" src="chief_wu.jpg" alt="結案劇照" class="end-photo">
+        <p class="end-epilogue" id="end-epilogue"></p>
+
+        <div class="ending-actions">
+          <button type="button" class="btn-gold btn-xl" id="btn-download-card">📥 下載結案稱號圖卡 (PNG)</button>
+          <button type="button" class="btn-dark btn-lg" id="btn-restart-all">🔄 從第一幕重新破案</button>
+        </div>
+
+        <div class="ending-chapters">
+          <h3>快速重玩指定幕次</h3>
+          <div class="chapter-grid" id="ending-chapter-grid"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== 底部常駐道具欄（4 格實體槽位） ==================== -->
+  <aside class="inventory-dock" id="inventory-dock" hidden aria-label="道具欄">
+    <div class="equip-banner" id="equip-banner" hidden>
+      <span id="equip-banner-text">已手持：🗝️ 遺失物櫃鑰匙 — 點擊畫面目標使用</span>
+      <button type="button" class="btn-unequip" id="btn-unequip">放下</button>
+    </div>
+    <div class="inventory-inner">
+      <div class="inv-title">道具欄（點選道具手持，再點畫面目標使用）</div>
+      <div class="inv-slots" id="inv-slots" role="list">
+        <button type="button" class="inv-slot empty" data-slot-idx="0" aria-label="道具槽 1 空"></button>
+        <button type="button" class="inv-slot empty" data-slot-idx="1" aria-label="道具槽 2 空"></button>
+        <button type="button" class="inv-slot empty" data-slot-idx="2" aria-label="道具槽 3 空"></button>
+        <button type="button" class="inv-slot empty" data-slot-idx="3" aria-label="道具槽 4 空"></button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ==================== 彈窗 1：特寫檢視（簽收單／強光刻字／通報板） ==================== -->
+  <div class="modal-backdrop" id="closeup-modal" hidden role="dialog" aria-modal="true" aria-labelledby="closeup-title">
+    <div class="modal-card closeup-card" id="closeup-card">
+      <div class="modal-head">
+        <h3 id="closeup-title">現場特寫</h3>
+        <button type="button" class="btn-dark btn-sm" id="btn-close-closeup">收起 ✕</button>
+      </div>
+      <div class="closeup-body" id="closeup-body"></div>
+      <div class="modal-foot">
+        <button type="button" class="btn-gold btn-lg" id="btn-closeup-ok">記下來了，回到現場</button>
+      </div>
     </div>
   </div>
 
-  <header>
-    <div>板南線・忠孝復興站　<span id="loc">站務詢問處</span>　<span id="time">00:42</span></div>
-    <nav>
-      <button id="mute" type="button">🔊 有聲</button>
-      <button id="next-line" type="button" hidden>下一句 →</button>
-      <button id="skip" type="button" hidden>跳過演出</button>
-      <button id="pause" type="button" hidden>暫停 Ⅱ</button>
-    </nav>
-  </header>
+  <!-- ==================== 彈窗 2：第一幕 悠遊卡進站紀錄比對表 ==================== -->
+  <div class="modal-backdrop" id="card-modal" hidden role="dialog" aria-modal="true" aria-labelledby="card-modal-title">
+    <div class="modal-card card-compare-modal">
+      <div class="modal-head">
+        <h3 id="card-modal-title">💳 悠遊卡進出站紀錄比對結果</h3>
+        <button type="button" class="btn-dark btn-sm" id="btn-close-card">收起 ✕</button>
+      </div>
 
-  <section id="cover">
-    <small>台灣深夜職場懸疑系列・第三案・全三幕寫實互動完整版</small>
-    <h1>最後一班捷運<br>末班車的遺失公事包</h1>
-    <p>凌晨 00:42，清車前最後八分鐘。第三節車廂撿到一只裝有機密標案的公事包，<br>兩名陌生乘客同時衝回詢問處，竟然都能報出車廂與顏色。</p>
-    <button id="start" type="button">開始大夜值班 →</button>
-    <p class="fine">統一電影寫實　·　台灣國語實景混音　·　悠遊卡紀錄 × 車窗倒影 × 密碼鎖對質</p>
-  </section>
+      <div class="compare-alert">
+        🚨 系統比對異常：林副理自稱從「國父紀念館站」上車，與實際刷卡紀錄嚴重不符！
+      </div>
 
-  <div id="caption" hidden><span id="who"></span><span id="line"></span></div>
+      <div class="compare-table-wrap">
+        <table class="compare-table">
+          <thead>
+            <tr>
+              <th>項目</th>
+              <th>陳小姐（女）</th>
+              <th>林副理（男）</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th>口頭說詞</th>
+              <td>市政府站上車</td>
+              <td class="cell-warn">自稱「國父紀念館站」</td>
+            </tr>
+            <tr>
+              <th>實際進站</th>
+              <td class="cell-ok">市政府站（00:18:12）</td>
+              <td class="cell-danger">市政府站（00:18:16）</td>
+            </tr>
+            <tr>
+              <th>進站閘門</th>
+              <td>2 號閘門</td>
+              <td class="cell-danger">2 號閘門（緊跟 4 秒後）</td>
+            </tr>
+            <tr>
+              <th>判定結果</th>
+              <td class="cell-ok">✓ 說詞完全吻合</td>
+              <td class="cell-danger">✕ 明顯說謊・一路尾隨</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
 
-  <footer id="foot" hidden>
-    <span id="hint"></span>
-    <button id="act" type="button"></button>
-    <button id="guide" type="button">找目標</button>
-  </footer>
-
-  <dialog id="panel">
-    <small id="source"></small>
-    <h2 id="title"></h2>
-    <p id="detail"></p>
-
-    <div id="video" hidden>
-      <canvas id="feed" width="640" height="360"></canvas>
-      <div class="bar">
-        <button id="toggle" type="button">暫停</button>
-        <input id="seek" type="range" min="0" max="8" step="0.05" value="0">
-        <span id="stamp">00:38:30</span>
+      <div class="modal-foot">
+        <button type="button" class="btn-gold btn-xl" id="btn-card-confront">⚡ 當面戳破林副理謊言 →</button>
       </div>
     </div>
+  </div>
 
-    <div id="lock-box" hidden>
-      <p class="lock-hint">親手撥轉三位數黃銅密碼鎖（點數字即可撥轉）</p>
-      <div class="dials">
-        <button type="button" class="dial" data-i="0">0</button>
-        <button type="button" class="dial" data-i="1">0</button>
-        <button type="button" class="dial" data-i="2">0</button>
+  <!-- ==================== 彈窗 3：第三幕 3 格密碼鎖（絕不提示答案） ==================== -->
+  <div class="modal-backdrop" id="lock-modal" hidden role="dialog" aria-modal="true" aria-labelledby="lock-title">
+    <div class="modal-card lock-modal-card" id="lock-box">
+      <div class="modal-head">
+        <h3 id="lock-title">🔒 M-1108 公事包三位數密碼鎖</h3>
+        <button type="button" class="btn-dark btn-sm" id="btn-close-lock">返回現場 ✕</button>
       </div>
-      <p id="lock-msg" class="lock-msg"></p>
+      <p class="lock-status" id="lock-status">請輸入 3 位數密碼以開啟公事包</p>
+
+      <div class="dial-row" id="lock-dials"></div>
+
+      <div class="numpad" id="lock-numpad" aria-label="數字鍵盤">
+        <button type="button" class="btn-pad" data-num="1">1</button>
+        <button type="button" class="btn-pad" data-num="2">2</button>
+        <button type="button" class="btn-pad" data-num="3">3</button>
+        <button type="button" class="btn-pad" data-num="4">4</button>
+        <button type="button" class="btn-pad" data-num="5">5</button>
+        <button type="button" class="btn-pad" data-num="6">6</button>
+        <button type="button" class="btn-pad" data-num="7">7</button>
+        <button type="button" class="btn-pad" data-num="8">8</button>
+        <button type="button" class="btn-pad" data-num="9">9</button>
+        <button type="button" class="btn-dark" id="lock-clear">歸零</button>
+        <button type="button" class="btn-pad" data-num="0">0</button>
+        <button type="button" class="btn-gold" id="lock-unlock">解鎖</button>
+      </div>
+
+      <div class="room-feedback" id="lock-feedback" aria-live="polite"></div>
     </div>
+  </div>
 
-    <pre id="receipt" hidden></pre>
-    <div id="actions"></div>
-  </dialog>
+  <!-- ==================== 彈窗 4：第 1～3 幕選關器 ==================== -->
+  <div class="modal-backdrop" id="chapter-modal" hidden role="dialog" aria-modal="true" aria-labelledby="chapter-modal-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="chapter-modal-title">📑 選擇幕次（隨時跳幕重玩）</h3>
+        <button type="button" class="btn-dark btn-sm" id="btn-close-chapters">關閉 ✕</button>
+      </div>
+      <div class="chapter-grid" id="modal-chapter-grid"></div>
+    </div>
+  </div>
 
-  <script src="script.js?v=11"></script>
+  <script src="script.js?v=12"></script>
 
 <!-- PWA 手機體驗補強：防繞過檢查＋iPhone 首次觸控解鎖音效＋返回合輯浮動鈕 -->
 <script>
