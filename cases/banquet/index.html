@@ -1,11 +1,11 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>散席之前｜消失的尾牙頭獎 v14 旗艦深度推理版</title>
-<link rel="stylesheet" href="style.css?v=7">
-<script src="script.js?v=7" defer></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0b0d12">
+  <title>散席之前｜消失的尾牙頭獎 v15</title>
+  <link rel="stylesheet" href="style.css?v=8">
   <meta name="robots" content="noindex, nofollow">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -14,179 +14,412 @@
   <link rel="apple-touch-icon" href="../../icons/icon-180.png">
 </head>
 <body>
-<main id="stage" aria-label="松月廳全寫實多房間推理畫面">
-  <div id="backdrop">
-    <img id="img-room" class="scene-img active" src="room.jpg" alt="松月廳保全室第一人稱實景">
-    <img id="img-laochen" class="scene-img" src="laochen.jpg" alt="前班保全老陳">
-    <img id="img-stage-happy" class="scene-img" src="stage_happy.jpg" alt="尾牙舞台開獎前夕">
-    <img id="img-stage-empty" class="scene-img" src="stage_empty.jpg" alt="尾牙舞台掀開空盒瞬間">
-    <img id="img-jialing" class="scene-img" src="jialing_bus.jpg" alt="飯店大門接駁車邊的許佳玲">
-    <img id="img-drawer" class="scene-img" src="drawer_card.jpg" alt="第二層抽屜裡的借卡單與核章">
-    <img id="img-booth" class="scene-img" src="stage2_booth.jpg" alt="後廊錄影亭與攝影師林佑安">
-    <img id="img-reflection" class="scene-img" src="stage2_reflection.jpg" alt="玻璃櫃反光中的場控周柏翰">
-    <img id="img-mailbox" class="scene-img" src="stage2_mailbox.jpg" alt="舞台右側傾倒時光信箱的周柏翰">
-    <img id="img-goldbar" class="scene-img" src="finale_goldbar.jpg" alt="牛皮信封裡黏著紅絨細毛的 0716 金條">
+  <!-- 頂部固定狀態列（預留 PWA 左上角 ← 合輯 浮動鈕安全距離） -->
+  <header class="topbar" id="topbar">
+    <div class="topbar-inner">
+      <div class="stage-info">
+        <span class="stage-pill" id="stage-pill">序章 · 準備值班</span>
+        <div class="progress-track" aria-label="關卡進度">
+          <span class="prog-seg" data-seg="1"></span>
+          <span class="prog-seg" data-seg="2"></span>
+          <span class="prog-seg" data-seg="3"></span>
+          <span class="prog-seg" data-seg="4"></span>
+          <span class="prog-seg" data-seg="5"></span>
+          <span class="prog-seg" data-seg="6"></span>
+        </div>
+      </div>
+      <nav class="top-nav" aria-label="遊戲控制">
+        <button type="button" class="btn-dark btn-nav" id="btn-chapters" aria-label="開啟關卡選單">關卡</button>
+        <button type="button" class="btn-dark btn-nav" id="btn-mute" aria-label="切換靜音">🔊 有聲</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="app-shell" id="app">
+    <!-- ===== 封面頁 ===== -->
+    <section class="view view-cover" id="view-cover">
+      <div class="cover-hero">
+        <img src="room.jpg" alt="保全室夜景" class="cover-bg">
+        <div class="cover-scrim"></div>
+        <div class="cover-content">
+          <p class="cover-kicker">互動密室推理故事 · 6 關流暢版 v15</p>
+          <h1 class="cover-title">散席之前</h1>
+          <p class="cover-sub">消失的尾牙頭獎</p>
+          <p class="cover-lead">
+            開獎那一秒，董事長台上的頭獎紅盒竟然是空的。<br>
+            428 克純金條不翼而飛——趁散席前，解開 6 道現場機關，揪出真正動手腳的人。
+          </p>
+          <div class="cover-actions">
+            <button type="button" class="btn-gold btn-xl" id="btn-start">▶ 開始今晚值班</button>
+            <button type="button" class="btn-dark btn-lg" id="btn-cover-chapters">🎯 直接選擇第 1～6 關</button>
+          </div>
+          <p class="cover-hint">🎧 建議開啟聲音，全程配真人台劇語音（靜音亦可順暢遊玩）</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 故事演出視圖 ===== -->
+    <section class="view view-story" id="view-story" hidden>
+      <div class="scene-stage">
+        <img id="story-img" class="scene-img" src="laochen.jpg" alt="劇情畫面">
+        <div class="scene-vignette"></div>
+        <div class="scene-meta">
+          <span class="scene-badge" id="story-time">20:24</span>
+          <span class="scene-loc" id="story-loc">松月飯店 · 保全室</span>
+        </div>
+        <div class="voice-indicator" id="voice-indicator" hidden>
+          <span class="bar"></span><span class="bar"></span><span class="bar"></span>
+          <span>語音播放中</span>
+        </div>
+      </div>
+
+      <div class="dialogue-panel">
+        <div class="dialogue-head">
+          <span class="speaker-tag" id="story-speaker">老陳</span>
+          <span class="line-counter" id="story-counter">1 / 6</span>
+        </div>
+        <p class="dialogue-text" id="story-text"></p>
+        <div class="dialogue-actions">
+          <button type="button" class="btn-dark btn-auto" id="btn-auto-toggle" aria-pressed="true">自動順播：開</button>
+          <button type="button" class="btn-gold btn-next" id="btn-story-next">下一句 →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 謎題 1：4 位數密碼鎖 ===== -->
+    <section class="view view-puzzle" id="view-p1" hidden>
+      <div class="puzzle-header">
+        <span class="puzzle-tag">第 1 / 6 關 · 密碼鎖</span>
+        <h2 class="puzzle-title">解開監視器控制箱</h2>
+        <p class="puzzle-desc">主委急著要看後門畫面，但控制箱上著 4 位數密碼鎖。先核對老陳留下的值班簿驗收單！</p>
+      </div>
+
+      <div class="paper-card" aria-label="值班簿驗收單">
+        <div class="paper-head">
+          <span>📋 晚班值班簿・頭獎驗收單</span>
+          <span>20:00 核對</span>
+        </div>
+        <ul class="paper-list">
+          <li>19:58 純金條秤重：<strong>428 克</strong>＋紅絨空盒 <strong>200 克</strong></li>
+          <li>20:00 闔盒過秤：<strong>628 克</strong>（僅核重，未開盒）</li>
+          <li class="paper-highlight">★ 頭獎金條編號末四碼：<strong class="code-red">0716</strong></li>
+        </ul>
+      </div>
+
+      <div class="lock-box" id="p1-lock-box">
+        <div class="lock-status" id="p1-status">🔒 控制箱已上鎖 · 請輸入 4 位數密碼</div>
+        <div class="dial-row" id="p1-dials" role="group" aria-label="四位數密碼轉輪">
+          <!-- JS 動態生成 4 格 -->
+        </div>
+        <div class="numpad" id="p1-numpad" role="group" aria-label="數字鍵盤">
+          <button type="button" class="btn-pad" data-num="1">1</button>
+          <button type="button" class="btn-pad" data-num="2">2</button>
+          <button type="button" class="btn-pad" data-num="3">3</button>
+          <button type="button" class="btn-pad" data-num="4">4</button>
+          <button type="button" class="btn-pad" data-num="5">5</button>
+          <button type="button" class="btn-pad" data-num="6">6</button>
+          <button type="button" class="btn-pad" data-num="7">7</button>
+          <button type="button" class="btn-pad" data-num="8">8</button>
+          <button type="button" class="btn-pad" data-num="9">9</button>
+          <button type="button" class="btn-dark" id="p1-clear">清除</button>
+          <button type="button" class="btn-pad" data-num="0">0</button>
+          <button type="button" class="btn-gold" id="p1-unlock">🔓 解鎖</button>
+        </div>
+        <p class="feedback-msg" id="p1-feedback" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <!-- ===== 謎題 2：後門監視器定格＋輸入 2 位胸牌號碼 ===== -->
+    <section class="view view-puzzle" id="view-p2" hidden>
+      <div class="puzzle-header">
+        <span class="puzzle-tag">第 2 / 6 關 · 監視器定格</span>
+        <h2 class="puzzle-title">鎖定送盒員工的胸牌號碼</h2>
+        <p class="puzzle-desc">調整後門監視器畫面，停在 <strong>20:13:04～20:13:07</strong> 看清背影胸牌，再通報大門老陳攔人！</p>
+      </div>
+
+      <div class="cctv-frame">
+        <canvas id="p2-canvas" width="720" height="405" aria-label="後門監視器畫面"></canvas>
+        <div class="cctv-hint-bar" id="p2-focus-badge">調整時間軸，尋找 20:13:04～20:13:07 清晰背影</div>
+      </div>
+
+      <div class="cctv-controls">
+        <div class="cctv-scrub-row">
+          <span class="mono-time" id="p2-time-label">20:13:00.0</span>
+          <input type="range" id="p2-range" min="0" max="10" step="0.1" value="0" aria-label="監視器時間滑桿">
+          <span class="mono-time">20:13:10.0</span>
+        </div>
+        <div class="btn-grid-5">
+          <button type="button" class="btn-pad" id="p2-m10">-1.0s</button>
+          <button type="button" class="btn-pad" id="p2-m02">-0.2s</button>
+          <button type="button" class="btn-gold" id="p2-play">⏸ 暫停</button>
+          <button type="button" class="btn-pad" id="p2-p02">+0.2s</button>
+          <button type="button" class="btn-pad" id="p2-p10">+1.0s</button>
+        </div>
+      </div>
+
+      <div class="badge-input-box" id="p2-badge-box">
+        <div class="badge-input-title">輸入看到的 2 位胸牌號碼</div>
+        <div class="two-digit-row" id="p2-digits">
+          <!-- JS 生成 2 格大按鈕轉輪 -->
+        </div>
+        <div class="quick-num-strip" id="p2-numstrip" aria-label="快速數字列">
+          <button type="button" class="btn-pad btn-mini" data-p2n="0">0</button>
+          <button type="button" class="btn-pad btn-mini" data-p2n="1">1</button>
+          <button type="button" class="btn-pad btn-mini" data-p2n="2">2</button>
+          <button type="button" class="btn-pad btn-mini" data-p2n="3">3</button>
+          <button type="button" class="btn-pad btn-mini" data-p2n="4">4</button>
+          <button type="button" class="btn-pad btn-mini" data-p2n="5">5</button>
+          <button type="button" class="btn-pad btn-mini" data-p2n="6">6</button>
+          <button type="button" class="btn-pad btn-mini" data-p2n="7">7</button>
+          <button type="button" class="btn-pad btn-mini" data-p2n="8">8</button>
+          <button type="button" class="btn-pad btn-mini" data-p2n="9">9</button>
+        </div>
+        <button type="button" class="btn-gold btn-lg btn-full" id="p2-submit">📻 通報大門老陳攔人</button>
+        <p class="feedback-msg" id="p2-feedback" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <!-- ===== 謎題 3：調準電子磅秤時間 ===== -->
+    <section class="view view-puzzle" id="view-p3" hidden>
+      <div class="puzzle-header">
+        <span class="puzzle-tag">第 3 / 6 關 · 磅秤對時</span>
+        <h2 class="puzzle-title">把快掉的電子磅秤時間調準</h2>
+        <p class="puzzle-desc">老陳說獎品間的電子磅秤一直走太快。請把它調到與大廳標準報時 <strong>完全對齊</strong>，就能算出金條幾點消失！</p>
+      </div>
+
+      <div class="clock-compare">
+        <div class="clock-card clock-ref">
+          <span class="clock-label">大廳標準報時</span>
+          <div class="clock-digits" id="p3-ref-time">19:50:00</div>
+          <span class="clock-sub">飯店中控標準鐘</span>
+        </div>
+        <div class="clock-card clock-scale" id="p3-scale-card">
+          <span class="clock-label">獎品間電子磅秤</span>
+          <div class="clock-digits" id="p3-scale-time">19:54:20</div>
+          <span class="clock-sub" id="p3-diff-label">誤差：快 4 分 20 秒</span>
+        </div>
+      </div>
+
+      <div class="clock-controls" id="p3-controls">
+        <div class="btn-grid-4">
+          <button type="button" class="btn-pad btn-tall" id="p3-m60">-60s</button>
+          <button type="button" class="btn-pad btn-tall" id="p3-m10">-10s</button>
+          <button type="button" class="btn-pad btn-tall" id="p3-p10">+10s</button>
+          <button type="button" class="btn-pad btn-tall" id="p3-p60">+60s</button>
+        </div>
+        <p class="feedback-msg" id="p3-feedback" aria-live="polite">提示：磅秤目前比大廳快，請按減秒按鈕往回調準。</p>
+      </div>
+
+      <div class="conclusion-banner" id="p3-conclusion" hidden>
+        <div class="conclusion-badge">✓ 對時完成 · 誤差歸零（快 4 分 20 秒）</div>
+        <h3 class="conclusion-title">金條 20:08 就消失了！<br>佳玲 20:13 才拿到空盒，她是清白的！</h3>
+        <p class="conclusion-sub">磅秤紀錄原顯示 20:12:20 重量驟降 428 克，扣掉 4 分 20 秒誤差，真正被調包的時間正是 <strong>20:08:00</strong>。</p>
+        <button type="button" class="btn-gold btn-lg btn-full" id="p3-continue">繼續追查真正進出獎品間的人 →</button>
+      </div>
+    </section>
+
+    <!-- ===== 謎題 4：3 位嫌疑人頭像排除法 ===== -->
+    <section class="view view-puzzle" id="view-p4" hidden>
+      <div class="puzzle-header">
+        <span class="puzzle-tag">第 4 / 6 關 · 嫌疑人排除</span>
+        <h2 class="puzzle-title">誰在 20:08 說了謊？</h2>
+        <p class="puzzle-desc">老陳從抽屜翻出 6 號門禁借卡單：20:06～20:09 有人進過獎品間。對照三人口供，用排除法鎖定真兇！</p>
+      </div>
+
+      <div class="step-banner" id="p4-step-banner">
+        步驟 1 / 2：先點出 <strong>2 位</strong> 有明確不在場證明的清白者（0 / 2）
+      </div>
+
+      <div class="suspect-grid" id="p4-grid">
+        <button type="button" class="suspect-card" data-id="jialing" id="sus-jialing">
+          <div class="suspect-photo-wrap">
+            <img src="jialing_bus.jpg" alt="許佳玲" class="suspect-photo">
+            <span class="stamp" id="stamp-jialing" hidden></span>
+          </div>
+          <div class="suspect-body">
+            <div class="suspect-name">許佳玲 <span class="suspect-role">42 號・禮儀人員</span></div>
+            <p class="suspect-quote">「20:08 我在台上幫主管別胸花，全場轉播都拍到了！」</p>
+          </div>
+        </button>
+
+        <button type="button" class="suspect-card" data-id="lin" id="sus-lin">
+          <div class="suspect-photo-wrap">
+            <img src="stage2_booth.jpg" alt="林佑安" class="suspect-photo">
+            <span class="stamp" id="stamp-lin" hidden></span>
+          </div>
+          <div class="suspect-body">
+            <div class="suspect-name">林佑安 <span class="suspect-role">17 號・攝影師</span></div>
+            <p class="suspect-quote">「20:08 我人在後廊錄影亭試機，主卡錄了整整三分鐘！」</p>
+          </div>
+        </button>
+
+        <button type="button" class="suspect-card" data-id="zhou" id="sus-zhou">
+          <div class="suspect-photo-wrap">
+            <img src="stage2_mailbox.jpg" alt="周柏翰" class="suspect-photo">
+            <span class="stamp" id="stamp-zhou" hidden></span>
+          </div>
+          <div class="suspect-body">
+            <div class="suspect-name">周柏翰 <span class="suspect-role">36 號・場控</span></div>
+            <p class="suspect-quote">「20:08 我都在控音台沒離開過——喔，6 號卡是我簽領的，但我早掛回牆上了啦！」</p>
+          </div>
+        </button>
+      </div>
+
+      <p class="feedback-msg" id="p4-feedback" aria-live="polite"></p>
+      <button type="button" class="btn-gold btn-lg btn-full" id="p4-continue" hidden>立刻衝去後廊錄影亭調主卡查證 →</button>
+    </section>
+
+    <!-- ===== 謎題 5：照片尋物（玻璃反光） ===== -->
+    <section class="view view-puzzle" id="view-p5" hidden>
+      <div class="puzzle-header">
+        <span class="puzzle-tag">第 5 / 6 關 · 照片尋物</span>
+        <h2 class="puzzle-title">🔍 親手點出左側玻璃反光裡，偷走出獎品間的身影！</h2>
+        <p class="puzzle-desc">林佑安主卡 20:09:12 的畫面裡藏著破綻。直接用手指點擊圖片上可疑的反光位置！</p>
+      </div>
+
+      <div class="spot-stage" id="p5-stage">
+        <img src="stage2_reflection.jpg" alt="錄影亭主卡畫面與左側玻璃展示櫃反光" class="spot-img" id="p5-img">
+        <!-- 正確熱區：left:18%; top:20%; width:26%; height:52% -->
+        <div class="spot-hotspot" id="p5-hotspot" aria-hidden="true"></div>
+        <div class="spot-ripple" id="p5-ripple" hidden></div>
+        <div class="spot-found-ring" id="p5-found-ring" hidden>
+          <span>🎯 20:09:12 獎品間反光身影！</span>
+        </div>
+      </div>
+
+      <p class="feedback-msg" id="p5-feedback" aria-live="polite">提示：仔細看圖片左邊的玻璃展示櫃反光，門縫裡照出了誰？</p>
+
+      <div class="p5-reveal" id="p5-reveal" hidden>
+        <p class="p5-reveal-text">
+          <strong>許佳玲驚呼：「是柏翰哥！」</strong><br>
+          反光裡，穿深色外套的周柏翰正走出獎品間，拿牙齒撕開雙面膠把一只鼓起來的牛皮信封封死！
+        </p>
+        <button type="button" class="btn-gold btn-lg btn-full" id="p5-continue">聽大廳廣播，直衝舞台右側！ →</button>
+      </div>
+    </section>
+
+    <!-- ===== 謎題 6：電子小秤抓金條 ===== -->
+    <section class="view view-puzzle" id="view-p6" hidden>
+      <div class="puzzle-header">
+        <span class="puzzle-tag">第 6 / 6 關 · 電子秤抓金條</span>
+        <h2 class="puzzle-title">從時光信箱秤出真正的金條！</h2>
+        <p class="puzzle-desc">老陳把電子小秤往桌上一放。逐一點擊下方 4 封牛皮信封放上秤盤，找出藏著 428 克純金條的那一封！</p>
+      </div>
+
+      <div class="scale-machine" id="p6-scale">
+        <div class="scale-screen" id="p6-screen">
+          <div class="scale-screen-top">
+            <span>DIGITAL SCALE · MAX 2000g</span>
+            <span class="scale-led" id="p6-led">待機中</span>
+          </div>
+          <div class="scale-weight" id="p6-weight">0 g</div>
+          <div class="scale-note" id="p6-note">請點選下方信封開始秤重</div>
+        </div>
+        <div class="scale-plate" id="p6-plate">
+          <span id="p6-plate-item">秤盤空置中</span>
+        </div>
+      </div>
+
+      <div class="envelope-grid" id="p6-envelopes">
+        <button type="button" class="env-btn" data-env="A">
+          <span class="env-title">✉ 信封 A · 秀琴姐寫給明年</span>
+          <span class="env-meta" id="env-meta-A">尚未秤重 · 點擊上秤</span>
+        </button>
+        <button type="button" class="env-btn" data-env="B">
+          <span class="env-title">✉ 信封 B · 主持人（附拍立得）</span>
+          <span class="env-meta" id="env-meta-B">尚未秤重 · 點擊上秤</span>
+        </button>
+        <button type="button" class="env-btn" data-env="C">
+          <span class="env-title">✉ 信封 C · 老陳的空白祝福信</span>
+          <span class="env-meta" id="env-meta-C">尚未秤重 · 點擊上秤</span>
+        </button>
+        <button type="button" class="env-btn" data-env="D">
+          <span class="env-title">✉ 信封 D · 寫給一年後的周柏翰（雙面膠封死）</span>
+          <span class="env-meta" id="env-meta-D">尚未秤重 · 點擊上秤</span>
+        </button>
+      </div>
+
+      <button type="button" class="btn-gold btn-xl btn-full" id="p6-tear" hidden>⚡ 當眾撕開這封 452 克信封！</button>
+    </section>
+
+    <!-- ===== 最終抉擇（溫馨收尾雙結局） ===== -->
+    <section class="view view-choice" id="view-choice" hidden>
+      <div class="scene-stage scene-stage-compact">
+        <img src="laochen.jpg" alt="保全室裡的老陳與兩杯熱茶" class="scene-img">
+        <div class="scene-vignette"></div>
+        <div class="scene-meta">
+          <span class="scene-badge">20:56</span>
+          <span class="scene-loc">保全室 · 最後一格簽名</span>
+        </div>
+      </div>
+
+      <div class="choice-card">
+        <span class="speaker-tag speaker-laochen">老陳 · 帶你入行的師父</span>
+        <h2 class="choice-title">「經理要你簽交班時看到的名單。」</h2>
+        <p class="choice-desc">
+          桌上兩杯熱茶。老陳把借卡單攤在你面前——周柏翰底下多了林佑安、許佳玲兩個名字，墨水還沒乾。<br>
+          他把原子筆筆尾遞給你。今晚是老陳退休前最後一班，這一次，你怎麼簽？
+        </p>
+        <div class="choice-buttons">
+          <button type="button" class="btn-gold btn-choice" id="btn-end-truth">
+            <strong>守住原則：「陳哥，我剛才開抽屜，只有一個名字。」</strong>
+            <span>堅持師父教的「看見什麼，就簽什麼」</span>
+          </button>
+          <button type="button" class="btn-dark btn-choice" id="btn-end-mercy">
+            <strong>體諒師父：替老陳簽下去，讓最後一班平安落幕</strong>
+            <span>收下這份人情，把墨跡未乾的補記一起帶走</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 結局結算與選關重玩頁 ===== -->
+    <section class="view view-ending" id="view-ending" hidden>
+      <div class="ending-card">
+        <div class="ending-kicker" id="end-kicker">真結局 · 案件偵破</div>
+        <h2 class="ending-title" id="end-title">鐵面無私守門人</h2>
+        <p class="ending-subtitle" id="end-subtitle">你看見什麼，就簽什麼</p>
+        <div class="ending-photo-wrap">
+          <img id="end-photo" src="finale_goldbar.jpg" alt="結案畫面" class="ending-photo">
+        </div>
+        <p class="ending-epilogue" id="end-epilogue"></p>
+
+        <div class="ending-stats">
+          <div><span>破案進度</span><strong>6 / 6 關全破</strong></div>
+          <div><span>頭獎編號</span><strong>0716（428g）</strong></div>
+          <div><span>真兇歸案</span><strong>36 號周柏翰</strong></div>
+        </div>
+
+        <div class="ending-actions">
+          <button type="button" class="btn-gold btn-lg btn-full" id="btn-download-card">🖼 下載結案稱號 PNG 圖卡</button>
+          <button type="button" class="btn-dark btn-lg btn-full" id="btn-restart-all">🔄 從頭重新開始</button>
+        </div>
+
+        <div class="replay-box">
+          <h3 class="replay-title">🎯 從任一關重玩（第 1～6 關選關器）</h3>
+          <div class="chapter-grid" id="ending-chapter-grid">
+            <!-- JS 生成 6 關按鈕 -->
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===== 隨時可開的關卡選單彈窗 ===== -->
+  <div class="modal-backdrop" id="chapter-modal" hidden role="dialog" aria-modal="true" aria-labelledby="chapter-modal-title">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h2 id="chapter-modal-title">🎯 選擇關卡（第 1～6 關）</h2>
+        <button type="button" class="btn-dark btn-close" id="btn-close-modal" aria-label="關閉選單">✕ 關閉</button>
+      </div>
+      <p class="modal-desc">想重溫哪一段故事或重玩哪一道機關？直接點選即可跳轉：</p>
+      <div class="chapter-grid" id="modal-chapter-grid">
+        <!-- JS 動態生成 -->
+      </div>
+    </div>
   </div>
-  <div id="scene-fade" aria-hidden="true"></div>
-  <div class="vignette" aria-hidden="true"></div>
-  <div class="grain" aria-hidden="true"></div>
 
-  <!-- 動態多房間實景可互動熱點（由 script.js 依目前房間渲染） -->
-  <div id="hotspots" hidden></div>
-
-  <!-- 第二幕：20:09:12 玻璃反光親手抓破綻層 -->
-  <div id="spot-layer" hidden>
-    <div id="spot-banner">🔍 親手抓破綻：別看旁白，直接點畫面中 20:09:12 出現可疑身影的位置！</div>
-    <button type="button" id="spot-target" aria-label="點選左側玻璃反光裡的異常身影" style="left:19%;top:20%;width:24%;height:52%"></button>
-    <div id="spot-msg" hidden></div>
-  </div>
-</main>
-
-<!-- 頂部狀態列：地點、時間、信任值、地圖、筆記本、靜音、演出控制與選單 -->
-<header>
-  <div class="hud-left">
-    <span class="brand">松月廳</span>
-    <span id="loc">保全室</span>
-    <span id="time">20:27</span>
-    <span id="trust-badge" class="trust-badge" title="現場信任值（歸零將遭撤職）" hidden>❤️❤️❤️ 3/3</span>
-  </div>
-  <nav aria-label="值班工具列">
-    <button type="button" id="btn-map" hidden title="開啟松月廳平面地圖">🗺️ 地圖</button>
-    <button type="button" id="btn-notebook" hidden title="開啟辦案筆記本">📓 筆記 <span id="nb-count" class="badge">0/10</span></button>
-    <button type="button" id="mute" title="開關音效與配音">🔊 有聲</button>
-    <button type="button" id="next-line" hidden>下一句 →</button>
-    <button type="button" id="skip" hidden>跳過</button>
-    <button type="button" id="pause" hidden title="系統選單與結局圖鑑">☰ 選單</button>
-  </nav>
-</header>
-
-<!-- 封面 -->
-<section id="cover">
-  <small>散席之前 v14　·　旗艦深度推理多結局版</small>
-  <h1>消失的<br>尾牙頭獎</h1>
-  <p>五處現場自由搜查 · 雙證據當面拆穿 · 四大分支結局。<br>距離開獎還有一分鐘，老陳指著你八點簽名的那一欄。</p>
-  <div class="cover-actions">
-    <button type="button" id="start">開始值班　 →</button>
-    <button type="button" id="cover-continue" hidden>⏯️ 讀取分歧存檔</button>
-    <button type="button" id="cover-endings" hidden>🔀 結局圖鑑 (<span id="cover-end-count">0/4</span>)</button>
-  </div>
-  <p class="fine">全寫實多房間自由探索　·　58 句台灣實境配音　·　本機離線可玩</p>
-</section>
-
-<!-- 電影字幕列 -->
-<div id="caption" aria-live="polite" hidden>
-  <strong id="who"></strong>
-  <span id="line"></span>
-</div>
-
-<!-- 底部狀態與選配提示列（不發光劇透，卡關才點提示） -->
-<footer id="foot" hidden>
-  <div id="hint"></div>
-  <div class="foot-actions">
-    <button type="button" id="act" hidden></button>
-    <button type="button" id="btn-tip" title="卡關時查看模糊方向提示">💡 提示</button>
-  </div>
-</footer>
-
-<!-- 半透明右側抽屜：辦案筆記本 -->
-<aside id="notebook-drawer" aria-label="辦案筆記本" hidden>
-  <div class="drawer-head">
-    <div>
-      <small>松月廳晚班搜查紀錄</small>
-      <h3>📓 辦案筆記本 (<span id="nb-drawer-count">0/10</span>)</h3>
-    </div>
-    <button type="button" id="nb-close" class="icon-btn" aria-label="關閉筆記本">✕ 關閉</button>
-  </div>
-  <p class="drawer-sub">自動收錄現場物證與口供（含部分無關雜訊，對質時請自行篩選互證的兩條證據）。</p>
-  <div id="nb-list" class="nb-list"></div>
-</aside>
-
-<!-- 半透明彈層：松月廳平面小地圖 -->
-<aside id="map-drawer" aria-label="松月廳現場地圖" hidden>
-  <div class="drawer-head">
-    <div>
-      <small>自由切換已解鎖現場</small>
-      <h3>🗺️ 松月廳平面地圖</h3>
-    </div>
-    <button type="button" id="map-close" class="icon-btn" aria-label="關閉地圖">✕ 關閉</button>
-  </div>
-  <p class="drawer-sub">隨三幕進度解鎖新現場，隨時可來回翻查證物與補問口供。</p>
-  <div id="map-grid" class="map-grid"></div>
-</aside>
-
-<!-- 主互動對話／證據／監控／校時／雙證據對質對話框 -->
-<dialog id="panel" aria-labelledby="title">
-  <div class="panel-top">
-    <small id="source"></small>
-    <button type="button" id="panel-nb-toggle" class="mini-nb-btn" hidden>📓 翻看筆記本</button>
-  </div>
-  <h2 id="title"></h2>
-
-  <!-- 對話框內嵌筆記本速查抽屜（對質或推理時一鍵展開，不用退出死背時間） -->
-  <section id="inline-nb" hidden>
-    <div class="inline-nb-head">
-      <strong>已收錄證據速查</strong>
-      <button type="button" id="inline-nb-close" class="mini-close-btn">收合</button>
-    </div>
-    <div id="inline-nb-list" class="inline-nb-list"></div>
-  </section>
-
-  <div id="detail"></div>
-
-  <!-- 監視器／錄影亭動態回放（含手機微調大按鈕） -->
-  <section id="video" hidden>
-    <div class="feed">
-      <canvas id="film" width="896" height="504"></canvas>
-      <b id="stamp">20:13:01</b>
-      <span class="rec-dot" aria-hidden="true">REC ●</span>
-    </div>
-    <div class="bar">
-      <button type="button" id="toggle">播放</button>
-      <input id="seek" aria-label="錄影時間軸" type="range" min="0" max="8" step="0.05" value="0">
-    </div>
-    <div class="nudge-row" aria-label="時間軸微調按鈕">
-      <button type="button" class="nudge-btn" data-nudge="-1">-1.0s</button>
-      <button type="button" class="nudge-btn" data-nudge="-0.2">-0.2s</button>
-      <button type="button" class="nudge-btn" data-nudge="0.2">+0.2s</button>
-      <button type="button" class="nudge-btn" data-nudge="1">+1.0s</button>
-    </div>
-  </section>
-
-  <!-- 磅秤校時（含手機單手微調大按鈕） -->
-  <section id="sync" hidden>
-    <div class="bar sync-clocks">
-      <div>大廳報時<b>19:50:00</b></div>
-      <div>磅秤校正<b id="clock">19:54:20</b></div>
-    </div>
-    <label for="offset" id="delta">往前調 0 分 0 秒</label>
-    <input type="range" min="0" max="480" step="10" id="offset" value="0">
-    <div class="nudge-row" aria-label="磅秤秒數微調按鈕">
-      <button type="button" class="sync-nudge-btn" data-sync="-60">-60s</button>
-      <button type="button" class="sync-nudge-btn" data-sync="-10">-10s</button>
-      <button type="button" class="sync-nudge-btn" data-sync="10">+10s</button>
-      <button type="button" class="sync-nudge-btn" data-sync="60">+60s</button>
-    </div>
-    <output id="check" aria-live="polite"></output>
-    <div id="result"></div>
-  </section>
-
-  <!-- 雙證據對質勾選面板 -->
-  <section id="confront-box" hidden>
-    <div class="confront-meta">
-      <span id="confront-trust">信任值：❤️❤️❤️ 3/3</span>
-      <span id="confront-picked">已選證據：0 / 2</span>
-    </div>
-    <div id="confront-list" class="confront-list"></div>
-    <div id="confront-feedback" class="confront-feedback" hidden></div>
-  </section>
-
-  <!-- 紙條／磅單／門禁表／結局流程圖／真相檔案室容器 -->
-  <div id="receipt" hidden></div>
-  <div id="extra-view" hidden></div>
-  <div id="actions"></div>
-</dialog>
-
-<noscript>請開啟瀏覽器 JavaScript 功能後重新整理。</noscript>
+  <script src="script.js?v=8"></script>
 
 <!-- PWA 手機體驗補強：防繞過檢查＋iPhone 首次觸控解鎖音效＋返回合輯浮動鈕 -->
 <script>
