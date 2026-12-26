@@ -93,37 +93,47 @@
   const 語音機 = new Audio()
   語音機.preload = 'auto'
   語音機.volume = 0.96
-  let 語音已解鎖 = false
-  function 解鎖語音機() {
-    if (語音已解鎖) return
-    語音已解鎖 = true
-    try {
-      語音機.src = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA'
-      語音機.play().then(() => { try { 語音機.pause() } catch {} }).catch(() => {})
-    } catch {}
+  let 演出序號 = 0, 語音播畢回呼 = null, 當前開場狀態 = null
+  語音機.onended = () => {
+    const cb = 語音播畢回呼
+    語音播畢回呼 = null
+    if (typeof cb === 'function') cb('ended')
   }
-  window.addEventListener('touchstart', 解鎖語音機, { capture: true, passive: true, once: true })
-  window.addEventListener('pointerdown', 解鎖語音機, { capture: true, passive: true, once: true })
-  function 念(檔, 播畢回呼) {
-    語音機.onended = null
+  語音機.onerror = () => {
+    const cb = 語音播畢回呼
+    語音播畢回呼 = null
+    if (typeof cb === 'function') cb('error')
+  }
+  function 念(檔, 播畢回呼 = null) {
+    語音播畢回呼 = null
     try { 語音機.pause() } catch {}
     當前語音 = null
     if (!檔 || 靜音) return false
-    語音已解鎖 = true
+    語音播畢回呼 = 播畢回呼
     語音機.src = 檔 + '.mp3'
     當前語音 = 語音機
-    if (typeof 播畢回呼 === 'function') {
-      語音機.onended = () => { 語音機.onended = null; 播畢回呼() }
+    const p = 語音機.play()
+    if (p && typeof p.catch === 'function') {
+      p.catch(() => {
+        const cb = 語音播畢回呼
+        語音播畢回呼 = null
+        if (typeof cb === 'function') cb('rejected')
+      })
     }
-    try { 語音機.load() } catch {}
-    語音機.play().catch(() => {})
     return true
   }
   找('mute').onclick = () => {
     靜音 = !靜音
     找('mute').textContent = 靜音 ? '🔇 靜音' : '🔊 有聲'
     if (雨聲增益 && 音場) 雨聲增益.gain.setTargetAtTime(靜音 ? 0 : 0.16, 音場.currentTime, 0.1)
-    if (靜音) 念('')
+    if (靜音) {
+      念('')
+      if (當前開場狀態 && 階段 === '開場') {
+        const { 序號, 幕秒, 前進 } = 當前開場狀態
+        clearTimeout(劇情計時)
+        劇情計時 = setTimeout(() => { if (序號 === 演出序號) 前進() }, Math.max(幕秒, 3) * 1000)
+      }
+    }
   }
 
   // ===== 遊戲狀態 =====
@@ -175,6 +185,7 @@
     }
   }
   function 改段(段, 時間, 地點) {
+    clearTimeout(劇情計時); 演出序號++; 當前開場狀態 = null
     階段 = 段
     if (時間) 找('time').textContent = 時間
     if (地點) 找('loc').textContent = 地點
@@ -202,29 +213,41 @@
 
   // ===== 開場演出 =====
   const 開場腳本 = [
-    { 鏡: 'counter', 誰: '門市電話　／　區督導阿哲', 話: '喂？松江三店嗎？我是阿哲。兩點過十分了，系統還沒看到你們的營收袋入庫通知，怎麼回事？', 秒: 6.2, 音: 'v_sup_01', 效: 'phone' },
+    { 鏡: 'counter', 誰: '門市電話　／　區督導阿哲', 話: '喂？松江三店嗎？我是阿哲。兩點過十分了，系統還沒看到你們的營收袋入庫通知，怎麼回事？', 秒: 11.5, 音: 'v_sup_01', 效: 'phone' },
     { 鏡: 'safe',    誰: '你　／　拉開櫃檯下保險箱', 話: '（不銹鋼投幣抽屜卡著一張白紙，裡面空空如也。旁邊還留著晚班小宇沒帶走的手機。）', 秒: 3.6, 推: true, 效: 'sting' },
-    { 鏡: 'safe',    誰: '區督導阿哲　／　電話中', 話: '一萬八千五不見了？你先別急，小宇交班本上有簽已封袋對吧？立刻核對兩點前最後三筆發票跟門口監視器！', 秒: 7.4, 音: 'v_sup_02' },
-    { 鏡: 'counter', 誰: '區督導阿哲　／　電話中', 話: '我現在開車過去。要是現金袋真的在門市裡掉的，總公司明天一早就會發稽核單下來。', 秒: 5.8, 音: 'v_sup_03' }
+    { 鏡: 'safe',    誰: '區督導阿哲　／　電話中', 話: '一萬八千五不見了？你先別急，小宇交班本上有簽已封袋對吧？立刻核對兩點前最後三筆發票跟門口監視器！', 秒: 11.2, 音: 'v_sup_02' },
+    { 鏡: 'counter', 誰: '區督導阿哲　／　電話中', 話: '我現在開車過去。要是現金袋真的在門市裡掉的，總公司明天一早就會發稽核單下來。', 秒: 8.8, 音: 'v_sup_03' }
   ]
   function 播開場() {
     clearTimeout(劇情計時)
-    if (劇情索引 >= 開場腳本.length) { 結束開場(); return }
+    const 本句 = ++演出序號
+    if (劇情索引 >= 開場腳本.length) { 當前開場狀態 = null; 結束開場(); return }
     const 幕 = 開場腳本[劇情索引]
     切鏡頭(幕.鏡, !!幕.推)
     說(幕.誰, 幕.話)
     if (幕.效) 播音(幕.效)
-    const 前進下一句 = () => { clearTimeout(劇情計時); 劇情索引++; 播開場() }
+    const 前進下一句 = () => {
+      if (本句 !== 演出序號) return
+      clearTimeout(劇情計時)
+      當前開場狀態 = null
+      劇情索引++
+      播開場()
+    }
+    當前開場狀態 = { 序號: 本句, 幕秒: 幕.秒, 前進: 前進下一句 }
     if (幕.音 && !靜音) {
-      念(幕.音, () => { 劇情計時 = setTimeout(前進下一句, 450) })
-      // 保底逾時拉長至 25 秒，確保慢網速也不會提前腰斬任何一句語音
+      念(幕.音, (狀態) => {
+        if (本句 !== 演出序號) return
+        clearTimeout(劇情計時)
+        const 等毫秒 = 狀態 === 'ended' ? 450 : Math.max(幕.秒, 3) * 1000
+        劇情計時 = setTimeout(前進下一句, 等毫秒)
+      })
       劇情計時 = setTimeout(前進下一句, Math.max(幕.秒 + 15, 25) * 1000)
     } else {
       念('')
       劇情計時 = setTimeout(前進下一句, 幕.秒 * 1000)
     }
   }
-  function 結束開場() { clearTimeout(劇情計時); 念(''); 切鏡頭('counter'); 說('', ''); 改段('查本', '02:15', '大夜櫃檯') }
+  function 結束開場() { 演出序號++; 當前開場狀態 = null; clearTimeout(劇情計時); 念(''); 切鏡頭('counter'); 說('', ''); 改段('查本', '02:15', '大夜櫃檯') }
 
   // ===== 第一幕：交班本 → POS 最後三筆發票互動比對 → 聯繫林小姐與小宇歸隊 =====
   const 交班表 = [
@@ -501,9 +524,10 @@
   找('next-line').onclick = () => { 劇情索引++; 播開場() }
   找('skip').onclick = () => 結束開場()
   找('pause').onclick = () => {
-    念('')
+    const 原開場中 = 階段 === '開場'
+    演出序號++; clearTimeout(劇情計時); 當前開場狀態 = null; 念('')
     對話('大夜值勤中　／　暫停', '松江三店便利商店', '點選櫃檯上的高亮物品（POS 機、交班本、門市電話、監視器）調查，或按下方金色按鈕前往目前目標。\n\n' + 任務字(), [
-      ['繼續值勤'], ['重新開始', () => location.reload()]
+      ['繼續值勤', () => { if (原開場中 && 階段 === '開場') 播開場() }], ['重新開始', () => location.reload()]
     ])
   }
   找('act').onclick = () => 操作(目標物())
