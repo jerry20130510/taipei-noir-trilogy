@@ -4,8 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#0b0d12" />
-  <title>午夜超商失蹤案：最後一張發票 v3｜專屬機關重製版</title>
-  <link rel="stylesheet" href="style.css?v=18" />
+  <title>午夜超商失蹤案：最後一張發票 v4｜雙重反轉深度推理版</title>
+  <link rel="stylesheet" href="style.css?v=19" />
   <meta name="robots" content="noindex, nofollow">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -18,16 +18,31 @@
   <header class="topbar" role="banner">
     <div class="topbar-inner">
       <div class="brand" aria-label="案件標題">
-        <span class="brand-badge">CASE 02 · v3</span>
+        <span class="brand-badge">CASE 02 · v4</span>
         <span class="brand-title">午夜超商失蹤案</span>
       </div>
       <nav class="topbar-nav" aria-label="功能選單">
-        <button type="button" id="btn-mute" class="nav-btn" aria-pressed="false">🔊 語音：開</button>
-        <button type="button" id="btn-chapters" class="nav-btn">📑 選關</button>
-        <button type="button" id="btn-home" class="nav-btn">🏠 首頁</button>
+        <button type="button" id="btn-notebook" class="nav-btn nav-btn-gold">📓 筆記 <span id="nb-count">0</span>/8</button>
+        <button type="button" id="btn-mute" class="nav-btn" aria-pressed="false">🔊 開</button>
+        <button type="button" id="btn-home" class="nav-btn">🏠</button>
       </nav>
     </div>
   </header>
+
+  <!-- 案情筆記本抽屜（跨關卡線索隨查） -->
+  <div id="notebook-overlay" class="notebook-overlay is-hidden" role="dialog" aria-modal="true" aria-labelledby="nb-title">
+    <div class="notebook-sheet">
+      <div class="nb-head">
+        <div>
+          <span class="act-pill">跨關卡線索庫</span>
+          <h2 id="nb-title">📓 案情筆記本</h2>
+        </div>
+        <button type="button" id="btn-nb-close" class="btn btn-secondary btn-sm">✕ 關閉</button>
+      </div>
+      <p class="nb-sub">後面關卡的密碼與對質證物就藏在這裡。目前已收錄 <strong id="nb-progress-text">0 / 8</strong> 項證物｜目前偵探評級：<strong id="nb-rank-text">S</strong></p>
+      <div id="nb-list" class="nb-list"></div>
+    </div>
+  </div>
 
   <main class="app-main" id="app-main">
     <!-- ==================== 0. 首頁封面與選關器 ==================== -->
@@ -36,31 +51,31 @@
         <div class="hero-media">
           <img src="counter.jpg" alt="午夜松江三店超商櫃檯現場" class="hero-img" />
           <div class="hero-overlay">
-            <span class="hero-tag">互動觸控密室解謎 · 專屬機關重製版</span>
-            <h1 id="home-title" class="hero-title">午夜超商失蹤案<br /><span>最後一張發票</span></h1>
+            <span class="hero-tag">雙重反轉 · 多嫌疑人對質 · 10～12 分鐘深度推理</span>
+            <h1 id="home-title" class="hero-title">午夜超商失蹤案<br /><span>最後一張發票 v4</span></h1>
           </div>
         </div>
         <div class="hero-body">
           <p class="hero-desc">
-            凌晨兩點，暴雨夜的松江三店。保險箱裡 <strong>NT$ 84,200</strong> 營收袋憑空消失，現場沒有撬痕，只有垃圾桶裡一張被撕碎的發票、跳電的冷藏庫，與一通來不及讀完的訊息。
+            凌晨兩點暴雨夜，松江三店保險箱內 <strong>NT$ 84,200</strong> 營收袋憑空消失。小宇、常客林小姐、物流司機阿強三人各執一詞——<strong>有人在說謊，而且不只一個。</strong>善用「📓 案情筆記本」跨關卡交叉比對，親手揭穿雙重反轉！
           </p>
-          <div class="hero-features" aria-label="本案四大專屬機關">
-            <span class="feat-pill">🧩 6 片發票拼圖</span>
-            <span class="feat-pill">⚡ 配電箱邏輯閘</span>
-            <span class="feat-pill">👆 手指擦玻璃水霧</span>
-            <span class="feat-pill">📱 九宮格＋假條碼</span>
+          <div class="hero-features" aria-label="v4 升級亮點">
+            <span class="feat-pill">🧩 9 片發票＋異常抓點</span>
+            <span class="feat-pill">⚡ 6 閘配電邏輯＋日誌</span>
+            <span class="feat-pill">🔥 2 場證物對質打臉</span>
+            <span class="feat-pill">📱 跨筆記本推導九宮格</span>
           </div>
           <div class="hero-actions">
-            <button type="button" id="btn-start-game" class="btn btn-primary btn-lg">🔦 開始大夜班搜查</button>
+            <button type="button" id="btn-start-game" class="btn btn-primary btn-lg">🔦 開始大夜班深度搜查</button>
           </div>
         </div>
       </div>
 
-      <!-- 1～3 幕快速選關器 -->
+      <!-- 章節與機關選關器 -->
       <div class="panel chapter-panel" id="chapter-drawer">
         <div class="panel-head">
-          <h2>📂 案件章節與機關選關器</h2>
-          <p class="panel-sub">隨時重玩任意段落或直接挑戰單一機關</p>
+          <h2>📂 v4 五幕章節與機關選關器</h2>
+          <p class="panel-sub">跳關時系統會自動補齊該幕前的必備筆記本線索</p>
         </div>
         <div class="chapter-grid" role="list">
           <button type="button" class="chapter-btn" data-jump="intro">
@@ -69,27 +84,35 @@
           </button>
           <button type="button" class="chapter-btn" data-jump="puzzle1">
             <span class="chap-num">第一幕</span>
-            <span class="chap-name">🧩 撕碎發票 6 片拼圖</span>
+            <span class="chap-name">🧩 9 片發票拼圖＋異常指認</span>
           </button>
           <button type="button" class="chapter-btn" data-jump="puzzle2a">
             <span class="chap-num">第二幕 A</span>
-            <span class="chap-name">⚡ 冷藏庫配電箱復電</span>
+            <span class="chap-name">⚡ 6 閘配電箱復電＋日誌</span>
           </button>
           <button type="button" class="chapter-btn" data-jump="puzzle2b">
             <span class="chap-num">第二幕 B</span>
-            <span class="chap-name">👆 擦掉冷藏櫃玻璃水霧</span>
+            <span class="chap-name">👆 擦水霧＋3 處反光勘驗</span>
+          </button>
+          <button type="button" class="chapter-btn" data-jump="confront1">
+            <span class="chap-num">反轉對質 1</span>
+            <span class="chap-name">🔥 戳破常客林小姐的謊言</span>
           </button>
           <button type="button" class="chapter-btn" data-jump="puzzle3">
             <span class="chap-num">第三幕 A</span>
-            <span class="chap-name">📱 小宇手機九宮格解鎖</span>
+            <span class="chap-name">📱 跨筆記本推導手機九宮格</span>
           </button>
           <button type="button" class="chapter-btn" data-jump="barcode">
             <span class="chap-num">第三幕 B</span>
-            <span class="chap-name">📦 巷口貨車假條碼抓包</span>
+            <span class="chap-name">📦 4 箱重量＋店號編碼抓贓</span>
+          </button>
+          <button type="button" class="chapter-btn" data-jump="confront2">
+            <span class="chap-num">反轉對質 2</span>
+            <span class="chap-name">⚖️ 巷口攤牌粉碎阿強狡辯</span>
           </button>
           <button type="button" class="chapter-btn" data-jump="choice">
             <span class="chap-num">終幕</span>
-            <span class="chap-name">⚖️ 最終審判與雙結局</span>
+            <span class="chap-name">🏛️ 店長最終抉擇（三結局）</span>
           </button>
         </div>
       </div>
@@ -116,114 +139,106 @@
 
           <div class="story-controls">
             <button type="button" id="btn-story-prev" class="story-ctrl-btn">← 上一句</button>
-            <button type="button" id="btn-story-auto" class="story-ctrl-btn is-on" aria-pressed="true">▶ 自動順播：開</button>
+            <button type="button" id="btn-story-auto" class="story-ctrl-btn is-on" aria-pressed="true">▶ 自動：開</button>
             <button type="button" id="btn-story-next" class="story-ctrl-btn story-ctrl-primary">下一句 →</button>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ==================== 2. 第一幕機關：撕碎發票 6 片拼圖 ==================== -->
+    <!-- ==================== 2. 第一幕機關：9 片發票拼圖＋2 處異常指認 ==================== -->
     <section id="view-puzzle1" class="view" aria-labelledby="p1-title">
       <div class="panel puzzle-panel">
         <div class="panel-head">
-          <span class="act-pill">第一幕機關｜證物還原</span>
-          <h2 id="p1-title">🧩 撕碎發票 6 片拼圖還原</h2>
-          <p class="panel-sub">
-            你在收銀機底下垃圾桶找到一張被急忙撕成 6 片的熱感應電子發票。點選第 1 片（亮金框），再點第 2 片即可交換位置，拼回完整發票！
+          <span class="act-pill">第一幕機關｜證物還原＋判讀</span>
+          <h2 id="p1-title">🧩 撕碎發票 9 片拼圖與異常查核</h2>
+          <p id="p1-desc" class="panel-sub">
+            垃圾桶裡找到一張被撕成 <strong>9 片（3×3）</strong>的熱感應發票。點兩片交換位置拼回原貌後，還要親自點出<strong> 2 處異常破綻</strong>才算過關！
           </p>
         </div>
 
         <div class="puzzle-status-bar">
-          <span id="p1-counter" class="status-chip">已歸位 0 / 6 片</span>
-          <button type="button" id="p1-hint-btn" class="btn btn-secondary btn-sm">💡 查看排列順序提示</button>
+          <span id="p1-counter" class="status-chip">已歸位 0 / 9 片</span>
+          <button type="button" id="p1-hint-btn" class="btn btn-secondary btn-sm">💡 漸進提示 (0/3)</button>
         </div>
-        <div id="p1-hint-box" class="hint-box is-hidden" role="note">
-          由上到下、由左到右的正確發票結構：<br />
-          <strong>第 1 列</strong>：左上「松江三店抬頭」→ 右上「01:58:40 時間」<br />
-          <strong>第 2 列</strong>：左中「透明封口袋 ×1」→ 右中「合計 NT$ 15」<br />
-          <strong>第 3 列</strong>：左下「現金無會員」→ 右下「發票條碼」
-        </div>
+        <div id="p1-hint-box" class="hint-box is-hidden" role="note"></div>
 
-        <!-- 3 列 × 2 欄（共 6 片）熱感應紙拼圖區 -->
         <div class="receipt-board-wrap">
           <div class="receipt-header-guide" aria-hidden="true">
-            <span>▲ 發票頂端（左 → 右）</span>
+            <span id="p1-guide-text">▲ 發票頂端（由左至右、共 3 列 × 3 欄）</span>
           </div>
-          <div id="p1-grid" class="receipt-grid" role="group" aria-label="6 片發票拼圖"></div>
+          <div id="p1-grid" class="receipt-grid receipt-grid-9" role="group" aria-label="9 片發票拼圖"></div>
         </div>
 
         <div id="p1-feedback" class="feedback-banner" aria-live="polite">
-          請點擊任兩張碎片交換位置，還原這張關鍵發票。
+          步驟 1／2：點擊任兩片碎片交換位置，還原完整 9 片發票。
         </div>
 
         <div id="p1-success-box" class="success-box is-hidden">
-          <h3>✅ 拼圖還原成功！關鍵破口出現</h3>
+          <h3>✅ 發票還原＋雙異常鎖定！已寫入案情筆記本</h3>
           <p>
-            <strong>01:58:40</strong>——就在營收袋失蹤前不到兩分鐘，有人用現金、不刷會員，特地買了一個 <strong>NT$ 15 的透明封口袋</strong>！
+            你揪出兩大破口：① POS 序號 <strong>#0418 直接跳 #0420</strong>，中間缺了作廢單 <code>#0419</code>（有人在 01:58 故意拖延 40 秒）；② <strong>01:58:40</strong> 現金無會員買了 1 個透明封口袋！
           </p>
           <button type="button" id="btn-p1-continue" class="btn btn-primary btn-lg">🔎 拿著發票追問小宇與林小姐 →</button>
         </div>
       </div>
     </section>
 
-    <!-- ==================== 3. 第二幕機關 A：冷藏庫配電箱開關邏輯 ==================== -->
+    <!-- ==================== 3. 第二幕機關 A：6 閘配電箱進階邏輯 ==================== -->
     <section id="view-puzzle2a" class="view" aria-labelledby="p2a-title">
       <div class="panel puzzle-panel">
         <div class="panel-head">
-          <span class="act-pill">第二幕機關 A｜緊急復電</span>
-          <h2 id="p2a-title">⚡ 冷藏庫配電箱開關邏輯</h2>
+          <span class="act-pill">第二幕機關 A｜負載推理</span>
+          <h2 id="p2a-title">⚡ 冷藏庫 6 閘配電箱復電邏輯</h2>
           <p class="panel-sub">
-            雨夜跳電導致冷藏區配電箱 4 個總閘全部斷電。請詳讀箱門內側的電路負荷貼紙，撥動正確的開關組合後按下「送電啟動」！
+            配電箱 6 個總閘全部斷電！請綜合箱門貼紙與總部安全規範，撥動唯一合法的開關組合，恢復監視主機讀取權限。
           </p>
         </div>
 
-        <!-- 箱門內側負荷貼紙 -->
         <div class="sticker-note" role="note" aria-label="電路負荷貼紙">
           <div class="sticker-title">⚠️ 松江三店｜配電箱復電須知</div>
           <ol class="sticker-rules">
-            <li>必須同時開啟<strong>「監視主機」</strong>與<strong>「緊急備援」</strong>，系統才能啟動過載保護。</li>
-            <li><strong>「冰櫃」</strong>不可與<strong>「照明」</strong>同時開啟，否則瞬間跳電。</li>
-            <li>復電時的總電流負載，必須<strong>剛好等於 60A</strong>。</li>
+            <li>必須同時開啟<strong>「監視主機」</strong>與<strong>「緊急備援」</strong>，才能啟動硬碟讀取。</li>
+            <li><strong>「主壓縮冰櫃」</strong>不可斷電逾 2 分鐘，復電時必須保持開啟。</li>
+            <li><strong>「高功率咖啡機」</strong>與<strong>「冷藏區照明」</strong>在備援模式下嚴禁開啟。</li>
+            <li>總負載電流必須<strong>剛好等於 85A</strong>（過高或不足皆無法合閘）。</li>
           </ol>
         </div>
 
-        <!-- 即時電流表 -->
+        <div class="puzzle-status-bar">
+          <span class="status-chip">目標：剛好 85A</span>
+          <button type="button" id="p2a-hint-btn" class="btn btn-secondary btn-sm">💡 漸進提示 (0/3)</button>
+        </div>
+        <div id="p2a-hint-box" class="hint-box is-hidden" role="note"></div>
+
         <div class="amp-meter-box" aria-live="polite">
           <div class="amp-meter-top">
             <span class="amp-label">目前總負載電流</span>
-            <span id="p2a-amp-value" class="amp-value">0 A / 60 A</span>
+            <span id="p2a-amp-value" class="amp-value">0 A / 85 A</span>
           </div>
           <div class="amp-bar-track" aria-hidden="true">
             <div id="p2a-amp-bar" class="amp-bar-fill" style="width: 0%;"></div>
           </div>
         </div>
 
-        <!-- 4 個立體撥動開關 -->
-        <div class="breaker-grid" id="p2a-breakers" role="group" aria-label="配電箱 4 個總閘開關">
-          <button type="button" class="switch-btn" data-id="1" data-amp="20" aria-pressed="false">
-            <span class="sw-num">#1</span>
-            <span class="sw-name">冷藏區照明</span>
-            <span class="sw-amp">20A</span>
-            <span class="sw-state">OFF</span>
+        <div class="breaker-grid breaker-grid-6" id="p2a-breakers" role="group" aria-label="配電箱 6 個總閘開關">
+          <button type="button" class="switch-btn" data-id="1" data-amp="15" aria-pressed="false">
+            <span class="sw-num">#1</span><span class="sw-name">冷藏區照明</span><span class="sw-amp">15A</span><span class="sw-state">OFF</span>
           </button>
           <button type="button" class="switch-btn" data-id="2" data-amp="30" aria-pressed="false">
-            <span class="sw-num">#2</span>
-            <span class="sw-name">主壓縮冰櫃</span>
-            <span class="sw-amp">30A</span>
-            <span class="sw-state">OFF</span>
+            <span class="sw-num">#2</span><span class="sw-name">主壓縮冰櫃</span><span class="sw-amp">30A</span><span class="sw-state">OFF</span>
           </button>
-          <button type="button" class="switch-btn" data-id="3" data-amp="25" aria-pressed="false">
-            <span class="sw-num">#3</span>
-            <span class="sw-name">監視主機</span>
-            <span class="sw-amp">25A</span>
-            <span class="sw-state">OFF</span>
+          <button type="button" class="switch-btn" data-id="3" data-amp="20" aria-pressed="false">
+            <span class="sw-num">#3</span><span class="sw-name">監視主機</span><span class="sw-amp">20A</span><span class="sw-state">OFF</span>
           </button>
-          <button type="button" class="switch-btn" data-id="4" data-amp="35" aria-pressed="false">
-            <span class="sw-num">#4</span>
-            <span class="sw-name">緊急備援</span>
-            <span class="sw-amp">35A</span>
-            <span class="sw-state">OFF</span>
+          <button type="button" class="switch-btn" data-id="4" data-amp="25" aria-pressed="false">
+            <span class="sw-num">#4</span><span class="sw-name">緊急備援</span><span class="sw-amp">25A</span><span class="sw-state">OFF</span>
+          </button>
+          <button type="button" class="switch-btn" data-id="5" data-amp="10" aria-pressed="false">
+            <span class="sw-num">#5</span><span class="sw-name">倉庫感應燈</span><span class="sw-amp">10A</span><span class="sw-state">OFF</span>
+          </button>
+          <button type="button" class="switch-btn" data-id="6" data-amp="35" aria-pressed="false">
+            <span class="sw-num">#6</span><span class="sw-name">高功率咖啡機</span><span class="sw-amp">35A</span><span class="sw-state">OFF</span>
           </button>
         </div>
 
@@ -233,83 +248,134 @@
         </div>
 
         <div id="p2a-feedback" class="feedback-banner" aria-live="polite">
-          請撥動開關並計算安培數，目標：剛好 60A 且符合貼紙條件。
+          請依 4 條安全須知推算唯一合法的 85A 組合。
         </div>
 
         <div id="p2a-success-box" class="success-box is-hidden">
-          <h3>🟢 配電箱復電成功！（25A + 35A = 60A）</h3>
-          <p>監視主機綠燈亮起，01:59:30 冷藏區影像已恢復讀取！</p>
-          <button type="button" id="btn-p2a-continue" class="btn btn-primary btn-lg">📹 調出 01:59:30 冷藏區監視畫面 →</button>
+          <h3>🟢 復電成功！同時抓到駭人系統日誌！</h3>
+          <p>
+            配電箱日誌顯示：<strong>01:56:50 斷電原因為 <code>MANUAL_PULL（手動拉閘）</code></strong>，根本不是打雷跳電！店裡有人故意拉掉總閘製造監視器盲區！（已寫入案情筆記本）
+          </p>
+          <button type="button" id="btn-p2a-continue" class="btn btn-primary btn-lg">📹 調出 01:57 冷藏區玻璃反光畫面 →</button>
         </div>
       </div>
     </section>
 
-    <!-- ==================== 4. 第二幕機關 B：手指擦掉冷藏櫃玻璃水霧 ==================== -->
+    <!-- ==================== 4. 第二幕機關 B：手指擦霧＋3 處反光細節勘驗 ==================== -->
     <section id="view-puzzle2b" class="view" aria-labelledby="p2b-title">
       <div class="panel puzzle-panel">
         <div class="panel-head">
-          <span class="act-pill">第二幕機關 B｜反光還原</span>
-          <h2 id="p2b-title">👆 擦掉冷藏櫃玻璃門水霧</h2>
-          <p class="panel-sub">
-            監視器對準冷藏區玻璃門反光，但深夜溫差讓玻璃佈滿水霧！請用<strong>手指（或滑鼠）在畫面上來回塗抹擦拭</strong>，看清 01:59:30 背後究竟是誰溜進了倉庫！
+          <span class="act-pill">第二幕機關 B｜反光還原＋勘驗</span>
+          <h2 id="p2b-title">👆 擦掉水霧並鎖定 3 處反光破綻</h2>
+          <p id="p2b-desc" class="panel-sub">
+            先用<strong>手指在畫面上來回擦拭水霧</strong>（達 45%），接著仔細點選畫面中浮現的 <strong>3 處關鍵破綻</strong>才能推進！
           </p>
         </div>
 
         <div class="puzzle-status-bar">
           <span id="p2b-progress" class="status-chip">已擦除 0%（需達 45%）</span>
-          <button type="button" id="btn-p2b-cloth" class="btn btn-secondary btn-sm">🧻 用抹布大力擦乾淨</button>
+          <button type="button" id="btn-p2b-cloth" class="btn btn-secondary btn-sm">🧻 抹布快擦</button>
         </div>
 
-        <!-- 圖片底層 + Canvas 霧氣層 -->
         <div class="fog-stage" id="p2b-stage">
           <img src="reflection.jpg" alt="冷藏櫃玻璃門反光監視畫面" id="p2b-img" class="fog-base-img" />
           <canvas id="p2b-canvas" class="fog-canvas" aria-label="可擦拭的水霧覆蓋層"></canvas>
           <div class="cctv-overlay" aria-hidden="true">
             <span>REC ● CAM-03 冷藏走道</span>
-            <span>2026-12-25 01:59:30</span>
+            <span>2026-12-25 01:57:02</span>
+          </div>
+          <!-- 擦除完成後才顯示的 3 個勘驗熱點（座標錯開零重疊） -->
+          <div id="p2b-hotspots" class="inspect-hotspots is-hidden" role="group" aria-label="反光畫面勘驗點">
+            <button type="button" class="hotspot-pin" data-spot="key" style="left: 24%; top: 56%;">🔍 異常點 A</button>
+            <button type="button" class="hotspot-pin" data-spot="shoe" style="left: 72%; top: 76%;">🔍 異常點 B</button>
+            <button type="button" class="hotspot-pin" data-spot="clock" style="left: 74%; top: 24%;">🔍 異常點 C</button>
           </div>
         </div>
 
+        <div id="p2b-found-list" class="found-chips"></div>
+
         <div id="p2b-feedback" class="feedback-banner" aria-live="polite">
-          請在上方監視畫面來回滑動手指，擦開玻璃上的水霧。
+          步驟 1／2：在上方監視畫面來回滑動手指，擦開玻璃水霧。
         </div>
 
         <div id="p2b-success-box" class="success-box is-hidden">
-          <h3>🎯 抓包！738 號物流司機阿強拿著紅繩鑰匙溜進倉庫！</h3>
+          <h3>🎯 三處破綻全鎖定！林小姐也在說謊！</h3>
           <p>
-            玻璃門反光清清楚楚拍到——趁著林小姐在櫃檯結帳，物流司機阿強拿著那把綁著紅繩的備用鑰匙，轉身溜進了倉庫保險箱區！
+            玻璃反光不只拍到阿強拿著<strong>紅繩備用鑰匙</strong>溜進倉庫，還拍到 <strong>01:57 倉庫門縫旁站著一雙米色高跟鞋</strong>——跟常客林小姐腳上那雙一模一樣！
           </p>
-          <button type="button" id="btn-p2b-continue" class="btn btn-primary btn-lg">😱 聽聽小宇怎麼說 →</button>
+          <button type="button" id="btn-p2b-continue" class="btn btn-primary btn-lg">🔥 立刻轉身與常客林小姐對質 →</button>
         </div>
       </div>
     </section>
 
-    <!-- ==================== 5. 第三幕機關 A：小宇手機 3×3 九宮格圖形解鎖 ==================== -->
+    <!-- ==================== 5. 【新增高潮 1】第一場證物對質：戳破林小姐 ==================== -->
+    <section id="view-confront1" class="view" aria-labelledby="c1-title">
+      <div class="panel puzzle-panel">
+        <div class="panel-head">
+          <span class="act-pill">第一層反轉｜證物對質 1</span>
+          <h2 id="c1-title">🔥 抓語病！戳破常客林小姐的不在場證明</h2>
+          <p class="panel-sub">
+            林小姐堅稱自己只是路過買咖啡的無辜目擊者。請對照她話裡的破綻，從你蒐集到的證物裡挑出<strong>最能直接打臉的一項</strong>！（可隨時點右上角 📓 筆記本核對）
+          </p>
+        </div>
+
+        <div class="puzzle-status-bar">
+          <span id="c1-round-chip" class="status-chip">對質進度 1 / 2</span>
+          <button type="button" id="c1-hint-btn" class="btn btn-secondary btn-sm">💡 漸進提示 (0/3)</button>
+        </div>
+        <div id="c1-hint-box" class="hint-box is-hidden" role="note"></div>
+
+        <div class="confront-box">
+          <div class="testimony-speaker">常客 林小姐（辯解中）</div>
+          <p id="c1-quote" class="testimony-quote">載入證詞…</p>
+          <div id="c1-options" class="evidence-grid"></div>
+        </div>
+
+        <div id="c1-feedback" class="feedback-banner" aria-live="polite">
+          請選擇能直接推翻上述說詞的關鍵證物！
+        </div>
+
+        <div id="c1-success-box" class="success-box is-hidden">
+          <h3>💥 防線崩潰！林小姐坦白被脅迫把風</h3>
+          <p>
+            兩項鐵證當場戳破她的謊言！林小姐眼眶發紅，終於吐出今晚真正的幕後內情……
+          </p>
+          <button type="button" id="btn-c1-continue" class="btn btn-primary btn-lg">🗣️ 聽林小姐交代內幕與小宇反應 →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 6. 第三幕機關 A：跨筆記本推導九宮格 ==================== -->
     <section id="view-puzzle3" class="view" aria-labelledby="p3-title">
       <div class="panel puzzle-panel">
         <div class="panel-head">
-          <span class="act-pill">第三幕機關 A｜手機解鎖</span>
-          <h2 id="p3-title">📱 小宇手機 3×3 九宮格圖形鎖</h2>
+          <span class="act-pill">第三幕機關 A｜跨線索解鎖</span>
+          <h2 id="p3-title">📱 小宇手機 3×3 九宮格（跨筆記本推導）</h2>
           <p class="panel-sub">
-            小宇剛剛慌張忘了帶走手機，螢幕跳出阿強剛傳來的 LINE 通知！支援<strong>手指按住滑過圓點畫線</strong>，也可<strong>依序點擊圓點連線</strong>解鎖。
+            小宇把手機忘在櫃檯，阿強剛傳來新訊息！<strong>本關不再直接明示圖形</strong>——請點右上角「📓 筆記」核對小宇的員工編號，配合下方半截口訣自己推導出 5 點連線！
           </p>
         </div>
 
-        <!-- 手機殼背面可愛便條紙 -->
-        <div class="sticky-memo" role="note" aria-label="手機殼背面便條紙提示">
-          <div class="memo-pin" aria-hidden="true">📌 手機殼背面小紙條</div>
+        <div class="sticky-memo" role="note" aria-label="手機殼背面半截便條紙">
+          <div class="memo-pin" aria-hidden="true">📌 手機殼背面半截便條</div>
           <p class="memo-text">
-            「忘記圖形鎖看這裡：<br />
-            跟阿強貨車車號（<strong>738</strong>）開頭一樣的數字！<br />
-            從左上角 <strong>1</strong> 開始，畫出一個大大的<strong>『7』</strong>字到底！」
+            「老是忘記圖形鎖，寫個口訣：<br />
+            從左上角 <strong>1</strong> 開始<strong>橫拉到右上角 3</strong>，<br />
+            最後兩個點，依序接上<strong>『我的員工編號後兩碼』</strong>！」<br />
+            <small>（提示：小宇的員工編號已記錄在右上角「📓 筆記本」的大夜值班表裡）</small>
           </p>
         </div>
 
-        <!-- 模擬手機螢幕與 3×3 九宮格 -->
+        <div class="puzzle-status-bar">
+          <span id="p3-seq-display" class="status-chip">目前路徑：尚未連線</span>
+          <button type="button" id="p3-hint-btn" class="btn btn-secondary btn-sm">💡 漸進提示 (0/3)</button>
+        </div>
+        <div id="p3-hint-box" class="hint-box is-hidden" role="note"></div>
+
         <div class="phone-frame">
           <div class="phone-status-bar">
             <span>02:14</span>
-            <span>🔒 圖形鎖</span>
+            <span>🔒 圖形鎖（5 點）</span>
             <span>📶 5G</span>
           </div>
           <div class="pattern-wrap" id="p3-pattern-wrap">
@@ -327,112 +393,158 @@
             </div>
           </div>
           <div class="phone-controls">
-            <span id="p3-seq-display" class="seq-badge">目前路徑：尚未連線</span>
+            <button type="button" id="btn-p3-open-nb" class="btn btn-secondary btn-sm">📓 翻看值班表</button>
             <button type="button" id="btn-p3-clear" class="btn btn-secondary btn-sm">🧹 重畫</button>
           </div>
         </div>
 
         <div id="p3-feedback" class="feedback-banner" aria-live="polite">
-          請滑過或依序點擊圓點，從 1 出發畫出「7」字。
+          先翻「📓 筆記本」查出小宇員工號後兩碼，再從 1 滑過或依序點擊 5 個圓點解鎖。
         </div>
 
-        <!-- 解鎖成功後跳出的 LINE 對話 -->
         <div id="p3-success-box" class="success-box is-hidden">
-          <h3>🔓 手機解鎖成功！攔截到阿強最新訊息</h3>
+          <h3>🔓 解鎖成功！攔截到阿強的巷口接應訊息</h3>
           <div class="line-chat-card">
             <div class="line-header">💬 物流-阿強（738號車）</div>
             <div class="line-bubble">
-              <p>車停在巷口電線桿下，貨箱 C 我貼了舊條碼，你等一下別掃錯，我拿完直接上車開走！</p>
+              <p>林小姐剛發訊號說得手了！我車停巷口電線桿下，貨已經塞進貼好別店編碼的退貨箱裡，你別多問，我五分鐘後直接開走！</p>
               <span class="line-time">02:13</span>
             </div>
           </div>
-          <button type="button" id="btn-p3-continue" class="btn btn-primary btn-lg">🏃 衝去巷口電線桿下攔截阿強 →</button>
+          <button type="button" id="btn-p3-continue" class="btn btn-primary btn-lg">🏃 衝往巷口攔截 738 號貨車 →</button>
         </div>
       </div>
     </section>
 
-    <!-- ==================== 6. 第三幕機關 B：巷口 3 箱條碼比對抓包 ==================== -->
+    <!-- ==================== 7. 第三幕機關 B：巷口 4 箱重量＋店號編碼雙重驗證 ==================== -->
     <section id="view-barcode" class="view" aria-labelledby="bc-title">
       <div class="panel puzzle-panel">
         <div class="panel-head">
-          <span class="act-pill">第三幕機關 B｜現場起贓</span>
-          <h2 id="bc-title">📦 巷口貨車 3 箱條碼比對</h2>
+          <span class="act-pill">第三幕機關 B｜雙重篩選起贓</span>
+          <h2 id="bc-title">📦 巷口 4 箱退貨單：店號編碼＋秤重比對</h2>
           <p class="panel-sub">
-            阿強矢口否認偷錢！你繞到 738 號貨車尾門，看見 3 個正準備裝車的物流箱。請比對條碼日期與封條狀態，找出<strong>被重貼舊條碼的異常貨箱</strong>並割開查驗！
+            車尾有 4 個外觀極為相似的物流箱。阿強嗆聲「亂割壞貨要賠錢」！請同時核對<strong>松江三店編碼規則</strong>與<strong>單箱標準重量</strong>，精準挑出偷藏營收袋的那一箱！
           </p>
         </div>
 
         <div class="truck-banner">
           <img src="truck.jpg" alt="巷口電線桿下的 738 號物流貨車" class="truck-img" />
-          <div class="truck-caption">今日進貨單基準日期：<strong>2026-12-25</strong>｜車號：<strong>738</strong></div>
+          <div class="truck-caption">
+            今日基準：日期 <strong>20261225</strong>｜本店代碼 <strong>SJ03</strong>｜車號 <strong>0738</strong>｜標準箱重 <strong>4.0～5.5 kg</strong>（含 NT$84,200 帆布營收袋會多出約 <strong>1.4 kg</strong>）
+          </div>
         </div>
 
-        <div class="box-grid" id="bc-grid" role="group" aria-label="三個待查驗貨箱">
+        <div class="puzzle-status-bar">
+          <span class="status-chip">4 選 1 精準查驗</span>
+          <button type="button" id="bc-hint-btn" class="btn btn-secondary btn-sm">💡 漸進提示 (0/3)</button>
+        </div>
+        <div id="bc-hint-box" class="hint-box is-hidden" role="note"></div>
+
+        <div class="box-grid" id="bc-grid" role="group" aria-label="四個待查驗貨箱">
           <button type="button" class="box-card" data-box="A">
-            <div class="box-top">
-              <span class="box-id">貨箱 A</span>
-              <span class="box-tag">常溫飲品</span>
-            </div>
+            <div class="box-top"><span class="box-id">貨箱 A</span><span class="box-tag">常溫飲品</span></div>
             <div class="barcode-strip" aria-hidden="true"></div>
-            <div class="barcode-code">TW-20261225-0738A</div>
+            <div class="barcode-code">TW-20261225-SJ03-0738A</div>
             <ul class="box-meta">
-              <li>列印日期：2026-12-25 01:40</li>
-              <li>封條狀態：原廠透明封箱帶平整</li>
+              <li>實測秤重：<strong>4.6 kg</strong>（標準內）</li>
+              <li>外觀封條：原廠透明封箱帶平整</li>
             </ul>
             <span class="box-cta">🔪 割開貨箱 A 查驗</span>
           </button>
 
           <button type="button" class="box-card" data-box="B">
-            <div class="box-top">
-              <span class="box-id">貨箱 B</span>
-              <span class="box-tag">鮮食冷鏈</span>
-            </div>
+            <div class="box-top"><span class="box-id">貨箱 B</span><span class="box-tag">鮮食冷鏈</span></div>
             <div class="barcode-strip" aria-hidden="true"></div>
-            <div class="barcode-code">TW-20261225-0738B</div>
+            <div class="barcode-code">TW-20261225-SJ03-0738B</div>
             <ul class="box-meta">
-              <li>列印日期：2026-12-25 01:42</li>
-              <li>封條狀態：冷鏈藍色封條完整未拆</li>
+              <li>實測秤重：<strong>5.1 kg</strong>（標準內）</li>
+              <li>外觀封條：冷鏈藍色封條完整未拆</li>
             </ul>
             <span class="box-cta">🔪 割開貨箱 B 查驗</span>
           </button>
 
           <button type="button" class="box-card" data-box="C">
-            <div class="box-top">
-              <span class="box-id">貨箱 C</span>
-              <span class="box-tag">雜貨退貨</span>
-            </div>
-            <div class="barcode-strip is-crooked" aria-hidden="true"></div>
-            <div class="barcode-code is-warn">TW-20261108-OLD99</div>
+            <div class="box-top"><span class="box-id">貨箱 C</span><span class="box-tag">雜貨退貨</span></div>
+            <div class="barcode-strip" aria-hidden="true"></div>
+            <div class="barcode-code">TW-20261225-SJ08-0738C</div>
             <ul class="box-meta">
-              <li>列印日期：2026-11-08（舊貼紙重貼）</li>
-              <li>封條狀態：邊角翹起、縫隙透出藍色布角</li>
+              <li>實測秤重：<strong>6.9 kg</strong></li>
+              <li>外觀封條：雙層透明膠帶重貼</li>
             </ul>
             <span class="box-cta">🔪 割開貨箱 C 查驗</span>
+          </button>
+
+          <button type="button" class="box-card" data-box="D">
+            <div class="box-top"><span class="box-id">貨箱 D</span><span class="box-tag">日用品退貨</span></div>
+            <div class="barcode-strip" aria-hidden="true"></div>
+            <div class="barcode-code">TW-20261225-SJ03-0738D</div>
+            <ul class="box-meta">
+              <li>實測秤重：<strong>4.8 kg</strong>（標準內）</li>
+              <li>外觀封條：箱角被雨淋濕但封條完整</li>
+            </ul>
+            <span class="box-cta">🔪 割開貨箱 D 查驗</span>
           </button>
         </div>
 
         <div id="bc-feedback" class="feedback-banner" aria-live="polite">
-          請仔細核對條碼日期（今日為 2026-12-25）與封條細節，點擊要割開的貨箱。
+          核對每一箱的「店號代碼（SJ03）」與「實測秤重」，挑出唯一藏有營收袋的異常貨箱！
         </div>
 
         <div id="bc-success-box" class="success-box is-hidden">
-          <h3>💰 贓物起出！藍色營收袋就藏在透明封口袋裡！</h3>
+          <h3>💰 贓物起出！透明封口袋內正是 NT$ 84,200 藍色營收袋！</h3>
           <p>
-            你一刀劃開貨箱 C，裡頭果然塞著一個剛買的透明封口袋，袋內正是松江三店失蹤的藍色帆布營收袋——連同裡面的 <strong>NT$ 84,200</strong> 原封不動！
+            貨箱 C 混貼了別店代碼 <code>SJ08</code>，重量更超標 <code>1.4 kg</code>！你一刀劃開，裡面正是松江三店失蹤的藍色營收袋！但阿強居然還在狡辯……
           </p>
-          <button type="button" id="btn-bc-continue" class="btn btn-primary btn-lg">⚖️ 現場攤牌與最終對質 →</button>
+          <button type="button" id="btn-bc-continue" class="btn btn-primary btn-lg">⚖️ 展開終極證物對質，粉碎阿強狡辯 →</button>
         </div>
       </div>
     </section>
 
-    <!-- ==================== 7. 最終抉擇（雙結局） ==================== -->
+    <!-- ==================== 8. 【新增高潮 2】第二場證物對質：終極擊殺阿強 ==================== -->
+    <section id="view-confront2" class="view" aria-labelledby="c2-title">
+      <div class="panel puzzle-panel">
+        <div class="panel-head">
+          <span class="act-pill">終極攤牌｜證物對質 2</span>
+          <h2 id="c2-title">⚖️ 巷口終極對質：堵死阿強所有退路</h2>
+          <p class="panel-sub">
+            就算人贓俱獲，阿強仍企圖把罪全推給小宇！請出示兩項鐵證，讓他當場無話可說！
+          </p>
+        </div>
+
+        <div class="puzzle-status-bar">
+          <span id="c2-round-chip" class="status-chip">終極對質 1 / 2</span>
+          <button type="button" id="c2-hint-btn" class="btn btn-secondary btn-sm">💡 漸進提示 (0/3)</button>
+        </div>
+        <div id="c2-hint-box" class="hint-box is-hidden" role="note"></div>
+
+        <div class="confront-box">
+          <div class="testimony-speaker">738 號物流司機 阿強（死撐狡辯）</div>
+          <p id="c2-quote" class="testimony-quote">載入證詞…</p>
+          <div id="c2-options" class="evidence-grid"></div>
+        </div>
+
+        <div id="c2-feedback" class="feedback-banner" aria-live="polite">
+          請選出最能直接粉碎阿強藉口的鐵證！
+        </div>
+
+        <div id="c2-success-box" class="success-box is-hidden">
+          <h3>🏆 鐵證如山！阿強啞口無言當場認栽！</h3>
+          <p>
+            從倉庫紅繩鑰匙反光、林小姐被脅迫把風，到巷口接應訊息與 <code>SJ08</code> 偽造箱號——整條犯罪鏈無懈可擊！
+          </p>
+          <button type="button" id="btn-c2-continue" class="btn btn-primary btn-lg">🎬 進入終幕攤牌與督導回報 →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 9. 最終抉擇（三結局） ==================== -->
     <section id="view-choice" class="view" aria-labelledby="choice-title">
       <div class="panel choice-panel">
         <div class="panel-head">
-          <span class="act-pill">終幕｜店長的決定</span>
-          <h2 id="choice-title">⚖️ 真相大白，你如何處置小宇？</h2>
+          <span class="act-pill">終幕｜店長的三向抉擇</span>
+          <h2 id="choice-title">⚖️ 真相大白，你如何處置小宇與林小姐？</h2>
           <p class="panel-sub">
-            阿強已經被當場人贓俱獲，營收袋 NT$ 84,200 全數追回。但小宇確實因一時糊塗借出備用鑰匙並隱瞞買袋的事。督導林副理正看著你，等你做最後拍板：
+            阿強已被人贓俱獲，營收袋 NT$ 84,200 完好追回。警方五分鐘內到場，督導林副理正等你拍板最終處置：
           </p>
         </div>
 
@@ -445,7 +557,7 @@
             <span class="choice-badge">結局 A · 制度與原則</span>
             <h3>🛡️ 鐵面大夜店長</h3>
             <p>
-              一切照公司規章辦理：阿強與小宇一併移送警方，並將小宇涉案紀錄完整呈報總部。這間店不能因為心軟留下破口。
+              一切照公司規章辦理：阿強、林小姐與私借鑰匙的小宇全部移送警方並呈報總部。紀律絕不能開後門。
             </p>
           </button>
 
@@ -453,14 +565,22 @@
             <span class="choice-badge">結局 B · 寬容與自新</span>
             <h3>☕ 護短的深夜店長</h3>
             <p>
-              將主謀阿強交給警方依法究辦；但替及時坦白、未分贓的小宇求情，改記大過並留店觀察，給年輕人一次重新站起來的機會。
+              將主謀阿強與把風的林小姐交給警方；但替未分贓且及時配合的小宇求情，改記大過留店觀察，給年輕人一次機會。
+            </p>
+          </button>
+
+          <button type="button" class="choice-card choice-card-true" id="btn-end-truth">
+            <span class="choice-badge">結局 C · 真相全揭露（v4 專屬）</span>
+            <h3>🔦 徹查幕後地下放款案</h3>
+            <p>
+              將阿強竊盜與「脅迫常客林小姐抵債」的完整證據一併提交檢警，替被逼把風的林小姐爭取脅迫減刑，同時讓小宇留職戴罪立功！
             </p>
           </button>
         </div>
       </div>
     </section>
 
-    <!-- ==================== 8. 結案報告與 PNG 圖卡 ==================== -->
+    <!-- ==================== 10. 結案報告與 PNG 圖卡 ==================== -->
     <section id="view-ending" class="view" aria-labelledby="ending-title">
       <div class="panel ending-panel">
         <div class="panel-head">
@@ -471,26 +591,25 @@
 
         <div class="stats-row" aria-label="破案數據">
           <div class="stat-box">
+            <span class="stat-label">偵探評級</span>
+            <strong id="stat-rank">S</strong>
+          </div>
+          <div class="stat-box">
             <span class="stat-label">達成結局</span>
             <strong id="stat-ending-name">—</strong>
           </div>
           <div class="stat-box">
-            <span class="stat-label">解開專屬機關</span>
-            <strong id="stat-puzzles">5 / 5</strong>
-          </div>
-          <div class="stat-box">
-            <span class="stat-label">本次辦案用時</span>
+            <span class="stat-label">破案用時</span>
             <strong id="stat-time">00:00</strong>
           </div>
         </div>
 
-        <!-- Canvas 動態繪製結案紀念圖卡 -->
         <div class="card-preview-wrap">
-          <h3>🪪 你的結案紀念 PNG 圖卡</h3>
+          <h3>🪪 你的 v4 結案紀念 PNG 圖卡</h3>
           <canvas id="ending-canvas" width="900" height="1200" class="ending-canvas" aria-label="結案紀念圖卡預覽"></canvas>
           <div class="ending-actions">
             <button type="button" id="btn-download-card" class="btn btn-primary btn-lg">⬇️ 下載結案 PNG 圖卡</button>
-            <button type="button" id="btn-other-ending" class="btn btn-secondary">🔄 體驗另一種結局</button>
+            <button type="button" id="btn-other-ending" class="btn btn-secondary">🔄 體驗其他結局</button>
             <button type="button" id="btn-replay-home" class="btn btn-secondary">🏠 返回首頁／選關</button>
           </div>
         </div>
@@ -498,7 +617,7 @@
     </section>
   </main>
 
-  <script src="script.js?v=18"></script>
+  <script src="script.js?v=19"></script>
 
 <!-- PWA 手機體驗補強：防繞過檢查＋iPhone 首次觸控解鎖音效＋返回合輯浮動鈕 -->
 <script>

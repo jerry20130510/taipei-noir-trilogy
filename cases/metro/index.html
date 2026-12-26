@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>最後一班捷運｜末班車的遺失公事包 v3（專屬機關重製版）</title>
-  <link rel="stylesheet" href="style.css?v=18">
+  <title>最後一班捷運｜末班車的遺失公事包 v4（硬核連環解謎版）</title>
+  <link rel="stylesheet" href="style.css?v=19">
   <meta name="robots" content="noindex, nofollow">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -16,19 +16,36 @@
   <header class="topbar" role="banner">
     <div class="topbar-inner">
       <div class="stage-info">
-        <div class="stage-pill" id="stage-pill">序章 · 準備大夜值班</div>
-        <div class="progress-track" aria-label="三幕破案進度">
+        <div class="stage-pill" id="stage-pill">v4 · 00:32 封站倒數</div>
+        <div class="progress-track" aria-label="四幕破案進度">
           <span class="prog-seg" data-seg="1"></span>
           <span class="prog-seg" data-seg="2"></span>
           <span class="prog-seg" data-seg="3"></span>
+          <span class="prog-seg" data-seg="4"></span>
         </div>
       </div>
       <nav class="top-nav" aria-label="快捷控制">
-        <button type="button" class="btn-dark" id="btn-chapters" aria-label="開啟第 1 至 3 幕選關器">幕次</button>
-        <button type="button" class="btn-dark" id="btn-mute" aria-label="切換靜音">🔊 有聲</button>
+        <button type="button" class="btn-gold-sm" id="btn-notebook">📓 筆記 <span id="nb-count">0</span>/6</button>
+        <button type="button" class="btn-dark" id="btn-chapters" aria-label="開啟選關器">幕次</button>
+        <button type="button" class="btn-dark" id="btn-mute" aria-label="切換靜音">🔊</button>
       </nav>
     </div>
   </header>
+
+  <!-- 站務調查筆記本抽屜（跨關卡硬核線索庫） -->
+  <div class="modal-backdrop" id="nb-modal" hidden role="dialog" aria-modal="true" aria-labelledby="nb-modal-title">
+    <div class="modal-card nb-modal-card">
+      <div class="modal-head">
+        <div>
+          <span class="room-badge">跨關卡技術線索庫</span>
+          <h3 id="nb-modal-title">📓 站務調查筆記本</h3>
+        </div>
+        <button type="button" class="btn-dark btn-sm" id="btn-close-nb">關閉 ✕</button>
+      </div>
+      <p class="nb-meta">已收錄 <strong id="nb-progress">0 / 6</strong> 項關鍵參數｜目前解謎評級：<strong id="nb-rank">S</strong></p>
+      <div class="nb-list" id="nb-list"></div>
+    </div>
+  </div>
 
   <main class="app-shell" id="app-shell">
     <!-- ==================== 0. 封面頁 ==================== -->
@@ -36,42 +53,42 @@
       <div class="cover-hero">
         <img src="station.jpg" alt="台北捷運忠孝復興站大夜班站務詢問處" class="cover-img">
         <div class="cover-overlay">
-          <span class="badge-gold">專屬捷運機關 · 懸疑解謎故事版 v3</span>
-          <h1 id="cover-title">最後一班捷運<br><span class="title-sub">末班車的遺失公事包</span></h1>
+          <span class="badge-gold">硬核連環解謎版 v4 · 封站倒數 10～12 分鐘</span>
+          <h1 id="cover-title">最後一班捷運<br><span class="title-sub">末班車的遺失公事包 v4</span></h1>
           <p class="cover-lead">
-            凌晨 00:32，末班車拾獲 M-1108 黑色公事包，兩名乘客在詢問處外搶認不休。<br>
-            板南線路線圖推演 × 四色訊號線接線 × 鏡頭旋鈕調焦 × 三層同心圓盤鎖！
+            凌晨 00:32，距離忠孝復興站全面封站只剩 25 分鐘。清車撿獲的 M-1108 黑色公事包引發兩人搶認。<br>
+            <strong>所有機關均不直給解答</strong>——善用「📓 站務筆記本」，靠時空推算、邏輯接線、雙軸調焦與跨關卡圓盤鎖親手破案！
           </p>
         </div>
       </div>
 
       <div class="cover-features">
         <div class="feat-card">
-          <span class="feat-icon" aria-hidden="true">🗺️</span>
+          <span class="feat-icon" aria-hidden="true">⏱️</span>
           <div>
-            <strong>板南線路線推演</strong>
-            <p>直接在台北捷運路線圖上檢核進站時間與站點，親手戳破謊言。</p>
+            <strong>板南線時刻表＋悠遊卡時空逆推</strong>
+            <p>不再標出答案！自行用行車分鐘與刷卡時間反推說謊者的真實進站車站。</p>
           </div>
         </div>
         <div class="feat-card">
-          <span class="feat-icon" aria-hidden="true">🔌</span>
+          <span class="feat-icon" aria-hidden="true">🧠</span>
           <div>
-            <strong>四色訊號接線 × 鏡頭對焦</strong>
-            <p>修復監控機櫃斷線，再轉動對焦旋鈕把模糊車窗倒影調到清晰。</p>
+            <strong>機房四色邏輯排錯 × 雙軸時間／焦距定位</strong>
+            <p>讀懂 4 條邏輯條件推導唯一接法，再先拉時間軸定格 00:24 瞬間、後轉焦距抓鬼。</p>
           </div>
         </div>
         <div class="feat-card">
-          <span class="feat-icon" aria-hidden="true">⭕</span>
+          <span class="feat-icon" aria-hidden="true">🔐</span>
           <div>
-            <strong>三層同心圓盤符號鎖</strong>
-            <p>轉動內外三層圓盤對齊標案與車廂符號，當眾開箱揭穿竊密者。</p>
+            <strong>跨三處筆記本破解三層同心圓盤</strong>
+            <p>每一層符號都藏在前三幕的筆記本參數裡，零抄答案、純靠腦力開箱！</p>
           </div>
         </div>
       </div>
 
       <div class="cover-actions">
-        <button type="button" class="btn-gold btn-xl" id="btn-start">▶ 開始大夜值班破案</button>
-        <button type="button" class="btn-dark btn-lg" id="btn-cover-chapters">📑 選擇第 1～3 幕</button>
+        <button type="button" class="btn-gold btn-xl" id="btn-start">▶ 進入大夜班硬核搜查</button>
+        <button type="button" class="btn-dark btn-lg" id="btn-cover-chapters">📑 選擇第 1～4 幕</button>
       </div>
     </section>
 
@@ -89,62 +106,68 @@
       <div class="story-box">
         <div class="story-header">
           <span class="speaker-tag speaker-pa" id="story-speaker">站內廣播</span>
-          <span class="story-counter" id="story-counter">1 / 4</span>
+          <span class="story-counter" id="story-counter">1 / 6</span>
         </div>
         <p class="story-text" id="story-text">……</p>
         <div class="story-controls">
           <button type="button" class="btn-dark" id="btn-story-prev" hidden>← 上一句</button>
-          <button type="button" class="btn-dark" id="btn-auto-toggle" aria-pressed="true">自動順播：開</button>
+          <button type="button" class="btn-dark" id="btn-auto-toggle" aria-pressed="true">自動：開</button>
           <button type="button" class="btn-gold btn-story-next" id="btn-story-next">下一句 →</button>
         </div>
       </div>
     </section>
 
-    <!-- ==================== 2. 第一幕機關｜🗺️ 板南線互動路線圖推演 ==================== -->
+    <!-- ==================== 2. 第一幕硬核機關｜🗺️ 板南線時刻表時空逆推 ==================== -->
     <section class="view" id="view-p1" hidden aria-labelledby="p1-title">
       <div class="room-header">
         <div>
-          <span class="room-badge">第一幕機關 · 板南線互動路線圖推演</span>
-          <h2 id="p1-title">在捷運路線圖上戳破說謊者的進站路線</h2>
+          <span class="room-badge">第一幕硬核機關 · 時刻表時空逆推</span>
+          <h2 id="p1-title">用末班車行車分鐘逆推兩人的真實進站車站</h2>
         </div>
-        <button type="button" class="btn-hint" id="btn-p1-hint">💡 提示</button>
+        <button type="button" class="btn-hint" id="btn-p1-hint">💡 提示 (0/3)</button>
       </div>
+      <div class="hint-drawer" id="p1-hint-box" hidden></div>
 
       <div class="dossier-card">
         <div class="dossier-row">
           <span class="tag-lin">林副理口供</span>
-          <span>「我 00:18 從<strong>國父紀念館站</strong>上車，忠孝復興下車！」</span>
+          <span>「我 00:18 在<strong>國父紀念館站</strong>刷卡進站，坐末班車到忠孝復興下車講電話忘了拿包！」</span>
         </div>
         <div class="dossier-row">
           <span class="tag-ch">陳小姐口供</span>
-          <span>「我 00:18 從<strong>市政府站</strong>上車，靠窗打瞌睡醒來包就不見了！」</span>
+          <span>「我一樣是 00:18 進站，進站等了 2 分鐘就搭上末班車，靠窗打瞌睡醒來包就不見了！」</span>
         </div>
         <div class="dossier-row highlight-row">
-          <span class="tag-sys">閘門實測</span>
-          <span>末班車 00:20 駛離市政府 → 00:22 國父紀念館 → 00:24 忠孝敦化 → 00:26 忠孝復興。兩人悠遊卡都在 <strong>00:18</strong> 刷進同一座車站的 2 號閘門！</span>
+          <span class="tag-sys">板南線行車表</span>
+          <span>末班車 <strong>00:26 準時抵達忠孝復興（BL15）</strong>；板南線各相鄰車站行車時間固定為 <strong>2 分鐘／站</strong>。閘門紀錄顯示兩人皆於 <strong>00:18 刷進同一座車站的 2 號閘門</strong>，並於 <strong>00:20 搭上末班車</strong>！</span>
         </div>
       </div>
 
       <div class="mrt-map-card" aria-label="台北捷運板南線路線圖">
         <div class="mrt-line-header">
-          <span class="mrt-badge">BL 板南線</span>
-          <span>點選「林副理實際尾隨進站的車站」</span>
+          <span class="mrt-badge">BL 板南線（往頂埔方向）</span>
+          <span>每站固定 2 分鐘 · 點選 00:20 發車的真實上車站</span>
         </div>
         <div class="mrt-track" id="mrt-track">
+          <button type="button" class="mrt-node" data-station="yongchun">
+            <span class="mrt-code">BL19</span>
+            <span class="mrt-name">永春站</span>
+            <span class="mrt-meta">距忠孝復興 4 站</span>
+          </button>
           <button type="button" class="mrt-node" data-station="cityhall">
             <span class="mrt-code">BL18</span>
             <span class="mrt-name">市政府站</span>
-            <span class="mrt-meta">00:18 雙卡同閘門紀錄</span>
+            <span class="mrt-meta">距忠孝復興 3 站</span>
           </button>
           <button type="button" class="mrt-node" data-station="sys">
             <span class="mrt-code">BL17</span>
             <span class="mrt-name">國父紀念館站</span>
-            <span class="mrt-meta">林副理口頭自稱</span>
+            <span class="mrt-meta">距忠孝復興 2 站</span>
           </button>
           <button type="button" class="mrt-node" data-station="dunhua">
             <span class="mrt-code">BL16</span>
             <span class="mrt-name">忠孝敦化站</span>
-            <span class="mrt-meta">00:24 末班車停靠</span>
+            <span class="mrt-meta">距忠孝復興 1 站</span>
           </button>
           <button type="button" class="mrt-node" data-station="fuxing">
             <span class="mrt-code">BL15</span>
@@ -155,36 +178,37 @@
       </div>
 
       <div class="room-feedback" id="p1-feedback" aria-live="polite">
-        步驟 1：先點選路線圖上「林副理實際刷卡尾隨進站的車站」！
+        步驟 1：從「00:26 抵忠孝復興、每站 2 分鐘」倒推，點選末班車 00:20 發車的那一站！
       </div>
 
       <div class="confirm-box" id="p1-step2" hidden>
-        <p class="confirm-q">步驟 2：既然林副理跟陳小姐在 00:18 同閘門進站，請問是誰在說謊？</p>
+        <p class="confirm-q">步驟 2：算出真實上車站為 <strong>BL18 市政府站（2 號閘門）</strong>！這揭露了什麼關鍵矛盾？</p>
         <div class="confirm-btns">
-          <button type="button" class="btn-gold btn-lg" id="btn-p1-accuse-lin">⚡ 指認林副理說謊（一路尾隨）</button>
-          <button type="button" class="btn-dark btn-lg" id="btn-p1-accuse-ch">指認陳小姐說謊</button>
+          <button type="button" class="btn-gold btn-lg" id="btn-p1-accuse-lin">⚡ 林副理謊稱從 BL17 上車，其實從 BL18 一路尾隨陳小姐</button>
+          <button type="button" class="btn-dark btn-lg" id="btn-p1-accuse-ch">陳小姐記錯站名，林副理說法完全吻合</button>
         </div>
       </div>
     </section>
 
-    <!-- ==================== 3. 第二幕機關 A｜🔌 監控機櫃四色訊號線接線配對 ==================== -->
+    <!-- ==================== 3. 第二幕硬核機關 A｜🔌 機房四色邏輯排錯接線 ==================== -->
     <section class="view" id="view-p2a" hidden aria-labelledby="p2a-title">
       <div class="room-header">
         <div>
-          <span class="room-badge">第二幕機關 A · 監控機櫃四色接線</span>
-          <h2 id="p2a-title">把 4 條斷掉的訊號線接回正確插孔</h2>
+          <span class="room-badge">第二幕硬核機關 A · 機房邏輯排錯</span>
+          <h2 id="p2a-title">依 4 條機房邏輯條件推導唯一正確接法</h2>
         </div>
-        <button type="button" class="btn-hint" id="btn-p2a-hint">💡 提示</button>
+        <button type="button" class="btn-hint" id="btn-p2a-hint">💡 提示 (0/3)</button>
       </div>
+      <div class="hint-drawer" id="p2a-hint-box" hidden></div>
 
       <div class="pinout-note">
-        <strong>📋 機櫃維修腳位表（依序點左側線頭 → 再點右側對應插孔）：</strong>
-        <div class="pinout-grid">
-          <span>🔴 紅線 → <b>電源 PWR</b></span>
-          <span>🔵 藍線 → <b>第3車廂 CAM-3</b></span>
-          <span>🟡 黃線 → <b>時間碼 SYNC</b></span>
-          <span>🟢 綠線 → <b>儲存錄影 REC</b></span>
-        </div>
+        <strong>📋 機房維修邏輯守則（腳位對照表已模糊，請用邏輯推導）：</strong>
+        <ol class="logic-rules">
+          <li><strong>紅線</strong>與<strong>黃線</strong>只會接在最上方（<strong>#1</strong>）或最下方（<strong>#4</strong>）的邊界插孔。</li>
+          <li><strong>黃線</strong>負責時間校正，固定接在最底部的 <strong>#4 SYNC 時碼</strong>。</li>
+          <li><strong>綠線</strong>必須接在<strong>藍線</strong>的<strong>正上方一格</strong>（兩者佔用中間兩孔）。</li>
+          <li>請依序點左側色線 → 再點右側對應插孔，全部接通後啟動機櫃！</li>
+        </ol>
       </div>
 
       <div class="wire-board" id="wire-board">
@@ -196,38 +220,48 @@
           <button type="button" class="wire-plug wire-green" data-color="green">🟢 綠線</button>
         </div>
         <div class="wire-col" id="wire-right">
-          <button type="button" class="wire-socket" data-target="blue">CAM-3 影像</button>
-          <button type="button" class="wire-socket" data-target="green">REC 儲存</button>
-          <button type="button" class="wire-socket" data-target="red">PWR 電源</button>
-          <button type="button" class="wire-socket" data-target="yellow">SYNC 時碼</button>
+          <button type="button" class="wire-socket" data-slot="1" data-target="red">#1 PWR 電源</button>
+          <button type="button" class="wire-socket" data-slot="2" data-target="green">#2 REC 儲存</button>
+          <button type="button" class="wire-socket" data-slot="3" data-target="blue">#3 CAM-3 影像</button>
+          <button type="button" class="wire-socket" data-slot="4" data-target="yellow">#4 SYNC 時碼</button>
         </div>
       </div>
 
       <div class="room-feedback" id="p2a-feedback" aria-live="polite">
-        已接通 0 / 4 條訊號線。請先點擊左側一條色線，再點擊右側對應插孔！
+        已接通 0 / 4 條。先點左側色線，再點你推導出的右側插孔！
       </div>
     </section>
 
-    <!-- ==================== 4. 第二幕機關 B｜🎛️ 鏡頭旋鈕調焦看清車窗倒影 ==================== -->
+    <!-- ==================== 4. 第二幕硬核機關 B｜🎛️ 雙軸定位：時間軸定格＋鏡頭焦距 ==================== -->
     <section class="view" id="view-p2b" hidden aria-labelledby="p2b-title">
       <div class="room-header">
         <div>
-          <span class="room-badge">第二幕機關 B · 車廂監控鏡頭調焦</span>
-          <h2 id="p2b-title">調整焦距旋鈕，看清夜間車窗倒影鐵證</h2>
+          <span class="room-badge">第二幕硬核機關 B · 雙軸定位與調焦</span>
+          <h2 id="p2b-title">先定格案發時間軸，再轉動焦距鎖定車窗倒影</h2>
         </div>
-        <button type="button" class="btn-hint" id="btn-p2b-hint">💡 提示</button>
+        <button type="button" class="btn-hint" id="btn-p2b-hint">💡 提示 (0/3)</button>
       </div>
+      <div class="hint-drawer" id="p2b-hint-box" hidden></div>
 
       <div class="focus-stage">
         <img id="focus-img" src="metro_reflection.jpg" alt="末班車車窗倒影監控畫面" class="focus-img">
         <div class="focus-hud">
-          <span class="focus-chip" id="focus-val-chip">焦距：15 mm（嚴重失焦）</span>
-          <span class="focus-chip" id="focus-status-chip">模糊</span>
+          <span class="focus-chip" id="time-val-chip">時間：00:21:00</span>
+          <span class="focus-chip" id="focus-val-chip">焦距：15 mm</span>
         </div>
       </div>
 
       <div class="focus-controls">
-        <label class="focus-label" for="focus-range">手動調焦旋鈕（目標：讓車窗倒影人臉與動作完全清晰）</label>
+        <label class="focus-label" for="time-range">步驟 1｜監控時間軸（目標：切到「忠孝敦化站停靠前後 00:24」案發瞬間）</label>
+        <input type="range" id="time-range" class="focus-range" min="0" max="360" step="5" value="60" aria-label="監控時間軸">
+        <div class="nudge-row">
+          <button type="button" class="btn-dark nudge-btn" id="time-m30">-30秒</button>
+          <button type="button" class="btn-dark nudge-btn" id="time-m10">-10秒</button>
+          <button type="button" class="btn-dark nudge-btn" id="time-p10">+10秒</button>
+          <button type="button" class="btn-dark nudge-btn" id="time-p30">+30秒</button>
+        </div>
+
+        <label class="focus-label" for="focus-range" style="margin-top:12px;">步驟 2｜手動調焦旋鈕（等時間鎖定後，調準焦距看清倒影與車廂門牌）</label>
         <input type="range" id="focus-range" class="focus-range" min="0" max="100" step="1" value="15" aria-label="監控鏡頭焦距">
         <div class="nudge-row">
           <button type="button" class="btn-dark nudge-btn" id="focus-m15">-15</button>
@@ -238,32 +272,38 @@
       </div>
 
       <div class="room-feedback" id="p2b-feedback" aria-live="polite">
-        畫面目前失焦模糊，拖動滑桿或按加減鈕把鏡頭焦距調準！
+        目前時間停在 00:21:00（車廂尚無異常），請先拖動時間軸找到 00:24 忠孝敦化站停靠瞬間！
       </div>
 
       <div class="reveal-card" id="p2b-reveal" hidden>
-        <div class="reveal-tag">✓ 對焦清晰！00:24 第 3 節車廂車窗倒影</div>
+        <div class="reveal-tag">✓ 雙軸鎖定！00:24:15 第 3 節車廂車窗倒影</div>
         <p>
-          清晰倒影鐵證如山：<strong>林副理</strong>趁陳小姐靠窗打瞌睡，伸腳將她身旁的 M-1108 黑色公事包偷偷踢到對面空座位底下，打算清車後搶先冒領！
+          清晰畫面一次拍到兩項鐵證：① <strong>林副理</strong>趁陳小姐打瞌睡，伸腳把 M-1108 公事包踢到對面空座位底下；② 倒影右上角清楚照出<strong>車廂門牌「03」</strong>與包側的<strong>標案機密封條（📄）</strong>！（已自動寫入 📓 筆記本）
         </p>
         <button type="button" class="btn-gold btn-xl" id="btn-p2b-next">⚡ 拿對焦鐵證當面質詢林副理 →</button>
       </div>
     </section>
 
-    <!-- ==================== 5. 第三幕機關｜⭕ 公事包三層同心圓盤符號鎖 ==================== -->
+    <!-- ==================== 5. 第三幕硬核機關｜⭕ 跨三處筆記本破解三層同心圓盤 ==================== -->
     <section class="view" id="view-p3" hidden aria-labelledby="p3-title">
       <div class="room-header">
         <div>
-          <span class="room-badge">第三幕機關 · 公事包三層同心圓盤鎖</span>
-          <h2 id="p3-title">旋轉三層同心圓盤，對齊頂部金色指針開箱</h2>
+          <span class="room-badge">第三幕硬核機關 · 跨筆記本三層圓盤鎖</span>
+          <h2 id="p3-title">交叉查核筆記本參數，親手轉開 M-1108 密碼鎖</h2>
         </div>
-        <button type="button" class="btn-hint" id="btn-p3-hint">💡 提示</button>
+        <button type="button" class="btn-hint" id="btn-p3-hint">💡 提示 (0/3)</button>
       </div>
+      <div class="hint-drawer" id="p3-hint-box" hidden></div>
 
       <div class="dossier-card">
         <div class="dossier-row">
-          <span class="tag-ch">陳小姐提示</span>
-          <span>「老闆設的三層符號鎖，依序對應今晚的 <strong>① 外圈：捷運線路圖示（🚇）</strong>、<strong>② 中圈：公事包內機密物（📄）</strong>、<strong>③ 內圈：失竊車廂數字（3️⃣）</strong>！」</span>
+          <span class="tag-ch">鎖面暗刻提示</span>
+          <span>
+            本關<strong>不直接明示符號</strong>！請點右上角「<strong>📓 筆記本</strong>」交叉推導三層設定：<br>
+            ① <strong>外圈（站碼）</strong>＝ 第一幕算出的真實進站車站代碼<br>
+            ② <strong>中圈（密物）</strong>＝ 第二幕倒影拍到的包內機密標案類型<br>
+            ③ <strong>內圈（校驗碼）</strong>＝ <strong>案發車廂號 ＋ 進站閘門號</strong>（請相加！）
+          </span>
         </div>
       </div>
 
@@ -271,29 +311,32 @@
         <div class="dial-pointer" aria-hidden="true">▼ 對齊這條金色指針 ▼</div>
         <div class="concentric-box">
           <div class="ring-row" data-ring="0">
-            <span class="ring-label">外圈（交通）</span>
+            <span class="ring-label">外圈（站碼）</span>
             <button type="button" class="btn-dark ring-turn" data-ring="0" data-dir="-1" aria-label="外圈左轉">◀</button>
-            <div class="ring-display" id="ring-val-0">🚌 公車</div>
+            <div class="ring-display" id="ring-val-0">BL15 忠孝復興</div>
             <button type="button" class="btn-dark ring-turn" data-ring="0" data-dir="1" aria-label="外圈右轉">▶</button>
           </div>
           <div class="ring-row" data-ring="1">
-            <span class="ring-label">中圈（內容）</span>
+            <span class="ring-label">中圈（密物）</span>
             <button type="button" class="btn-dark ring-turn" data-ring="1" data-dir="-1" aria-label="中圈左轉">◀</button>
-            <div class="ring-display" id="ring-val-1">🔑 鑰匙</div>
+            <div class="ring-display" id="ring-val-1">🔑 鑰匙串</div>
             <button type="button" class="btn-dark ring-turn" data-ring="1" data-dir="1" aria-label="中圈右轉">▶</button>
           </div>
           <div class="ring-row" data-ring="2">
-            <span class="ring-label">內圈（車廂）</span>
+            <span class="ring-label">內圈（校驗）</span>
             <button type="button" class="btn-dark ring-turn" data-ring="2" data-dir="-1" aria-label="內圈左轉">◀</button>
-            <div class="ring-display" id="ring-val-2">1️⃣ 一車</div>
+            <div class="ring-display" id="ring-val-2">1️⃣ 數字 1</div>
             <button type="button" class="btn-dark ring-turn" data-ring="2" data-dir="1" aria-label="內圈右轉">▶</button>
           </div>
         </div>
-        <button type="button" class="btn-gold btn-xl" id="btn-p3-unlock">🔓 壓下金色指針・開箱驗明物主</button>
+        <div class="dial-actions">
+          <button type="button" class="btn-dark btn-lg" id="btn-p3-open-nb">📓 翻看筆記本參數</button>
+          <button type="button" class="btn-gold btn-xl" id="btn-p3-unlock">🔓 壓下金色指針・開箱驗明物主</button>
+        </div>
       </div>
 
       <div class="room-feedback" id="p3-feedback" aria-live="polite">
-        點左右箭頭轉動外、中、內三層符號圓盤，全數對齊後按下開箱！
+        翻開筆記本核對三項跨幕線索，全部對齊金色指針後按下開箱！
       </div>
     </section>
 
@@ -303,22 +346,22 @@
         <img src="chief_wu.jpg" alt="站長老吳在站務室詢問後續處置" class="story-img">
         <div class="story-meta">
           <span class="meta-chip">00:54</span>
-          <span class="meta-chip">忠孝復興站 · 站務詢問處</span>
+          <span class="meta-chip">忠孝復興站 · 封站前 3 分鐘</span>
         </div>
       </div>
 
       <div class="choice-card">
-        <span class="room-badge">最終場 · 站務處置抉擇</span>
+        <span class="room-badge">最終場 · 封站前的站務抉擇</span>
         <h2 id="choice-title">站長老吳轉頭看著你</h2>
         <p class="choice-quote">
-          「路線紀錄、對焦車窗倒影、加上開箱驗出的標案正本，林副理商業竊密跑不掉了。不過他剛才哀求說不想鬧上警局，陳小姐也說只要文件回來就好……你是今晚守住這只公事包的人，你覺得怎麼結案最妥當？」
+          「時刻表逆推、邏輯接線、雙軸定位對焦、再加上親手轉開三層密碼鎖——林副理商業竊密鐵證如山。現在距離封站只剩 3 分鐘，你是今晚守住這只公事包的人，你決定怎麼結案？」
         </p>
         <div class="choice-actions">
           <button type="button" class="btn-gold btn-xl" id="btn-end-truth">
             🚔 立刻通報捷運警察依法移送（真結局）
           </button>
           <button type="button" class="btn-dark btn-xl" id="btn-end-mercy">
-            🤝 交由陳小姐公司自行提告、站內先低調結案（溫情結局）
+            🤝 封存站內影像、交由陳小姐公司自行提告（溫情結局）
           </button>
         </div>
       </div>
@@ -328,14 +371,19 @@
     <section class="view" id="view-ending" hidden aria-labelledby="end-title">
       <div class="ending-card">
         <span class="badge-gold" id="end-kicker">真結局 · 案件完美偵破</span>
-        <h2 class="end-title" id="end-title">末班車正義守門人</h2>
+        <h2 class="end-title" id="end-title">末班車硬核守門人</h2>
         <p class="end-subtitle" id="end-subtitle">「每一趟末班車的最後一件遺失物，都值得被認真對待。」</p>
+        <div class="stats-bar">
+          <div class="stat-pill"><span>解謎評級</span><strong id="stat-rank">S 級</strong></div>
+          <div class="stat-pill"><span>收錄參數</span><strong id="stat-clues">6 / 6</strong></div>
+          <div class="stat-pill"><span>破案用時</span><strong id="stat-time">00:00</strong></div>
+        </div>
         <img id="end-photo" src="chief_wu.jpg" alt="結案劇照" class="end-photo">
         <p class="end-epilogue" id="end-epilogue"></p>
 
         <div class="ending-actions">
-          <button type="button" class="btn-gold btn-xl" id="btn-download-card">📥 下載結案稱號圖卡 (PNG)</button>
-          <button type="button" class="btn-dark btn-lg" id="btn-restart-all">🔄 從第一幕重新破案</button>
+          <button type="button" class="btn-gold btn-xl" id="btn-download-card">📥 下載 v4 結案稱號圖卡 (PNG)</button>
+          <button type="button" class="btn-dark btn-lg" id="btn-restart-all">🔄 從第一幕重新挑戰</button>
         </div>
 
         <div class="ending-chapters">
@@ -350,14 +398,14 @@
   <div class="modal-backdrop" id="chapter-modal" hidden role="dialog" aria-modal="true" aria-labelledby="chapter-modal-title">
     <div class="modal-card">
       <div class="modal-head">
-        <h3 id="chapter-modal-title">📑 選擇幕次（隨時跳幕重玩）</h3>
+        <h3 id="chapter-modal-title">📑 選擇幕次（跳關會自動補齊前置筆記）</h3>
         <button type="button" class="btn-dark btn-sm" id="btn-close-chapters">關閉 ✕</button>
       </div>
       <div class="chapter-grid" id="modal-chapter-grid"></div>
     </div>
   </div>
 
-  <script src="script.js?v=18"></script>
+  <script src="script.js?v=19"></script>
 
 <!-- PWA 手機體驗補強：防繞過檢查＋iPhone 首次觸控解鎖音效＋返回合輯浮動鈕 -->
 <script>
