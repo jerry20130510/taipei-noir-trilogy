@@ -122,9 +122,9 @@ function 啟動完整版() {
     if (!強制 && 上次語音 === 檔) return
     上次語音 = 檔
     if (靜音) return
-    語音機.pause()
+    try { 語音機.pause() } catch {}
     語音機.src = 檔 + '.mp3'
-    語音機.currentTime = 0
+    try { 語音機.load() } catch {}
     語音機.play().catch(() => {})
   }
 
@@ -734,6 +734,7 @@ function 啟動完整版() {
 
   // ===== 按鈕事件綁定 =====
   找('start').onclick = () => {
+    try { 語音機.src = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA'; 語音機.play().catch(() => {}); } catch {}
     啟音(); 找('cover').hidden = true; 找('pause').hidden = false
     改段('交班'); 劇情索引 = 0; 播劇本(交班腳本, 結束交班)
   }

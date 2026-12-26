@@ -1,4 +1,4 @@
-const CACHE_NAME = 'tw-midnight-trilogy-pwa-v2';
+const CACHE_NAME = 'tw-midnight-trilogy-pwa-v3';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -35,6 +35,8 @@ self.addEventListener('activate', event => {
 
 self.addEventListener('fetch', event => {
   if (event.request.method !== 'GET') return;
+  // iPhone Safari 播 MP3 嚴格要求 206 Partial Content，不可被 SW 攔截成 200 快取
+  if (event.request.headers.has('range') || /\.(mp3|wav|ogg)(\?|$)/i.test(event.request.url)) return;
   event.respondWith(
     caches.match(event.request).then(cached => {
       if (cached) return cached;

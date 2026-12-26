@@ -79,13 +79,34 @@
       osc.start(now); osc.stop(now + 0.07)
     }
   }
-  function 念(檔) {
-    if (當前語音) { try { 當前語音.pause(); 當前語音.currentTime = 0 } catch {} 當前語音 = null }
-    if (!檔 || 靜音) return
-    const a = new Audio(檔 + '.mp3')
-    a.volume = 0.96
-    當前語音 = a
-    a.play().catch(() => {})
+  const 語音機 = new Audio()
+  語音機.preload = 'auto'
+  語音機.volume = 0.96
+  let 語音已解鎖 = false
+  function 解鎖語音機() {
+    if (語音已解鎖) return
+    語音已解鎖 = true
+    try {
+      語音機.src = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA'
+      語音機.play().then(() => { try { 語音機.pause() } catch {} }).catch(() => {})
+    } catch {}
+  }
+  window.addEventListener('touchstart', 解鎖語音機, { capture: true, passive: true, once: true })
+  window.addEventListener('pointerdown', 解鎖語音機, { capture: true, passive: true, once: true })
+  function 念(檔, 播畢回呼) {
+    語音機.onended = null
+    try { 語音機.pause() } catch {}
+    當前語音 = null
+    if (!檔 || 靜音) return false
+    語音已解鎖 = true
+    語音機.src = 檔 + '.mp3'
+    當前語音 = 語音機
+    if (typeof 播畢回呼 === 'function') {
+      語音機.onended = () => { 語音機.onended = null; 播畢回呼() }
+    }
+    try { 語音機.load() } catch {}
+    語音機.play().catch(() => {})
+    return true
   }
   找('mute').onclick = () => {
     靜音 = !靜音
@@ -175,8 +196,15 @@
     切鏡頭(幕.鏡, !!幕.推)
     說(幕.誰, 幕.話)
     if (幕.效) 播音(幕.效)
-    if (幕.音) 念(幕.音)
-    劇情計時 = setTimeout(() => { 劇情索引++; 播開場() }, 幕.秒 * 1000)
+    const 前進下一句 = () => { clearTimeout(劇情計時); 劇情索引++; 播開場() }
+    if (幕.音 && !靜音) {
+      念(幕.音, () => { 劇情計時 = setTimeout(前進下一句, 450) })
+      // 保底逾時（比實測最長音檔長，避免手機網路異常卡死，也不會提早腰斬語音）
+      劇情計時 = setTimeout(前進下一句, Math.max(幕.秒 + 9, 16) * 1000)
+    } else {
+      念('')
+      劇情計時 = setTimeout(前進下一句, 幕.秒 * 1000)
+    }
   }
   function 結束開場() { clearTimeout(劇情計時); 念(''); 切鏡頭('station'); 說('', ''); 改段('查簿', '00:43', '站務詢問處') }
 
