@@ -117,11 +117,20 @@ function 啟動完整版() {
     }
   }
 
-  function 念(檔, 強制 = false) {
-    if (!檔) { 語音機.pause(); 上次語音 = ''; 調底噪(0.03); return }
+  let 語音播畢回呼 = null
+  語音機.onended = () => {
+    調底噪(0.03)
+    const cb = 語音播畢回呼
+    語音播畢回呼 = null
+    if (typeof cb === 'function') cb()
+  }
+  function 念(檔, 強制 = false, 播畢回呼 = null) {
+    語音播畢回呼 = null
+    if (!檔) { try { 語音機.pause() } catch {} 上次語音 = ''; 調底噪(0.03); return }
     if (!強制 && 上次語音 === 檔) return
     上次語音 = 檔
     if (靜音) return
+    語音播畢回呼 = 播畢回呼
     try { 語音機.pause() } catch {}
     語音機.src = 檔 + '.mp3'
     try { 語音機.load() } catch {}
@@ -255,8 +264,14 @@ function 啟動完整版() {
     切鏡頭(幕.鏡, !!幕.推)
     說(幕.誰, 幕.話)
     if (幕.效) 播音(幕.效)
-    if (幕.音) 念(幕.音, true)
-    劇情計時 = setTimeout(() => { 劇情索引++; 播劇本(清單, 完成動作) }, 幕.秒 * 1000)
+    const 前進下一句 = () => { clearTimeout(劇情計時); 劇情索引++; 播劇本(清單, 完成動作) }
+    if (幕.音 && !靜音) {
+      念(幕.音, true, () => { 劇情計時 = setTimeout(前進下一句, 450) })
+      劇情計時 = setTimeout(前進下一句, Math.max(幕.秒 + 15, 25) * 1000)
+    } else {
+      念('')
+      劇情計時 = setTimeout(前進下一句, 幕.秒 * 1000)
+    }
   }
 
   function 結束交班() { clearTimeout(劇情計時); 念(''); 切鏡頭('room'); 改段('探索'); 說('', '') }

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'tw-midnight-trilogy-pwa-v3';
+const CACHE_NAME = 'tw-midnight-trilogy-pwa-v4';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -7,16 +7,7 @@ const CORE_ASSETS = [
   './manifest.json',
   './icons/icon-180.png',
   './icons/icon-192.png',
-  './icons/icon-512.png',
-  './cases/banquet/index.html',
-  './cases/banquet/style.css',
-  './cases/banquet/script.js',
-  './cases/convenience/index.html',
-  './cases/convenience/style.css',
-  './cases/convenience/script.js',
-  './cases/metro/index.html',
-  './cases/metro/style.css',
-  './cases/metro/script.js'
+  './icons/icon-512.png'
 ];
 
 self.addEventListener('install', event => {
@@ -37,6 +28,19 @@ self.addEventListener('fetch', event => {
   if (event.request.method !== 'GET') return;
   // iPhone Safari 播 MP3 嚴格要求 206 Partial Content，不可被 SW 攔截成 200 快取
   if (event.request.headers.has('range') || /\.(mp3|wav|ogg)(\?|$)/i.test(event.request.url)) return;
+  // HTML/JS/CSS 改採 Network-First，確保手機重新整理立刻吃到最新修復版
+  if (/\.(html|js|css)(\?|$)/i.test(event.request.url) || event.request.mode === 'navigate') {
+    event.respondWith(
+      fetch(event.request).then(resp => {
+        if (resp && resp.status === 200 && resp.type === 'basic') {
+          const clone = resp.clone();
+          caches.open(CACHE_NAME).then(cache => cache.put(event.request, clone));
+        }
+        return resp;
+      }).catch(() => caches.match(event.request))
+    );
+    return;
+  }
   event.respondWith(
     caches.match(event.request).then(cached => {
       if (cached) return cached;
