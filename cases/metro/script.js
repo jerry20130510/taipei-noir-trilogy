@@ -80,7 +80,7 @@ function 啟動末班車v3() {
       return
     }
     try { 語音機.pause() } catch {}
-    語音機.src = 檔名 + '.mp3'
+    語音機.src = 檔名 + '.mp3?v=18'
     語音機.onended = () => {
       if (本次序號 !== 演出序號) return
       語音燈.hidden = true

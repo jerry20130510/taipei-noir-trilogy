@@ -326,7 +326,7 @@
 
     if (!靜音中 && 台詞.audio) {
       語音提示.textContent = "🎙️ 語音播放中…";
-      語音機.src = 台詞.audio;
+      語音機.src = 台詞.audio + "?v=18";
 
       語音機.onended = () => {
         if (本次序號 !== 演出序號) return;

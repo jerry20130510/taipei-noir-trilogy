@@ -1,9 +1,9 @@
-const CACHE_NAME = 'tw-midnight-trilogy-pwa-v17';
+const CACHE_NAME = 'tw-midnight-trilogy-pwa-v18';
 const CORE_ASSETS = [
   './',
   './index.html',
-  './style.css?v=17',
-  './script.js?v=17',
+  './style.css?v=18',
+  './script.js?v=18',
   './manifest.json',
   './icons/icon-180.png',
   './icons/icon-192.png',

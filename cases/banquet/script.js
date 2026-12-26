@@ -164,7 +164,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     語音機.pause()
-    語音機.src = 檔名 + '.mp3'
+    語音機.src = 檔名 + '.mp3?v=18'
 
     語音機.onended = () => {
       if (本次序號 !== 演出序號) return
