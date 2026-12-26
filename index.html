@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>台灣深夜職場懸疑三部曲｜互動合輯</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#0b0e14">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="深夜三案">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="gate-overlay" id="gate-overlay" role="dialog" aria-modal="true" aria-label="通關碼驗證">
+    <form class="gate-card" id="gate-form">
+      <img class="gate-icon" src="icons/icon-192.png" alt="深夜三案">
+      <h2>深夜三案・專屬試玩入口</h2>
+      <p>本合輯為受保護版本，請輸入 6 碼通關碼進入（解鎖後本裝置自動記憶）。</p>
+      <input class="gate-input" id="gate-input" type="password" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="輸入通關碼" required>
+      <button class="gate-btn" type="submit">解鎖進入合輯</button>
+      <div class="gate-err" id="gate-err"></div>
+    </form>
+  </div>
+
+  <div class="bg-glow"></div>
+  <main class="shell">
+    <header class="hero">
+      <p class="eyebrow">台灣深夜職場懸疑系列・完整三部曲合輯</p>
+      <h1>散席・午夜・末班車</h1>
+      <p class="lead">三個發生在深夜台北的真實職場疑案。統一電影寫實光影、台灣原聲實景混音、雙結局道德抉擇——每案 15～25 分鐘，手機與電腦皆可離線遊玩。</p>
+      <div class="stats">
+        <span id="progress-pill">遊玩紀錄：0 / 3 案</span>
+        <span>台灣原聲實景混音</span>
+        <button id="preview-audio" type="button" class="preview-btn">🔊 試聽 6 秒實景原聲</button>
+      </div>
+      <div class="pwa-bar" id="pwa-bar">
+        <span id="pwa-tip">📱 手機玩法：用 Safari 點「分享 → 加入主畫面」或點右側按鈕，即可像 App 一樣全螢幕暢玩！</span>
+        <button id="pwa-install-btn" class="pwa-install-btn" type="button" hidden>＋ 加到手機桌面</button>
+      </div>
+    </header>
+
+    <section class="grid" aria-label="三部曲案件列表">
+      <article class="card" data-case="banquet">
+        <div class="thumb-wrap">
+          <img src="cases/banquet/room.jpg" alt="第一案：散席之前・消失的尾牙頭獎">
+          <span class="badge">第一案｜20:27 飯店保全室</span>
+        </div>
+        <div class="body">
+          <h2>散席之前：消失的尾牙頭獎</h2>
+          <p>尾牙開獎前夕，紅絲絨盒在萬眾矚目下離奇變空。八點那欄重量是你簽的，而你查到的每一份紀錄，都指向即將退休的師父……</p>
+          <div class="meta">全三幕 · 台灣原聲實景混音 · 15–25 分鐘 · 雙結局</div>
+          <div class="card-foot">
+            <span class="status" id="st-banquet">尚未值班</span>
+            <a class="play-btn" href="cases/banquet/index.html" data-mark="banquet">開始第一案 →</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="card" data-case="convenience">
+        <div class="thumb-wrap">
+          <img src="cases/convenience/counter.jpg" alt="第二案：午夜超商失蹤案・最後一張發票">
+          <span class="badge">第二案｜02:14 台北雨夜超商</span>
+        </div>
+        <div class="body">
+          <h2>午夜超商失蹤案：最後一張發票</h2>
+          <p>台北雨夜凌晨兩點，晚班工讀生把手機留在櫃檯底下人間蒸發，剛封袋的 18,500 元門市營收不翼而飛——但監視器裡沒有陌生人靠近收銀台。</p>
+          <div class="meta">全三幕 · 台灣原聲實景混音 · 15–25 分鐘 · 雙結局</div>
+          <div class="card-foot">
+            <span class="status" id="st-convenience">尚未值班</span>
+            <a class="play-btn" href="cases/convenience/index.html" data-mark="convenience">開始第二案 →</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="card" data-case="metro">
+        <div class="thumb-wrap">
+          <img src="cases/metro/station.jpg" alt="第三案：最後一班捷運・末班車的遺失公事包">
+          <span class="badge">第三案｜00:42 板南線詢問處</span>
+        </div>
+        <div class="body">
+          <h2>最後一班捷運：末班車的遺失公事包</h2>
+          <p>清車前最後八分鐘，第三節車廂撿到一只裝有機密標案的公事包。兩名陌生乘客同時衝回詢問處，竟然都能報出車廂與外觀特徵……</p>
+          <div class="meta">全三幕 · 台灣原聲實景混音 · 15–25 分鐘 · 雙結局</div>
+          <div class="card-foot">
+            <span class="status" id="st-metro">尚未值班</span>
+            <a class="play-btn" href="cases/metro/index.html" data-mark="metro">開始第三案 →</a>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <footer class="foot">
+      <p>建議戴上耳機遊玩（亦支援靜音字幕模式），手機與電腦皆可離線保存。</p>
+      <button id="reset-progress" type="button">重設本機遊玩紀錄</button>
+    </footer>
+  </main>
+  <script src="script.js"></script>
+</body>
+</html>

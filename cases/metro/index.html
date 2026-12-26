@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>最後一班捷運：末班車的遺失公事包</title>
+  <link rel="stylesheet" href="style.css">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#0b0e14">
+  <link rel="apple-touch-icon" href="../../icons/icon-180.png">
+</head>
+<body>
+  <div id="stage">
+    <div id="backdrop">
+      <img id="bg-station" class="scene-img active" src="station.jpg" alt="忠孝復興站大夜詢問處">
+      <img id="bg-booth" class="scene-img" src="booth_confront.jpg" alt="詢問處前爭執的兩位乘客">
+      <img id="bg-reflection" class="scene-img" src="metro_reflection.jpg" alt="第三節車廂車窗倒影">
+      <img id="bg-platform" class="scene-img" src="platform_cctv.jpg" alt="深夜空蕩捷運月台">
+      <img id="bg-briefcase" class="scene-img" src="briefcase_lock.jpg" alt="M-1108 公事包密碼鎖 804 特寫">
+      <img id="bg-wu" class="scene-img" src="chief_wu.jpg" alt="站長老吳">
+    </div>
+    <div class="vignette"></div>
+    <div class="grain"></div>
+    <div id="hotspots" hidden>
+      <button class="hotspot" data-obj="card" style="left:19%;top:75%"><span class="dot"></span>悠遊卡查詢機</button>
+      <button class="hotspot" data-obj="book" style="left:53%;top:85%"><span class="dot"></span>遺失物登記簿</button>
+      <button class="hotspot" data-obj="phone" style="left:77%;top:77%"><span class="dot"></span>詢問處對講機</button>
+      <button class="hotspot" data-obj="cctv" style="left:83%;top:15%"><span class="dot"></span>月台監視器</button>
+    </div>
+  </div>
+
+  <header>
+    <div>板南線・忠孝復興站　<span id="loc">站務詢問處</span>　<span id="time">00:42</span></div>
+    <nav>
+      <button id="mute" type="button">🔊 有聲</button>
+      <button id="next-line" type="button" hidden>下一句 →</button>
+      <button id="skip" type="button" hidden>跳過演出</button>
+      <button id="pause" type="button" hidden>暫停 Ⅱ</button>
+    </nav>
+  </header>
+
+  <section id="cover">
+    <small>台灣深夜職場懸疑系列・第三案・全三幕寫實互動完整版</small>
+    <h1>最後一班捷運<br>末班車的遺失公事包</h1>
+    <p>凌晨 00:42，清車前最後八分鐘。第三節車廂撿到一只裝有機密標案的公事包，<br>兩名陌生乘客同時衝回詢問處，竟然都能報出車廂與顏色。</p>
+    <button id="start" type="button">開始大夜值班 →</button>
+    <p class="fine">統一電影寫實　·　台灣國語實景混音　·　悠遊卡紀錄 × 車窗倒影 × 密碼鎖對質</p>
+  </section>
+
+  <div id="caption" hidden><span id="who"></span><span id="line"></span></div>
+
+  <footer id="foot" hidden>
+    <span id="hint"></span>
+    <button id="act" type="button"></button>
+    <button id="guide" type="button">找目標</button>
+  </footer>
+
+  <dialog id="panel">
+    <small id="source"></small>
+    <h2 id="title"></h2>
+    <p id="detail"></p>
+
+    <div id="video" hidden>
+      <canvas id="feed" width="640" height="360"></canvas>
+      <div class="bar">
+        <button id="toggle" type="button">暫停</button>
+        <input id="seek" type="range" min="0" max="8" step="0.05" value="0">
+        <span id="stamp">00:38:30</span>
+      </div>
+    </div>
+
+    <div id="lock-box" hidden>
+      <p class="lock-hint">親手撥轉三位數黃銅密碼鎖（點數字即可撥轉）</p>
+      <div class="dials">
+        <button type="button" class="dial" data-i="0">0</button>
+        <button type="button" class="dial" data-i="1">0</button>
+        <button type="button" class="dial" data-i="2">0</button>
+      </div>
+      <p id="lock-msg" class="lock-msg"></p>
+    </div>
+
+    <pre id="receipt" hidden></pre>
+    <div id="actions"></div>
+  </dialog>
+
+  <script src="script.js"></script>
+
+<!-- PWA 手機體驗補強：防繞過檢查＋iPhone 首次觸控解鎖音效＋返回合輯浮動鈕 -->
+<script>
+(function(){
+  try {
+    if (localStorage.getItem('tw_trilogy_gate_ok_v1') !== '64d1012aa7f89a7f') {
+      location.replace('../../index.html');
+    }
+  } catch(e) {}
+})();
+</script>
+<style>
+  .pwa-back-home{
+    position:fixed; left:10px; top:calc(env(safe-area-inset-top, 0px) + 10px); z-index:9999;
+    background:rgba(11,14,20,0.82); color:#f3e8d2; border:1px solid rgba(243,232,210,0.32);
+    border-radius:999px; padding:6px 12px; font-size:12px; font-weight:700;
+    text-decoration:none; backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px);
+    box-shadow:0 2px 8px rgba(0,0,0,0.35);
+  }
+  .pwa-back-home:active{ transform:scale(0.96); }
+</style>
+<a class="pwa-back-home" href="../../index.html" aria-label="返回三部曲合輯">← 合輯</a>
+<script>
+(function(){
+  function unlockAudio(){
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) {
+        var ctx = new AC();
+        if (ctx.state === 'suspended') ctx.resume();
+        var buf = ctx.createBuffer(1, 1, 22050);
+        var src = ctx.createBufferSource();
+        src.buffer = buf; src.connect(ctx.destination); src.start(0);
+        setTimeout(function(){ try { ctx.close(); } catch(e){} }, 150);
+      }
+    } catch(e){}
+    window.removeEventListener('touchstart', unlockAudio, true);
+    window.removeEventListener('pointerdown', unlockAudio, true);
+  }
+  window.addEventListener('touchstart', unlockAudio, { capture: true, passive: true });
+  window.addEventListener('pointerdown', unlockAudio, { capture: true, passive: true });
+})();
+</script>
+
+</body>
+</html>

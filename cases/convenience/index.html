@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>午夜超商失蹤案：最後一張發票</title>
+  <link rel="stylesheet" href="style.css">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#0b0e14">
+  <link rel="apple-touch-icon" href="../../icons/icon-180.png">
+</head>
+<body>
+  <div id="stage">
+    <div id="backdrop">
+      <img id="bg-counter" class="scene-img active" src="counter.jpg" alt="松江三店大夜收銀櫃檯">
+      <img id="bg-safe" class="scene-img" src="safe.jpg" alt="空保險箱與遺留手機">
+      <img id="bg-xiaoyu" class="scene-img" src="xiaoyu.jpg" alt="淋雨衝回門市的小宇">
+      <img id="bg-reflection" class="scene-img" src="reflection.jpg" alt="冷藏櫃玻璃反光">
+      <img id="bg-truck" class="scene-img" src="truck.jpg" alt="雨夜巷口物流車 738 號阿強">
+      <img id="bg-cashbag" class="scene-img" src="cashbag.jpg" alt="B-0419 營收現金袋證物特寫">
+    </div>
+    <div class="vignette"></div>
+    <div class="grain"></div>
+    <div id="hotspots" hidden>
+      <button class="hotspot" data-obj="pos" style="left:31%;top:54%"><span class="dot"></span>POS 收銀機</button>
+      <button class="hotspot" data-obj="book" style="left:50%;top:84%"><span class="dot"></span>交班盤點本</button>
+      <button class="hotspot" data-obj="phone" style="left:77%;top:72%"><span class="dot"></span>門市電話</button>
+      <button class="hotspot" data-obj="cctv" style="left:59%;top:16%"><span class="dot"></span>冷藏區監視器</button>
+    </div>
+    <div id="spot-layer" hidden>
+      <div id="spot-banner">🔍 親手抓破綻：別看旁白，直接點畫面中 01:59:30 正在藏匿證物的位置！</div>
+      <button type="button" id="spot-target" aria-label="點選左側冷藏櫃反光裡的藍色營收袋" style="left:24%;top:32%;width:22%;height:48%"></button>
+      <div id="spot-msg" hidden></div>
+    </div>
+  </div>
+
+  <header>
+    <div>松江三店　<span id="loc">大夜櫃檯</span>　<span id="time">02:14</span></div>
+    <nav>
+      <button id="mute" type="button">🔊 有聲</button>
+      <button id="next-line" type="button" hidden>下一句 →</button>
+      <button id="skip" type="button" hidden>跳過演出</button>
+      <button id="pause" type="button" hidden>暫停 Ⅱ</button>
+    </nav>
+  </header>
+
+  <section id="cover">
+    <small>台灣深夜職場懸疑系列・第二案・全三幕寫實互動完整版</small>
+    <h1>午夜超商失蹤案<br>最後一張發票</h1>
+    <p>凌晨 02:14，台北雨夜。晚班工讀生把手機留在櫃檯底下人間蒸發，<br>剛封袋的 18,500 元門市營收不翼而飛。</p>
+    <button id="start" type="button">接班值勤 →</button>
+    <p class="fine">統一電影寫實　·　台灣國語實景配音　·　POS 發票 × 玻璃反光 × 條碼槍破案</p>
+  </section>
+
+  <div id="caption" hidden><span id="who"></span><span id="line"></span></div>
+
+  <footer id="foot" hidden>
+    <span id="hint"></span>
+    <button id="act" type="button"></button>
+    <button id="guide" type="button">找目標</button>
+  </footer>
+
+  <dialog id="panel">
+    <small id="source"></small>
+    <h2 id="title"></h2>
+    <p id="detail"></p>
+
+    <div id="video" hidden>
+      <canvas id="feed" width="640" height="360"></canvas>
+      <div class="bar">
+        <button id="toggle" type="button">暫停</button>
+        <input id="seek" type="range" min="0" max="8" step="0.05" value="0">
+        <span id="stamp">01:59:10</span>
+      </div>
+    </div>
+
+    <pre id="receipt" hidden></pre>
+    <div id="actions"></div>
+  </dialog>
+
+  <script src="script.js"></script>
+
+<!-- PWA 手機體驗補強：防繞過檢查＋iPhone 首次觸控解鎖音效＋返回合輯浮動鈕 -->
+<script>
+(function(){
+  try {
+    if (localStorage.getItem('tw_trilogy_gate_ok_v1') !== '64d1012aa7f89a7f') {
+      location.replace('../../index.html');
+    }
+  } catch(e) {}
+})();
+</script>
+<style>
+  .pwa-back-home{
+    position:fixed; left:10px; top:calc(env(safe-area-inset-top, 0px) + 10px); z-index:9999;
+    background:rgba(11,14,20,0.82); color:#f3e8d2; border:1px solid rgba(243,232,210,0.32);
+    border-radius:999px; padding:6px 12px; font-size:12px; font-weight:700;
+    text-decoration:none; backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px);
+    box-shadow:0 2px 8px rgba(0,0,0,0.35);
+  }
+  .pwa-back-home:active{ transform:scale(0.96); }
+</style>
+<a class="pwa-back-home" href="../../index.html" aria-label="返回三部曲合輯">← 合輯</a>
+<script>
+(function(){
+  function unlockAudio(){
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) {
+        var ctx = new AC();
+        if (ctx.state === 'suspended') ctx.resume();
+        var buf = ctx.createBuffer(1, 1, 22050);
+        var src = ctx.createBufferSource();
+        src.buffer = buf; src.connect(ctx.destination); src.start(0);
+        setTimeout(function(){ try { ctx.close(); } catch(e){} }, 150);
+      }
+    } catch(e){}
+    window.removeEventListener('touchstart', unlockAudio, true);
+    window.removeEventListener('pointerdown', unlockAudio, true);
+  }
+  window.addEventListener('touchstart', unlockAudio, { capture: true, passive: true });
+  window.addEventListener('pointerdown', unlockAudio, { capture: true, passive: true });
+})();
+</script>
+
+</body>
+</html>

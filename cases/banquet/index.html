@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>散席之前｜消失的尾牙頭獎</title>
+<link rel="stylesheet" href="style.css">
+<script src="script.js" defer></script>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#0b0e14">
+  <link rel="apple-touch-icon" href="../../icons/icon-180.png">
+</head>
+<body>
+<main id="stage" aria-label="松月廳保全室真人互動電影畫面">
+  <div id="backdrop">
+    <img id="img-room" class="scene-img active" src="room.jpg" alt="松月廳保全室第一人稱實景">
+    <img id="img-laochen" class="scene-img" src="laochen.jpg" alt="前班保全老陳">
+    <img id="img-stage-happy" class="scene-img" src="stage_happy.jpg" alt="尾牙舞台開獎前夕">
+    <img id="img-stage-empty" class="scene-img" src="stage_empty.jpg" alt="尾牙舞台掀開空盒瞬間">
+    <img id="img-jialing" class="scene-img" src="jialing_bus.jpg" alt="飯店大門接駁車邊的許佳玲">
+    <img id="img-drawer" class="scene-img" src="drawer_card.jpg" alt="第二層抽屜裡的借卡單與核章">
+    <img id="img-booth" class="scene-img" src="stage2_booth.jpg" alt="後廊錄影亭與攝影師林佑安">
+    <img id="img-reflection" class="scene-img" src="stage2_reflection.jpg" alt="玻璃櫃反光中的場控周柏翰">
+    <img id="img-mailbox" class="scene-img" src="stage2_mailbox.jpg" alt="舞台右側傾倒時光信箱的周柏翰">
+    <img id="img-goldbar" class="scene-img" src="finale_goldbar.jpg" alt="牛皮信封裡黏著紅絨細毛的 0716 金條">
+  </div>
+  <div class="vignette"></div>
+  <div class="grain" aria-hidden="true"></div>
+
+  <!-- 2.5D 保全室實景可互動熱點 -->
+  <div id="hotspots" hidden>
+    <button type="button" class="hotspot" data-obj="簿" style="left:44%;top:77%">
+      <span class="dot"></span><span class="tag">晚班值班簿</span>
+    </button>
+    <button type="button" class="hotspot" data-obj="機" style="left:72%;top:75%">
+      <span class="dot"></span><span class="tag">對講機</span>
+    </button>
+    <button type="button" class="hotspot" data-obj="台" style="left:59%;top:35%">
+      <span class="dot"></span><span class="tag">宴會廳轉播</span>
+    </button>
+    <button type="button" class="hotspot" data-obj="錄" style="left:82%;top:43%">
+      <span class="dot"></span><span class="tag">後門監視器</span>
+    </button>
+  </div>
+  <div id="spot-layer" hidden>
+    <div id="spot-banner">🔍 親手抓破綻：別看旁白，直接點畫面中 20:09:12 出現可疑身影的位置！</div>
+    <button type="button" id="spot-target" aria-label="點選左側玻璃反光裡的異常身影" style="left:20%;top:22%;width:22%;height:48%"></button>
+    <div id="spot-msg" hidden></div>
+  </div>
+</main>
+
+<header>
+  <div><b>松月廳</b>　<span id="loc">保全室</span> <span id="time">20:27</span></div>
+  <nav>
+    <button type="button" id="mute" title="開關音效與配音">🔊 有聲</button>
+    <button type="button" id="next-line" hidden>下一句 →</button>
+    <button type="button" id="skip" hidden>跳過演出</button>
+    <button type="button" id="pause" hidden>暫停 Ⅱ</button>
+  </nav>
+</header>
+
+<section id="cover">
+  <small>散席之前　·　完整三幕交互懸疑</small>
+  <h1>消失的<br>尾牙頭獎</h1>
+  <p>距離開獎還有一分鐘。<br>老陳指著你八點簽名的那一欄。</p>
+  <button type="button" id="start">開始值班　 →</button>
+  <p class="fine">真人電影寫實互動　·　全三幕完整結局　·　全程語音與音效</p>
+</section>
+
+<div id="caption" aria-live="polite" hidden>
+  <strong id="who"></strong>
+  <span id="line"></span>
+</div>
+
+<footer id="foot" hidden>
+  <div id="hint"></div>
+  <button type="button" id="act"></button>
+  <button type="button" id="guide">找目標</button>
+</footer>
+
+<dialog id="panel" aria-labelledby="title">
+  <small id="source"></small>
+  <h2 id="title"></h2>
+  <div id="detail"></div>
+
+  <section id="video" hidden>
+    <div class="feed">
+      <canvas id="film" width="896" height="504"></canvas>
+      <b id="stamp">20:13:01</b>
+      <span class="rec-dot" aria-hidden="true">REC ●</span>
+    </div>
+    <div class="bar">
+      <button type="button" id="toggle">播放</button>
+      <input id="seek" aria-label="錄影時間軸" type="range" min="0" max="8" step="0.05" value="0">
+    </div>
+  </section>
+
+  <section id="sync" hidden>
+    <div class="bar">
+      <div>大廳報時<b>19:50:00</b></div>
+      <div>磅秤校正<b id="clock">19:54:20</b></div>
+    </div>
+    <label for="offset" id="delta">往前調 0 分 0 秒</label>
+    <input type="range" min="0" max="480" step="10" id="offset" value="0">
+    <output id="check" aria-live="polite"></output>
+    <div id="result"></div>
+  </section>
+
+  <div id="receipt" hidden></div>
+  <div id="actions"></div>
+</dialog>
+
+<noscript>請開啟瀏覽器 JavaScript 功能後重新整理。</noscript>
+
+<!-- PWA 手機體驗補強：防繞過檢查＋iPhone 首次觸控解鎖音效＋返回合輯浮動鈕 -->
+<script>
+(function(){
+  try {
+    if (localStorage.getItem('tw_trilogy_gate_ok_v1') !== '64d1012aa7f89a7f') {
+      location.replace('../../index.html');
+    }
+  } catch(e) {}
+})();
+</script>
+<style>
+  .pwa-back-home{
+    position:fixed; left:10px; top:calc(env(safe-area-inset-top, 0px) + 10px); z-index:9999;
+    background:rgba(11,14,20,0.82); color:#f3e8d2; border:1px solid rgba(243,232,210,0.32);
+    border-radius:999px; padding:6px 12px; font-size:12px; font-weight:700;
+    text-decoration:none; backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px);
+    box-shadow:0 2px 8px rgba(0,0,0,0.35);
+  }
+  .pwa-back-home:active{ transform:scale(0.96); }
+</style>
+<a class="pwa-back-home" href="../../index.html" aria-label="返回三部曲合輯">← 合輯</a>
+<script>
+(function(){
+  function unlockAudio(){
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) {
+        var ctx = new AC();
+        if (ctx.state === 'suspended') ctx.resume();
+        var buf = ctx.createBuffer(1, 1, 22050);
+        var src = ctx.createBufferSource();
+        src.buffer = buf; src.connect(ctx.destination); src.start(0);
+        setTimeout(function(){ try { ctx.close(); } catch(e){} }, 150);
+      }
+    } catch(e){}
+    window.removeEventListener('touchstart', unlockAudio, true);
+    window.removeEventListener('pointerdown', unlockAudio, true);
+  }
+  window.addEventListener('touchstart', unlockAudio, { capture: true, passive: true });
+  window.addEventListener('pointerdown', unlockAudio, { capture: true, passive: true });
+})();
+</script>
+
+</body>
+</html>
