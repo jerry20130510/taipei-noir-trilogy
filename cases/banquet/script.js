@@ -394,6 +394,8 @@ document.addEventListener('DOMContentLoaded', () => {
     故事文字.textContent = item.text
 
     const 是末句 = 劇本索引 === 當前劇本.length - 1
+    const 上一句鈕 = 找('btn-story-prev')
+    if (上一句鈕) 上一句鈕.hidden = 劇本索引 === 0
     故事下一句鈕.textContent = 是末句 ? 劇本結束字 : '下一句 →'
 
     if (item.sfx) 播音效(item.sfx)
@@ -402,7 +404,19 @@ document.addEventListener('DOMContentLoaded', () => {
       劇本索引 += 1
       渲染台詞()
     }
-    播語音(item.voice || '', 自動進下句, item.ms || 3400)
+    const 閱讀毫秒 = Math.max(item.ms || 4200, 3800 + (item.text || '').length * 190)
+    播語音(item.voice || '', 自動進下句, 閱讀毫秒)
+  }
+
+  if (找('btn-story-prev')) {
+    找('btn-story-prev').addEventListener('click', () => {
+      啟音()
+      播音效('click')
+      if (劇本索引 > 0) {
+        劇本索引 -= 1
+        渲染台詞()
+      }
+    })
   }
 
   故事下一句鈕.addEventListener('click', () => {

@@ -314,14 +314,27 @@ function 啟動午夜超商v2() {
     找('story-counter').textContent = `${當前句索引 + 1} / ${當前劇本.length}`
     找('story-text').textContent = 幕.text
     const 是末句 = (當前句索引 === 當前劇本.length - 1)
+    const 上一句鈕 = 找('btn-story-prev')
+    if (上一句鈕) 上一句鈕.hidden = (當前句索引 === 0)
     找('btn-story-next').textContent = 是末句 ? 劇本結尾按鈕 : '下一句 →'
     if (幕.sfx) 播音效(幕.sfx)
+    const 閱讀毫秒 = Math.max(幕.ms || 4200, 3800 + (幕.text || '').length * 190)
     播語音(幕.voice || '', () => {
       if (!是末句) {
         當前句索引 += 1
         演出目前這句()
       }
-    }, 幕.ms || 4200)
+    }, 閱讀毫秒)
+  }
+
+  if (找('btn-story-prev')) {
+    找('btn-story-prev').addEventListener('click', () => {
+      播音效('click')
+      if (當前句索引 > 0) {
+        當前句索引 -= 1
+        演出目前這句()
+      }
+    })
   }
 
   找('btn-story-next').addEventListener('click', () => {
