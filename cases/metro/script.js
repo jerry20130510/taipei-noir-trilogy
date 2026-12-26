@@ -73,7 +73,7 @@ function 啟動末班車v4() {
       return;
     }
     try { 語音機.pause(); } catch {}
-    語音機.src = `${檔名}.mp3?v=18`;
+    語音機.src = `${檔名}.mp3?v=21`;
     語音機.onended = () => {
       if (本次序號 !== 演出序號) return;
       語音燈.hidden = true;
@@ -259,35 +259,35 @@ function 啟動末班車v4() {
 
   /* ===== 5. 拉長封站鋪陳劇本（22 句，沿用 11 支原音＋11 句新增細節） ===== */
   const 劇本_開場 = [
-    { img: "platform_cctv.jpg", time: "00:32", loc: "忠孝復興站 · 末班車清車", speaker: "站內廣播", roleClass: "speaker-pa", voice: "",
+    { img: "platform_cctv.jpg", time: "00:32", loc: "忠孝復興站 · 末班車清車", speaker: "站內廣播", roleClass: "speaker-pa", voice: "v_pa_01_v4",
       text: "各位旅客您好，板南線最後一班往頂埔方向列車已完成清車，車站即將於 25 分鐘後關閉出入口，請儘速出站。" },
     { img: "chief_wu.jpg", time: "00:33", loc: "忠孝復興站 · 站務對講機", speaker: "站長老吳", roleClass: "speaker-wu", voice: "v_wu_01",
       text: "詢問處收到嗎？第三節車廂清車撿到的 M 1108 公事包千萬別隨便給人，有兩個乘客同時跑來認領。" },
-    { img: "station.jpg", time: "00:34", loc: "忠孝復興站 · 站務詢問處", speaker: "站長老吳", roleClass: "speaker-wu", voice: "",
+    { img: "station.jpg", time: "00:34", loc: "忠孝復興站 · 站務詢問處", speaker: "站長老吳", roleClass: "speaker-wu", voice: "v_wu_02_v4",
       text: "記住站務規定：00:57 全面封站前如果還沒確認真物主，就得移交失物中心扣留到明天。這只包帶三層密碼鎖，雙方都急著今晚拿走。" },
     { img: "booth_confront.jpg", time: "00:35", loc: "詢問處窗口 · 對峙現場", speaker: "林副理", roleClass: "speaker-lin", voice: "v_lin_01",
       text: "站務員，M 1108 公事包是我的，我剛從國父紀念館站上車，在忠孝復興下車講電話忘了拿。" },
-    { img: "booth_confront.jpg", time: "00:36", loc: "詢問處窗口 · 對峙現場", speaker: "陳小姐", roleClass: "speaker-ch", voice: "",
+    { img: "booth_confront.jpg", time: "00:36", loc: "詢問處窗口 · 對峙現場", speaker: "陳小姐", roleClass: "speaker-ch", voice: "v_ch_01_v4",
       text: "胡說！那是我公司的投標公事包！我剛才在車上太累靠窗打瞌睡，醒來發現整只包都不見了！" },
-    { img: "station.jpg", time: "00:37", loc: "詢問處終端機", speaker: "大夜站務員（你）", roleClass: "speaker-you", voice: "",
+    { img: "station.jpg", time: "00:37", loc: "詢問處終端機", speaker: "大夜站務員（你）", roleClass: "speaker-you", voice: "v_you_check_v4",
       text: "兩位冷靜，我剛調出板南線末班時刻表與 00:18 悠遊卡進站紀錄——讓我親手算一遍行車時間，馬上就知道是誰在說謊。" },
   ];
 
   const 劇本_幕二前 = [
     { img: "booth_confront.jpg", time: "00:40", loc: "詢問處窗口", speaker: "林副理", roleClass: "speaker-lin", voice: "v_lin_02",
       text: "我只是加班太累記錯上車站名，就算從市政府站上車，也不能證明公事包不是我的。" },
-    { img: "booth_confront.jpg", time: "00:41", loc: "詢問處窗口", speaker: "陳小姐", roleClass: "speaker-ch", voice: "",
+    { img: "booth_confront.jpg", time: "00:41", loc: "詢問處窗口", speaker: "陳小姐", roleClass: "speaker-ch", voice: "v_ch_02_v4",
       text: "我上車時就在市政府站 2 號閘門見過他！他明明一路盯著我的公事包，請你們調第三節車廂監視器，他一定有動手腳！" },
-    { img: "platform_cctv.jpg", time: "00:42", loc: "站務室 · 監控機櫃", speaker: "站長老吳", roleClass: "speaker-wu", voice: "",
+    { img: "platform_cctv.jpg", time: "00:42", loc: "站務室 · 監控機櫃", speaker: "站長老吳", roleClass: "speaker-wu", voice: "v_wu_wire_v4",
       text: "糟糕，剛才夜間例行檢修把第 3 車廂的回傳機櫃四條訊號線拔掉了，腳位表也糊掉。你照機房那 4 條邏輯守則推導接回去，我們就能看錄影！" },
   ];
 
   const 劇本_幕三前 = [
-    { img: "metro_reflection.jpg", time: "00:47", loc: "站務室 · 監控螢幕前", speaker: "大夜站務員（你）", roleClass: "speaker-you", voice: "",
+    { img: "metro_reflection.jpg", time: "00:47", loc: "站務室 · 監控螢幕前", speaker: "大夜站務員（你）", roleClass: "speaker-you", voice: "v_you_refl_v4",
       text: "林副理，00:24:15 忠孝敦化站停靠前後的車窗倒影清清楚楚——你趁陳小姐打瞌睡，伸腳把她的公事包踢到對面座位底下！" },
     { img: "booth_confront.jpg", time: "00:48", loc: "詢問處窗口", speaker: "林副理", roleClass: "speaker-lin", voice: "v_lin_03",
       text: "這倒影這麼暗你們怎麼能咬定是我？除非你們打開公事包驗裡面的文件。" },
-    { img: "briefcase_lock.jpg", time: "00:49", loc: "詢問處桌面 · M-1108 密碼鎖", speaker: "陳小姐", roleClass: "speaker-ch", voice: "",
+    { img: "briefcase_lock.jpg", time: "00:49", loc: "詢問處桌面 · M-1108 密碼鎖", speaker: "陳小姐", roleClass: "speaker-ch", voice: "v_ch_03_v4",
       text: "好，我答應當場開箱！公事包密碼鎖的三層規則刻在鎖側，只要對照今晚查到的站碼、密物與車廂閘門數據就能轉開！" },
     { img: "chief_wu.jpg", time: "00:50", loc: "詢問處桌面", speaker: "站長老吳", roleClass: "speaker-wu", voice: "v_wu_03",
       text: "好，我來作證，立刻把這三層符號圓盤轉對位置，當場開箱驗明物主。" },
