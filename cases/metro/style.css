@@ -431,3 +431,6 @@ button { font-family: inherit; cursor: pointer; touch-action: manipulation; }
   font-size: 1.05rem;
   color: #ffcf80;
 }
+
+.wire-purple { border-color: #c084fc !important; color: #f3e8ff !important; }
+.wire-board-5 { min-height: 330px; }
