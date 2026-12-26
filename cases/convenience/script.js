@@ -369,9 +369,9 @@ function 啟動午夜超商v2() {
       },
       {
         img: 'safe.jpg', time: '02:11', loc: '松江三店 · 櫃檯下保險箱',
-        speaker: '你 · 拉開不銹鋼投幣抽屜', roleClass: 'speaker-you',
-        text: '（保險箱裡空空如也！只留著一張白紙，和晚班小宇忘記帶走的手機。）',
-        voice: '', sfx: 'alarm', ms: 3800
+        speaker: '你 · 猛地拉開保險箱（語氣慌張）', roleClass: 'speaker-you',
+        text: '「欸、等等！怎麼會這樣？保險箱裡完全是空的！一萬八千五的營收袋不見了！裡面只剩一張白紙，還有小宇忘記帶走的手機！」',
+        voice: 'v_you_safe', sfx: 'alarm', ms: 9200
       },
       {
         img: 'safe.jpg', time: '02:12', loc: '松江三店 · 電話中',
@@ -955,9 +955,9 @@ function 啟動午夜超商v2() {
     播放劇本([
       {
         img: 'cashbag.jpg', time: '02:30', loc: '雨夜巷口 · 割開箱 C',
-        speaker: '你 · 當眾掀開箱 C', roleClass: 'speaker-you',
-        text: '（美工刀劃開雙層膠帶，紙箱最底層赫然塞著編號 B-0419 的藍色營收袋與 18,500 元現鈔！）',
-        voice: '', sfx: 'ding', ms: 4600
+        speaker: '你 · 當眾掀開箱 C（激動抓包）', roleClass: 'speaker-you',
+        text: '「割開了！你們看最底層——這就是松江三店編號 B-0419 的藍色營收袋，一萬八千五全都在裡面！阿強，你還有什麼話好說！」',
+        voice: 'v_you_cashbag', sfx: 'ding', ms: 9500
       },
       {
         img: 'truck.jpg', time: '02:32', loc: '雨夜巷口 · 阿強癱軟',

@@ -862,9 +862,9 @@ function 啟動末班車v2() {
     播放劇本([
       {
         img: 'briefcase_lock.jpg', time: '00:51', loc: '忠孝復興站 · 檢驗台',
-        speaker: '你 · 咔嗒彈開公事包', roleClass: 'speaker-you',
-        text: '（公事包打開，裡面整齊疊著陳小姐公司的投標正本與工作證！林副理當場臉色死灰、啞口無言。）',
-        voice: '', sfx: 'ding', ms: 4600
+        speaker: '你 · 咔嗒彈開公事包（當場揭穿）', roleClass: 'speaker-you',
+        text: '「打開了！站長你看——裡面整齊疊著陳小姐公司的投標正本跟工作證！林副理，人贓俱獲，你剛才說的每一句都是謊言！」',
+        voice: 'v_you_briefcase', sfx: 'ding', ms: 9200
       },
       {
         img: 'chief_wu.jpg', time: '00:53', loc: '忠孝復興站 · 站務詢問處',
