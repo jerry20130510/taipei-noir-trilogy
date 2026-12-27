@@ -9,8 +9,10 @@ function initLastMetroV6() {
 
   // 支援以網址參數隔離自動化測試存檔（例 ?slot=qa_run1），避免污染 Jerry 首次開局紀錄
   const urlParams = new URLSearchParams(window.location.search);
-  const SAVE_KEY = "lm_v6_save_" + (urlParams.get("slot") || "main");
-  const FIRST_RUN_KEY = "lm_v6_first_run_" + (urlParams.get("slot") || "main");
+  const slotId = urlParams.get("slot") || "main";
+  const SAVE_KEY = "lm_v6_save_" + slotId;
+  const FIRST_RUN_KEY = "lm_v6_first_run_" + slotId;
+  const MODE_KEY = "lm_v6_mode_" + slotId;
 
   /* =========================================================================
    * 1. 單一常駐語音機與 Web Audio 實景／擬音合成器（iOS Safari 安全規範）
@@ -25,11 +27,17 @@ function initLastMetroV6() {
   let autoAdvance = true;
   let playSeq = 0;
   let storyTimer = null;
+  let curStoryReadMs = 4200;
+  let modalPausedStory = false;
 
-  // 預載真實劇照供互動畫布融合（提升第一關與第四關寫實電影質感）
+  // 預載真實劇照供互動畫布融合（載入完成後自動重繪當前畫布）
   const PHOTO_CACHE = {};
   ["briefcase_lock.jpg", "metro_reflection.jpg", "platform_cctv.jpg"].forEach((src) => {
     const im = new Image();
+    im.onload = () => {
+      if (state.currentView === "view-s1") drawS1Canvas();
+      else if (state.currentView === "view-s4") renderS4();
+    };
     im.src = src;
     PHOTO_CACHE[src] = im;
   });
@@ -44,16 +52,21 @@ function initLastMetroV6() {
     }
   }
 
-  // 首次使用者互動同步解鎖音訊通道
+  // 首次使用者互動同步解鎖音訊通道（若已有語音啟動播放則不打斷）
   function unlockAudioOnce() {
     if (audioUnlocked) return;
     audioUnlocked = true;
     ensureAudioCtx();
+    if (voiceAudio.src) return;
+    const seqAtUnlock = playSeq;
     try {
       voiceAudio.muted = true;
       const p = voiceAudio.play();
       if (p && typeof p.then === "function") {
-        p.then(() => { voiceAudio.pause(); voiceAudio.muted = muted; }).catch(() => { voiceAudio.muted = muted; });
+        p.then(() => {
+          if (seqAtUnlock === playSeq && !voiceAudio.src) voiceAudio.pause();
+          voiceAudio.muted = muted;
+        }).catch(() => { voiceAudio.muted = muted; });
       }
     } catch (_) {
       voiceAudio.muted = muted;
@@ -106,6 +119,9 @@ function initLastMetroV6() {
     switch (kind) {
       case "click":
         tone(560, 0, 0.045, 0.06, "triangle");
+        break;
+      case "info":
+        tone(640, 0, 0.075, 0.055, "sine");
         break;
       case "ok":
         [523, 659, 784].forEach((f, i) => tone(f, i * 0.075, 0.18, 0.08, "sine"));
@@ -198,6 +214,7 @@ function initLastMetroV6() {
       clearTimeout(storyTimer);
       const ind = $("voice-indicator");
       if (ind) ind.hidden = true;
+      if (modalPausedStory) return;
       if (shouldChain()) {
         storyTimer = setTimeout(finish, 360);
       }
@@ -255,6 +272,8 @@ function initLastMetroV6() {
         foundStud: false,
         foundKnot: false,
         foundClasp: false,
+        zipPos: 0,
+        zipReachedMax: false,
         zipRecordDone: false,
         zipHistory: [],
         foundStar: false,
@@ -265,6 +284,7 @@ function initLastMetroV6() {
       s2: {
         slots: [null, null, null, null, null],
         selectedChip: null,
+        checkedBadSlots: [],
         partADone: false,
         simRoute: "escalator",
         simSec: 0,
@@ -300,6 +320,7 @@ function initLastMetroV6() {
         rayPath: ["3,0"], // 起點固定左下鏡頭 (row=3, col=0)
         rayDone: false,
         replaySec: 1,
+        lastReplaySec: 1,
         splitLayers: false,
         sawBoard7: false,
         sawFlyer9: false,
@@ -335,6 +356,7 @@ function initLastMetroV6() {
         askedNoRain: false,
         hasContradiction: false,
         refusedDirectAccuse: false,
+        presented: { refl: false, foley: false, bulge: false },
         disclosed: { hasDrawing: false, isDinosaur: false, sixLegs: false },
         linVolunteered: null, // null | 'drawing' | 'dinosaur' | 'six_legs'
         physical: { whiteToUmbrella: false, umbrellaBulge: false, paperCorner: false },
@@ -350,10 +372,14 @@ function initLastMetroV6() {
   let state = createFreshState();
 
   function saveState() {
-    if (state.isReplay) return; // 獨立單關重玩不覆寫首輪主存檔
+    if (state.isReplay || state.currentView === "view-cover") return; // 封面切換或獨立單關重玩不覆寫首輪主存檔
     try {
       localStorage.setItem(SAVE_KEY, JSON.stringify(state));
     } catch (_) {}
+  }
+
+  function saveModePref(modeVal) {
+    try { localStorage.setItem(MODE_KEY, modeVal); } catch (_) {}
   }
 
   function recordFirstRunEnding(endingNum) {
@@ -497,6 +523,7 @@ function initLastMetroV6() {
 
     const showHintBtn = state.currentStage >= 1 && state.currentStage <= 7 && viewId.startsWith("view-s");
     $("btn-hint-top").hidden = !showHintBtn;
+    $("progress-track").hidden = viewId === "view-cover";
 
     document.querySelectorAll("#progress-track .prog-seg").forEach((seg) => {
       const n = Number(seg.dataset.seg);
@@ -521,7 +548,7 @@ function initLastMetroV6() {
   function updateModeUI() {
     const isStory = state.mode === "story";
     const btnTop = $("btn-mode-top");
-    btnTop.textContent = isStory ? "模式:故事" : "模式:推理";
+    btnTop.textContent = isStory ? "故事" : "推理";
     btnTop.classList.toggle("story-on", isStory);
     $("btn-pick-deduction").classList.toggle("active", !isStory);
     $("btn-pick-deduction").setAttribute("aria-pressed", String(!isStory));
@@ -588,12 +615,45 @@ function initLastMetroV6() {
 
     // 無語音或靜音時依字數動態給足閱讀時間（至少 3.8 秒 + 每字 0.19 秒）
     const readMs = Math.max(4000, 3800 + (line.text || "").length * 190);
+    curStoryReadMs = readMs;
     playVoiceKey(line.voice || "", () => {
       if (!isLast) {
         curLineIdx += 1;
         renderStoryLine();
       }
     }, readMs, true);
+  }
+
+  function scheduleStoryAutoAdvance(ms) {
+    clearTimeout(storyTimer);
+    if (state.currentView !== "view-story" || !autoAdvance) return;
+    if (curLineIdx >= curScript.length - 1) return;
+    const seq = playSeq;
+    storyTimer = setTimeout(() => {
+      if (seq !== playSeq || state.currentView !== "view-story" || !autoAdvance) return;
+      curLineIdx += 1;
+      renderStoryLine();
+    }, ms);
+  }
+
+  function pauseStoryForModal() {
+    if (state.currentView === "view-story") {
+      clearTimeout(storyTimer);
+      try { if (!voiceAudio.paused) voiceAudio.pause(); } catch (_) {}
+      const ind = $("voice-indicator");
+      if (ind) ind.hidden = true;
+      modalPausedStory = true;
+    }
+  }
+
+  function resumeStoryIfNoModal() {
+    if (!modalPausedStory) return;
+    const anyOpen = ["nb-modal", "hint-modal", "chapter-modal", "review-modal"].some((id) => !$(id).hidden);
+    if (anyOpen) return;
+    modalPausedStory = false;
+    if (state.currentView === "view-story" && autoAdvance) {
+      scheduleStoryAutoAdvance(curStoryReadMs);
+    }
   }
 
   $("btn-story-prev").onclick = () => {
@@ -617,8 +677,13 @@ function initLastMetroV6() {
   $("btn-auto-toggle").onclick = () => {
     playSfx("click");
     autoAdvance = !autoAdvance;
-    $("btn-auto-toggle").textContent = autoAdvance ? "自動：開" : "自動：關";
+    $("btn-auto-toggle").textContent = autoAdvance ? "自動換句：開" : "自動換句：關";
     $("btn-auto-toggle").setAttribute("aria-pressed", String(autoAdvance));
+    if (!autoAdvance) {
+      clearTimeout(storyTimer);
+    } else if (state.currentView === "view-story" && (voiceAudio.paused || muted)) {
+      scheduleStoryAutoAdvance(2200);
+    }
   };
 
   /* =========================================================================
@@ -716,6 +781,7 @@ function initLastMetroV6() {
     $("hint-body").textContent = "請直接點選上方第 1～4 級任一等級查看，不扣分也不會封鎖任何結局。";
     $("btn-hint-run-demo").hidden = true;
     document.querySelectorAll("#hint-level-btns .pill-btn").forEach((b) => b.classList.remove("active"));
+    pauseStoryForModal();
     $("hint-modal").hidden = false;
   }
 
@@ -734,7 +800,7 @@ function initLastMetroV6() {
 
   $("btn-hint-run-demo").onclick = () => {
     playSfx("ok");
-    $("hint-modal").hidden = true;
+    closeModal("hint-modal");
     runStageDemo(activeHintKey, false);
   };
 
@@ -788,6 +854,9 @@ function initLastMetroV6() {
     addNote("pro_bag");
     playStoryScript(SCRIPT_PROLOGUE_OPEN, "回到詢問處檯面 →", () => {
       showView("view-prologue", 0, "序幕 · 今天不要有事");
+      $("pro-kicker").textContent = "凌晨 00:32 · 忠孝復興站詢問處";
+      $("pro-scene-img").src = "art_prologue_noodle.jpg";
+      $("pro-badge-timer").textContent = "⏱️ 泡麵計時 03:00";
       $("pro-step-noodle").hidden = false;
       $("pro-step-umbrella").hidden = true;
       $("pro-feedback").hidden = true;
@@ -811,11 +880,16 @@ function initLastMetroV6() {
     playSfx("snap");
     setTimeout(() => playSfx("alarm"), 320);
     showView("view-prologue", 0, "序幕 · 泡麵好了");
+    $("pro-kicker").textContent = "凌晨 00:33 · 詢問處窗口外";
+    $("pro-scene-img").src = "booth_confront.jpg";
+    $("pro-badge-timer").textContent = "⏰ 00:00 泡麵好了";
     $("pro-step-noodle").hidden = true;
     $("pro-step-umbrella").hidden = false;
     $("btn-pro-photo").disabled = state.tookUmbrellaPhoto;
     if (state.tookUmbrellaPhoto) {
       setFeedback("pro-feedback", "✓ 已存下林副理深藍長傘的初始外形照（後續可直接調閱比對）。", "ok");
+    } else {
+      $("pro-feedback").hidden = true;
     }
   }
 
@@ -911,6 +985,7 @@ function initLastMetroV6() {
   });
   $("btn-s1-rotate").onclick = () => {
     playSfx("click");
+    state.s1.bagView = "front";
     state.s1.rotated = !state.s1.rotated;
     setFeedback("s1-feedback", "你將公事包轉向 180 度：提把與露出的原子筆左右立刻對調，果然會隨觀看方向改變，不能當作獨知證據。", "info");
     renderS1();
@@ -933,8 +1008,16 @@ function initLastMetroV6() {
     });
     drawS1Canvas();
     renderS1Actions();
+    if ($("btn-s1-rotate") && $("btn-s1-rotate").parentElement) {
+      $("btn-s1-rotate").parentElement.hidden = s1.bagView !== "front";
+    }
 
+    const zPos = Number(s1.zipPos || 0);
     $("s1-zip-box").hidden = !s1.foundKnot;
+    $("s1-zip-slider").value = String(zPos);
+    $("s1-zip-readout").textContent = `${zPos} / 6（${zPos === 0 ? "關閉" : (zPos === 6 ? "全開" : "拉動中")}）`;
+    $("s1-zip-trace").textContent = s1.zipHistory.length ? "試拉紀錄：" + s1.zipHistory.slice(-6).join(" → ") : "尚未試拉";
+
     $("s1-chk-stud").textContent = s1.foundStud ? "✓ 底部十字頭替換腳釘" : "☐ 私人痕跡 1（未核對）";
     $("s1-chk-stud").classList.toggle("done", s1.foundStud);
     $("s1-chk-zip").textContent = (s1.foundKnot && s1.zipRecordDone) ? "✓ 外袋透明線結＋試拉" : "☐ 私人痕跡 2（未核對）";
@@ -949,9 +1032,7 @@ function initLastMetroV6() {
     } else {
       $("s1-question-card").hidden = true;
     }
-    if (s1.questioned) {
-      $("btn-s1-finish").hidden = false;
-    }
+    $("btn-s1-finish").hidden = !s1.questioned;
   }
 
   function drawS1Canvas() {
@@ -1009,18 +1090,18 @@ function initLastMetroV6() {
       ctx.fillStyle = "#fde68a"; ctx.font = "bold 16px sans-serif";
       ctx.fillText(s1.rotated ? "視角：正面（已轉向 180° — 筆與名牌套左右對調）" : "視角：正面（品牌深褐皮・露出藍桿原子筆）", 24, 34);
     } else if (s1.bagView === "bottom") {
-      // 底部四顆腳釘
+      // 底部四顆腳釘（調整垂直位置，讓 C/D 標籤完整落在皮革框內）
       ctx.fillStyle = "#2b1a12"; ctx.strokeStyle = "#7c5640"; ctx.lineWidth = 3;
-      roundRect(ctx, 90, 110, 500, 180, 20); ctx.fill(); ctx.stroke();
+      roundRect(ctx, 84, 86, 512, 242, 20); ctx.fill(); ctx.stroke();
       const studs = [
-        { x: 155, y: 155, label: "A 舊釘（發黑氧化）", kind: "dark" },
-        { x: 525, y: 155, label: "B 原廠平頭釘", kind: "orig" },
-        { x: 155, y: 245, label: "C 原廠平頭釘", kind: "orig" },
-        { x: 525, y: 245, label: "D 亮色十字頭釘", kind: "cross" },
+        { x: 168, y: 136, label: "A 舊釘（發黑氧化）", kind: "dark" },
+        { x: 512, y: 136, label: "B 原廠平頭釘", kind: "orig" },
+        { x: 168, y: 242, label: "C 原廠平頭釘", kind: "orig" },
+        { x: 512, y: 242, label: "D 亮色十字頭釘", kind: "cross" },
       ];
       studs.forEach((st) => {
         ctx.beginPath();
-        ctx.arc(st.x, st.y, s1.tool === "loupe" ? 26 : 16, 0, Math.PI * 2);
+        ctx.arc(st.x, st.y, s1.tool === "loupe" ? 25 : 16, 0, Math.PI * 2);
         ctx.fillStyle = st.kind === "dark" ? "#3b342f" : (st.kind === "cross" ? "#e2e8f0" : "#94a3b8");
         ctx.fill();
         ctx.strokeStyle = "#475569"; ctx.lineWidth = 2; ctx.stroke();
@@ -1035,36 +1116,48 @@ function initLastMetroV6() {
           }
         }
         ctx.fillStyle = "#e2e8f0"; ctx.font = "bold 13px sans-serif"; ctx.textAlign = "center";
-        ctx.fillText(s1.tool === "loupe" ? st.label : st.label.slice(0, 1) + " 腳釘", st.x, st.y + 44);
+        ctx.fillText(s1.tool === "loupe" ? st.label : st.label.slice(0, 1) + " 腳釘", st.x, st.y + 42);
       });
       ctx.textAlign = "left";
       ctx.fillStyle = "#fde68a"; ctx.font = "bold 16px sans-serif";
-      ctx.fillText(s1.tool === "loupe" ? "🔍 放大鏡已啟用：看清四顆腳釘紋路（注意區分氧化舊釘與替換十字釘）" : "視角：底部四顆腳釘（肉眼太細，建議切換 🔍 放大鏡）", 24, 34);
+      ctx.fillText(s1.tool === "loupe" ? "🔍 放大鏡已啟用：比較四顆腳釘（可直接點釘頭檢驗）" : "視角：底部四顆腳釘（建議切換 🔍 放大鏡）", 24, 34);
     } else if (s1.bagView === "side") {
-      // 外袋拉鍊側緣（側光下浮現第 1 格透明線結與第 4 格金屬補扣）
+      // 外袋拉鍊側緣（含 0..6 格標尺與即時連動拉頭）
       ctx.fillStyle = "#241610"; ctx.strokeStyle = "#6b4a36"; ctx.lineWidth = 3;
-      roundRect(ctx, 60, 115, 560, 175, 16); ctx.fill(); ctx.stroke();
-      // 6 格拉鍊軌道
+      roundRect(ctx, 56, 98, 568, 212, 16); ctx.fill(); ctx.stroke();
+      const x0 = 100, x6 = 580, zy = 198, stepW = (x6 - x0) / 6;
       ctx.strokeStyle = "#cbd5e1"; ctx.lineWidth = 8; ctx.setLineDash([12, 7]);
-      ctx.beginPath(); ctx.moveTo(95, 195); ctx.lineTo(585, 195); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(x0, zy); ctx.lineTo(x6, zy); ctx.stroke();
       ctx.setLineDash([]);
+      for (let i = 0; i <= 6; i++) {
+        const gx = x0 + i * stepW;
+        ctx.fillStyle = "#64748b";
+        ctx.beginPath(); ctx.arc(gx, zy, 5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#cbd5e1"; ctx.font = "bold 12px sans-serif"; ctx.textAlign = "center";
+        ctx.fillText(String(i), gx, zy + 30);
+      }
+      ctx.textAlign = "left";
       if (s1.tool === "light") {
         // 側光束
         ctx.fillStyle = "rgba(253,230,138,0.16)";
-        ctx.beginPath(); ctx.moveTo(40, 90); ctx.lineTo(630, 165); ctx.lineTo(630, 235); ctx.lineTo(40, 210); ctx.closePath(); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(40, 86); ctx.lineTo(630, 165); ctx.lineTo(630, 235); ctx.lineTo(40, 210); ctx.closePath(); ctx.fill();
         // 靠提把端透明釣線結（第 1 格）
         ctx.strokeStyle = "#7dd3fc"; ctx.lineWidth = 3;
-        ctx.beginPath(); ctx.arc(175, 195, 18, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.arc(x0 + stepW * 1, zy, 18, 0, Math.PI * 2); ctx.stroke();
         ctx.fillStyle = "#bae6fd"; ctx.font = "bold 14px sans-serif";
-        ctx.fillText("✨ 靠提把端：透明釣線修補結（第 1 格）", 105, 154);
+        ctx.fillText("✨ 第 1 格：透明釣線結", 84, 152);
         // 遠端金屬補扣（第 4 格，伏筆）
-        ctx.fillStyle = "#f5c451"; ctx.fillRect(410, 181, 20, 28);
+        ctx.fillStyle = "#f5c451"; ctx.fillRect(x0 + stepW * 4 - 10, zy - 14, 20, 28);
         ctx.fillStyle = "#fde68a";
-        ctx.fillText("✨ 遠端：金屬補扣（第 4 格）", 370, 248);
+        ctx.fillText("✨ 第 4 格：金屬補扣", 356, 152);
       } else {
-        ctx.fillStyle = "#94a3b8"; ctx.font = "bold 14px sans-serif";
-        ctx.fillText("一般光線下只看得到深色拉鍊齒，透明材質幾乎隱形……建議用 🔦 側光燈斜照。", 85, 252);
+        ctx.fillStyle = "#cbd5e1"; ctx.font = "bold 14px sans-serif";
+        ctx.fillText("一般光線下看不出透明修補線……建議切換 🔦 側光燈斜照。", 118, 274);
       }
+      // 即時拉鍊頭
+      const hx = x0 + Number(s1.zipPos || 0) * stepW;
+      ctx.fillStyle = "#f8fafc"; ctx.strokeStyle = "#f5c451"; ctx.lineWidth = 3;
+      roundRect(ctx, hx - 11, zy - 15, 22, 30, 6); ctx.fill(); ctx.stroke();
       ctx.fillStyle = "#fde68a"; ctx.font = "bold 16px sans-serif";
       ctx.fillText(s1.tool === "light" ? "🔦 側光斜照中：拉鍊齒縫出現反光細節！" : "視角：外袋拉鍊側緣", 24, 34);
     } else if (s1.bagView === "tag") {
@@ -1097,10 +1190,10 @@ function initLastMetroV6() {
     const s1 = state.s1;
     const row = $("s1-inspect-actions");
     row.innerHTML = "";
-    const addBtn = (text, fn) => {
+    const addBtn = (text, fn, ok = false) => {
       const b = document.createElement("button");
       b.type = "button";
-      b.className = "btn-dark btn-sm";
+      b.className = "btn-dark btn-sm" + (ok ? " btn-choice-ok" : "");
       b.textContent = text;
       b.onclick = fn;
       row.appendChild(b);
@@ -1129,13 +1222,13 @@ function initLastMetroV6() {
           playSfx("warn");
           setFeedback("s1-feedback", "再細看釘頭！A 腳釘是長期磨損氧化發黑的舊釘，不是新換上去的替換件。", "warn");
         });
-        addBtn("判定 D 腳釘（亮色十字頭）是替換件", () => {
+        addBtn(s1.foundStud ? "✓ 已核對：D 腳釘（亮色十字頭）是替換件" : "判定 D 腳釘（亮色十字頭）是替換件", () => {
           playSfx("ok");
           s1.foundStud = true;
           setFeedback("s1-feedback", "✓ 核對正確！A 是發黑舊釘，D 這顆亮色十字頭腳釘才是後來替換的一顆，與陳小姐口供一致！", "ok");
           renderS1();
           saveState();
-        });
+        }, s1.foundStud);
       }
     } else if (s1.bagView === "side") {
       if (s1.tool !== "light") {
@@ -1144,14 +1237,14 @@ function initLastMetroV6() {
           setFeedback("s1-feedback", "一般燈光下看不出透明修補線，請換用 🔦 側光燈斜照拉鍊側緣。", "warn");
         });
       } else {
-        addBtn("記錄靠提把端的透明釣線結（並開啟試拉）", () => {
+        addBtn(s1.foundKnot ? "✓ 已記錄靠提把端透明釣線結（可於下方試拉）" : "記錄靠提把端的透明釣線結（並開啟試拉）", () => {
           playSfx("ok");
           s1.foundKnot = true;
           s1.foundClasp = true;
           setFeedback("s1-feedback", "✓ 側光照出靠提把端（第 1 格）的透明釣線結，另在第 4 格發現一處金屬補扣！已取得同意，請在下方親手試拉空外袋拉鍊留下聲紋紀錄。", "ok");
           renderS1();
           saveState();
-        });
+        }, s1.foundKnot);
       }
     } else if (s1.bagView === "tag") {
       if (s1.tool !== "mirror") {
@@ -1160,47 +1253,106 @@ function initLastMetroV6() {
           setFeedback("s1-feedback", "名牌套夾層窄又深，手指也伸不進去，請選用 🪞 小鏡 反光查看深處。", "warn");
         });
       } else {
-        addBtn("記錄名牌套夾層內的星星貼紙", () => {
+        addBtn(s1.foundStar ? "✓ 已記錄名牌套夾層內的星星貼紙" : "記錄名牌套夾層內的星星貼紙", () => {
           playSfx("ok");
           s1.foundStar = true;
           setFeedback("s1-feedback", "✓ 小鏡照出夾層最裡面的金色星星貼紙！與陳小姐說「女兒塞的星星」完全吻合。", "ok");
           renderS1();
           saveState();
-        });
+        }, s1.foundStar);
       }
     }
   }
 
-  // 第一關空外袋拉鍊試拉（留下跨關聲紋紀錄）
-  let s1ZipPrev = 0;
-  let s1ZipReachedMax = false;
+  // 第一關畫布直接點擊熱區（回應「點擊公事包對應部位」指引）
+  $("s1-canvas").addEventListener("click", (ev) => {
+    const cv = $("s1-canvas");
+    const rect = cv.getBoundingClientRect();
+    const px = ((ev.clientX - rect.left) / rect.width) * cv.width;
+    const py = ((ev.clientY - rect.top) / rect.height) * cv.height;
+    const s1 = state.s1;
+    if (s1.bagView === "front") {
+      playSfx("click");
+      setFeedback("s1-feedback", "正面露出的藍桿原子筆與品牌兩人認領單都寫了，不具鑑別力。請切換「底部／外袋側緣／名牌套」搭配工具查私人痕跡。", "info");
+    } else if (s1.bagView === "bottom") {
+      if (s1.tool !== "loupe") {
+        playSfx("warn");
+        setFeedback("s1-feedback", "肉眼看四顆金屬釘大小相近，請先切換 🔍 放大鏡再點擊腳釘仔細比對！", "warn");
+      } else if (Math.hypot(px - 512, py - 242) < 55) {
+        playSfx("ok");
+        s1.foundStud = true;
+        setFeedback("s1-feedback", "✓ 核對正確！你點選的 D 腳釘（亮色十字頭）才是後來替換的一顆，與陳小姐口供一致！", "ok");
+        renderS1(); saveState();
+      } else if (Math.hypot(px - 168, py - 136) < 55) {
+        playSfx("warn");
+        setFeedback("s1-feedback", "A 腳釘是長期磨損氧化發黑的舊釘，不是新換上去的替換件，再看看右下角那顆！", "warn");
+      } else {
+        playSfx("click");
+        setFeedback("s1-feedback", "這是原廠平頭釘。請點選外觀與其他三顆不同的替換十字頭腳釘。", "info");
+      }
+    } else if (s1.bagView === "side") {
+      if (s1.tool !== "light") {
+        playSfx("warn");
+        setFeedback("s1-feedback", "一般燈光下看不出透明修補線，請換用 🔦 側光燈斜照拉鍊側緣。", "warn");
+      } else {
+        playSfx("ok");
+        s1.foundKnot = true; s1.foundClasp = true;
+        setFeedback("s1-feedback", "✓ 側光照出第 1 格透明釣線結與第 4 格金屬補扣！請在下方親手試拉空外袋拉鍊留下聲紋紀錄。", "ok");
+        renderS1(); saveState();
+      }
+    } else if (s1.bagView === "tag") {
+      if (s1.tool !== "mirror") {
+        playSfx("warn");
+        setFeedback("s1-feedback", "名牌套夾層窄又深，直接看一片黑，請選用 🪞 小鏡反光查看深處。", "warn");
+      } else {
+        playSfx("ok");
+        s1.foundStar = true;
+        setFeedback("s1-feedback", "✓ 小鏡照出夾層最裡面的金色星星貼紙！與陳小姐口供完全吻合。", "ok");
+        renderS1(); saveState();
+      }
+    }
+  });
+
+  // 第一關空外袋拉鍊試拉（狀態存入 state.s1，快速拖曳跨兩點時交錯播放避免重疊）
   function moveS1Zip(newPos) {
+    const s1 = state.s1;
     newPos = Math.max(0, Math.min(6, Number(newPos)));
-    if (newPos === s1ZipPrev) return;
-    const dir = newPos > s1ZipPrev ? "開" : "回";
-    const stepFrom = s1ZipPrev;
+    const prevPos = Number(s1.zipPos || 0);
+    if (newPos === prevPos) return;
+    const dir = newPos > prevPos ? "開" : "回";
+    const stepFrom = prevPos;
     const stepTo = newPos;
-    s1ZipPrev = newPos;
+    s1.zipPos = newPos;
     $("s1-zip-slider").value = String(newPos);
-    $("s1-zip-readout").textContent = `位置：${newPos} / 6（${newPos === 0 ? "關閉端" : (newPos === 6 ? "全開端" : "拉動中")}）`;
+    $("s1-zip-readout").textContent = `${newPos} / 6（${newPos === 0 ? "關閉" : (newPos === 6 ? "全開" : "拉動中")}）`;
 
     const lo = Math.min(stepFrom, stepTo), hi = Math.max(stepFrom, stepTo);
     const hit1 = lo < 1 && hi >= 1;
     const hit4 = lo < 4 && hi >= 4;
     if (dir === "開") {
-      if (hit1) { playSfx("zip_knot"); state.s1.zipHistory.push("開:線結雙頓"); }
-      if (hit4) { playSfx("zip_clasp"); state.s1.zipHistory.push("開:補扣單響"); }
+      if (hit1) { playSfx("zip_knot"); s1.zipHistory.push("開 線結雙頓"); }
+      if (hit4) {
+        if (hit1) setTimeout(() => playSfx("zip_clasp"), 190);
+        else playSfx("zip_clasp");
+        s1.zipHistory.push("開 補扣單響");
+      }
       if (!hit1 && !hit4) playSfx("zip_slide");
-      if (newPos >= 5) s1ZipReachedMax = true;
+      if (newPos >= 5) s1.zipReachedMax = true;
     } else {
-      if (hit4) { playSfx("zip_clasp"); state.s1.zipHistory.push("回:補扣單響"); }
-      if (hit1) { playSfx("zip_knot"); state.s1.zipHistory.push("回:線結雙頓"); }
+      if (hit4) { playSfx("zip_clasp"); s1.zipHistory.push("回 補扣單響"); }
+      if (hit1) {
+        if (hit4) setTimeout(() => playSfx("zip_knot"), 190);
+        else playSfx("zip_knot");
+        s1.zipHistory.push("回 線結雙頓");
+      }
       if (!hit1 && !hit4) playSfx("zip_slide");
     }
-    $("s1-zip-trace").textContent = "試拉紀錄：" + (state.s1.zipHistory.slice(-6).join(" → ") || "滑動中");
+    if (s1.zipHistory.length > 16) s1.zipHistory = s1.zipHistory.slice(-12);
+    $("s1-zip-trace").textContent = "試拉紀錄：" + (s1.zipHistory.slice(-6).join(" → ") || "滑動中");
+    drawS1Canvas();
 
-    if (s1ZipReachedMax && newPos === 0 && !state.s1.zipRecordDone) {
-      state.s1.zipRecordDone = true;
+    if (s1.zipReachedMax && newPos === 0 && !s1.zipRecordDone) {
+      s1.zipRecordDone = true;
       addNote("s1_zip_record");
       playSfx("ok");
       setFeedback("s1-feedback", "✓ 已完整試拉來回一次！線結與遠端補扣造成兩處阻力、來回觸感正好相反，已留存試拉紀錄供後續案件比對。", "ok");
@@ -1209,8 +1361,8 @@ function initLastMetroV6() {
     }
   }
   $("s1-zip-slider").oninput = (e) => moveS1Zip(e.target.value);
-  $("btn-s1-zip-dec").onclick = () => moveS1Zip(s1ZipPrev - 1);
-  $("btn-s1-zip-inc").onclick = () => moveS1Zip(s1ZipPrev + 1);
+  $("btn-s1-zip-dec").onclick = () => moveS1Zip(Number(state.s1.zipPos || 0) - 1);
+  $("btn-s1-zip-inc").onclick = () => moveS1Zip(Number(state.s1.zipPos || 0) + 1);
 
   // 第一關初訊練習（故意說錯腳釘數量）
   document.querySelectorAll("#s1-q-choices button[data-s1q]").forEach((btn) => {
@@ -1339,12 +1491,13 @@ function initLastMetroV6() {
 
     const slotsEl = $("s2-slots");
     slotsEl.innerHTML = "";
+    const badSlots = s2.checkedBadSlots || [];
     S2_SLOT_META.forEach((meta, idx) => {
       const cid = s2.slots[idx];
       const chip = S2_CHIPS.find((c) => c.id === cid);
       const b = document.createElement("button");
       b.type = "button";
-      b.className = "ruler-slot" + (chip ? " filled" : "");
+      b.className = "ruler-slot" + (chip ? " filled" : "") + (s2.partADone ? " ok" : (badSlots.includes(idx) ? " bad" : ""));
       b.dataset.slotIdx = String(idx);
       const timeRange = chip ? `${fmtSec00(computedStarts[idx])} → ${fmtSec00(computedEnds[idx])}` : "尚未放入片段";
       b.innerHTML = `<span><strong>${meta.name}</strong><br><small>${chip ? chip.label : "點此放入已選片段（或拖放）"}</small></span><span>${timeRange}</span>`;
@@ -1360,6 +1513,7 @@ function initLastMetroV6() {
           placeS2Chip(idx, s2.selectedChip);
         } else if (s2.slots[idx]) {
           s2.slots[idx] = null;
+          s2.checkedBadSlots = [];
           renderS2();
         }
       };
@@ -1388,7 +1542,16 @@ function initLastMetroV6() {
     if (s2.partADone) renderS2Sim();
     const allRoutesTested = s2.testedRoutes.escalator && s2.testedRoutes.stairs && s2.testedRoutes.elevator;
     $("s2-part-c").hidden = !allRoutesTested;
+    document.querySelectorAll("#s2-conclusions button[data-s2c]").forEach((b) => {
+      b.classList.toggle("btn-choice-ok", s2.conclusionDone && b.dataset.s2c === "valid");
+      b.classList.toggle("btn-choice-dim", s2.conclusionDone && b.dataset.s2c !== "valid");
+    });
     $("s2-date-verify").hidden = !s2.conclusionDone;
+    if ($("s2-date-title")) {
+      $("s2-date-title").textContent = s2.dateTapped
+        ? "✓ 已核對：此為昨天（2026/12/26）舊截圖"
+        : "核對林副理展示的完整手機畫面";
+    }
     $("s2-cityhall-card").hidden = !s2.dateTapped;
     $("btn-s2-finish").hidden = !s2.dateTapped;
   }
@@ -1399,6 +1562,7 @@ function initLastMetroV6() {
     if (prevIdx !== -1) state.s2.slots[prevIdx] = null;
     state.s2.slots[slotIdx] = chipId;
     state.s2.selectedChip = null;
+    state.s2.checkedBadSlots = [];
     playSfx("click");
     renderS2();
     saveState();
@@ -1408,6 +1572,7 @@ function initLastMetroV6() {
     playSfx("click");
     state.s2.slots = [null, null, null, null, null];
     state.s2.selectedChip = null;
+    state.s2.checkedBadSlots = [];
     setFeedback("s2-feedback-a", "已清空時間尺，請重新放入五個片段。");
     renderS2();
   };
@@ -1420,14 +1585,18 @@ function initLastMetroV6() {
       return;
     }
     const mismatches = [];
+    const badIdx = [];
     S2_SLOT_META.forEach((meta, i) => {
       const chip = S2_CHIPS.find((c) => c.id === s2.slots[i]);
       if (!chip || chip.sec !== meta.expectSec || chip.type !== meta.expectType) {
         mismatches.push(meta.name);
+        badIdx.push(i);
       }
     });
+    s2.checkedBadSlots = badIdx;
     if (mismatches.length) {
       playSfx("warn");
+      renderS2();
       setFeedback("s2-feedback-a", `與站內廣播紀錄不符的區段：${mismatches.join("、")}。請調整對應槽位片段再核對。`, "warn");
       return;
     }
@@ -1442,7 +1611,7 @@ function initLastMetroV6() {
   let s2PlayTimer = null;
   function stopS2SimTimer() {
     if (s2PlayTimer) { clearInterval(s2PlayTimer); s2PlayTimer = null; }
-    $("btn-s2-play").textContent = "▶ 播放試跑";
+    $("btn-s2-play").textContent = "▶ 播放";
   }
 
   document.querySelectorAll("#s2-route-group .pill-btn").forEach((btn) => {
@@ -1489,6 +1658,14 @@ function initLastMetroV6() {
     ctx.fillText("分流通道實況", 290, 98);
     ctx.fillText("BL17 往頂埔月台", 522, 98);
 
+    // 畫左區刷卡閘門造型（避免左側留黑空白）
+    ctx.fillStyle = "#1e293b"; ctx.strokeStyle = "#475569"; ctx.lineWidth = 2;
+    roundRect(ctx, 42, 132, 34, 96, 6); ctx.fill(); ctx.stroke();
+    roundRect(ctx, 114, 132, 34, 96, 6); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#34d399"; ctx.fillRect(52, 144, 14, 8); ctx.fillRect(124, 144, 14, 8);
+    ctx.fillStyle = "#94a3b8"; ctx.font = "bold 11.5px sans-serif";
+    ctx.fillText("刷卡進站", 70, 252);
+
     // 計算人影位置與阻擋說明
     let personX = 95, statusMsg = "", routeFinished = false;
     if (s2.simRoute === "escalator") {
@@ -1502,19 +1679,30 @@ function initLastMetroV6() {
       statusMsg = "電扶梯整段圍欄封閉，00:20:10 無法通行。";
       if (s2.simSec >= 25) routeFinished = true;
     } else if (s2.simRoute === "stairs") {
+      // 階梯底紋
+      ctx.strokeStyle = "#334155"; ctx.lineWidth = 2;
+      for (let k = 0; k < 5; k++) {
+        ctx.strokeRect(230 + k * 42, 140 + k * 16, 42, 16);
+      }
       const gateOpen = absSec >= 22 * 60 + 20; // 00:22:20 開啟
       if (!gateOpen) {
         personX = Math.min(305, 95 + s2.simSec * 8);
         ctx.fillStyle = "#7f1d1d"; ctx.fillRect(330, 120, 22, 140);
+        ctx.strokeStyle = "#f87171"; ctx.lineWidth = 2; ctx.strokeRect(330, 120, 22, 140);
         ctx.fillStyle = "#fecaca"; ctx.font = "bold 14px sans-serif";
-        ctx.fillText("隔門關閉中（00:20:00～00:22:20）", 215, 272);
-        statusMsg = "跑抵樓梯隔門被擋住！隔門 00:22:20 才開，末班車 00:22:00 就走了。";
+        ctx.fillText("隔門關閉中（00:20:00～00:22:20）", 215, 276);
+        if (trainDeparted) {
+          statusMsg = "✓ 已驗證：00:22:00 末班車已發車，此時樓梯隔門仍關閉至 00:22:20！";
+          routeFinished = true;
+        } else {
+          statusMsg = "跑抵樓梯隔門被擋住！隔門 00:22:20 才開，末班車 00:22:00 就走了。";
+        }
       } else {
         personX = Math.min(550, 330 + (absSec - (22 * 60 + 20)) * 14);
         ctx.fillStyle = "#0f2922"; ctx.fillRect(330, 120, 22, 30);
         ctx.fillStyle = "#a7f3d0"; ctx.font = "bold 14px sans-serif";
-        ctx.fillText("00:22:20 隔門開啟，但列車已離開 20 秒！", 205, 272);
-        statusMsg = "✗ 00:22:20 隔門才開，最快衝到月台也已錯過 00:22:00 發車！";
+        ctx.fillText("00:22:20 隔門開啟，但列車已離開 20 秒！", 205, 276);
+        statusMsg = "✓ 已驗證：00:22:20 隔門才開，最快衝到月台也已錯過 00:22:00 發車！";
         routeFinished = true;
       }
     } else {
@@ -1529,7 +1717,7 @@ function initLastMetroV6() {
         statusMsg = "00:20:10 剛好錯過 00:20:05 那班電梯，等待下一班 00:22:15 到月台……";
       } else {
         personX = Math.min(555, 340 + (absSec - (22 * 60 + 15)) * 12);
-        statusMsg = "✗ 下一班電梯 00:22:15 才抵達月台，已錯過 00:22:00 發車！";
+        statusMsg = "✓ 已驗證：下一班電梯 00:22:15 才抵達月台，已錯過 00:22:00 發車！";
         routeFinished = true;
       }
     }
@@ -1718,7 +1906,7 @@ function initLastMetroV6() {
   let s3PlayTimer = null;
   function stopS3Timer() {
     if (s3PlayTimer) { clearInterval(s3PlayTimer); s3PlayTimer = null; }
-    $("btn-s3-play").textContent = "▶ 播放順序";
+    $("btn-s3-play").textContent = "▶ 播放";
   }
 
   function enterStage3(withIntro) {
@@ -1747,7 +1935,7 @@ function initLastMetroV6() {
     document.querySelectorAll("#s3-seat-group .pill-btn").forEach((b) => {
       b.classList.toggle("active", Number(b.dataset.seat) === s3.seat);
     });
-    $("btn-s3-toggle-rays").textContent = s3.showRays ? "視線：開" : "視線：關";
+    $("btn-s3-toggle-rays").textContent = s3.showRays ? "視線:開" : "視線:關";
     $("btn-s3-toggle-rays").setAttribute("aria-pressed", String(s3.showRays));
 
     const vis = evalS3Visibility(s3.seat, s3.phase);
@@ -1756,6 +1944,37 @@ function initLastMetroV6() {
                     seat.lookMode === "door" ? "目前正轉頭看向另一側車門" :
                     (ph.lookedUp ? "已抬頭看向事發區" : "目前尚未抬頭");
     $("s3-fpv-cap").textContent = `座位 ${seat.name} 第一人稱視野｜${curGaze}`;
+
+    // 同步清楚的 HTML 視野狀態列（取代畫布內極小文字）
+    const fpvSt = $("s3-fpv-status");
+    if (fpvSt) {
+      if (seat.lookMode === "phone") {
+        fpvSt.textContent = "📱 座位乙持續低頭滑手機，未抬頭看向事發區。";
+        fpvSt.style.color = "#cbd5e1";
+      } else if (seat.lookMode === "door") {
+        fpvSt.textContent = "🚪 座位丁全程側頭看著車門 D2，未看向事發區。";
+        fpvSt.style.color = "#cbd5e1";
+      } else if (!ph.lookedUp) {
+        fpvSt.textContent = `座位 ${seat.name} 此刻尚未抬頭（往後推進事件順序觀察誰轉向事發區）。`;
+        fpvSt.style.color = "#fde68a";
+      } else if (vis.toShoe.clear && vis.toBag.clear) {
+        fpvSt.textContent = `👁️ 視野全通！座位 ${seat.name} 同時看清鞋與公事包，且正看向事發區。`;
+        fpvSt.style.color = "#6ee7b7";
+      } else {
+        const blocks = [];
+        if (!vis.toShoe.clear) blocks.push(`鞋被「${vis.toShoe.blocker}」遮擋`);
+        if (!vis.toBag.clear) blocks.push(`公事包被「${vis.toBag.blocker}」遮擋`);
+        fpvSt.textContent = `⛔ 視線受阻：${blocks.join("、")}，無法同時看清鞋與公事包。`;
+        fpvSt.style.color = "#fca5a5";
+      }
+    }
+
+    // 依階段自動強調對應圈選按鈕
+    const focusSecond = s3.phase === 6 || (s3.marked1 && !s3.marked2);
+    $("btn-s3-mark-1").classList.toggle("btn-gold", !focusSecond);
+    $("btn-s3-mark-1").classList.toggle("btn-dark", focusSecond);
+    $("btn-s3-mark-2").classList.toggle("btn-gold", focusSecond);
+    $("btn-s3-mark-2").classList.toggle("btn-dark", !focusSecond);
 
     drawS3TopCanvas(s3.seat, s3.phase, vis);
     drawS3FpvCanvas(s3.seat, s3.phase, vis);
@@ -1916,41 +2135,57 @@ function initLastMetroV6() {
     }
 
     // 抬頭面向對面：對側藍色長椅、直立扶手、車門標識
-    ctx.fillStyle = "#102840"; ctx.fillRect(40, 95, W - 80, 58);
+    ctx.fillStyle = "#102840"; ctx.fillRect(36, 78, W - 72, 56);
     ctx.strokeStyle = "#94a3b8"; ctx.lineWidth = 6;
-    ctx.beginPath(); ctx.moveTo(120, 10); ctx.lineTo(120, H - 10); ctx.moveTo(W - 120, 10); ctx.lineTo(W - 120, H - 10); ctx.stroke();
-    ctx.fillStyle = "#7dd3fc"; ctx.font = "bold 12px sans-serif";
-    ctx.fillText("← 門 D1", 26, 26); ctx.fillText("門 D2 →", W - 78, 26);
+    ctx.beginPath(); ctx.moveTo(106, 10); ctx.lineTo(106, H - 10); ctx.moveTo(W - 106, 10); ctx.lineTo(W - 106, H - 10); ctx.stroke();
+    ctx.fillStyle = "#7dd3fc"; ctx.font = "bold 14px sans-serif";
+    ctx.fillText("← 門 D1", 22, 26); ctx.fillText("門 D2 →", W - 82, 26);
 
-    // 目標（鞋在左偏中、包在右偏中）
+    // 若木把黃傘已掉落，在對側地板中央畫出黃傘與木把（與俯視圖連戲）
+    if (ph.umbrellaDown) {
+      ctx.strokeStyle = "#facc15"; ctx.lineWidth = 6;
+      ctx.beginPath(); ctx.moveTo(294, 152); ctx.lineTo(386, 158); ctx.stroke();
+      ctx.strokeStyle = "#92400e"; ctx.lineWidth = 6;
+      ctx.beginPath(); ctx.moveTo(294, 152); ctx.lineTo(274, 150); ctx.stroke();
+    }
+
+    // 目標（鞋在左偏中、包在右偏中；加寬遮擋框防止文字溢出邊框）
     const shoeVis = vis.toShoe.clear;
     const bagVis = vis.toBag.clear;
-    // 畫鞋（若被擋就疊上障礙物遮罩）
     if (shoeVis) {
-      ctx.fillStyle = "#ef4444"; roundRect(ctx, 185, 138, 92, 42, 9); ctx.fill();
-      ctx.fillStyle = "#fff"; ctx.font = "bold 14px sans-serif"; ctx.textAlign = "center";
-      ctx.fillText(phaseIdx === 6 ? "👟 左鞋回勾！" : "👟 林的鞋", 231, 164);
+      ctx.fillStyle = "#ef4444"; roundRect(ctx, 138, 124, 128, 46, 10); ctx.fill();
+      ctx.fillStyle = "#fff"; ctx.font = "bold 16px sans-serif"; ctx.textAlign = "center";
+      ctx.fillText(phaseIdx === 6 ? "👟 左鞋回勾！" : "👟 林的鞋", 202, 153);
     } else {
-      ctx.fillStyle = "#334155"; ctx.strokeStyle = "#f87171"; ctx.lineWidth = 2;
-      roundRect(ctx, 160, 88, 145, 112, 10); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = "#fecaca"; ctx.font = "bold 14px sans-serif"; ctx.textAlign = "center";
-      ctx.fillText(`⛔ 被「${vis.toShoe.blocker}」遮擋`, 232, 148);
+      const lbl = `⛔ 被「${vis.toShoe.blocker}」遮擋`;
+      ctx.font = "bold 15px sans-serif";
+      const bw = Math.max(184, ctx.measureText(lbl).width + 26);
+      ctx.fillStyle = "#334155"; ctx.strokeStyle = "#f87171"; ctx.lineWidth = 2.5;
+      roundRect(ctx, 202 - bw / 2, 76, bw, 104, 10); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#fecaca"; ctx.textAlign = "center";
+      ctx.fillText(lbl, 202, 134);
     }
-    // 畫包
     if (bagVis) {
-      ctx.fillStyle = "#b45309"; roundRect(ctx, 405, 132, 108, 48, 9); ctx.fill();
-      ctx.fillStyle = "#fff"; ctx.font = "bold 14px sans-serif"; ctx.textAlign = "center";
-      ctx.fillText("💼 公事包", 459, 161);
+      ctx.fillStyle = "#b45309"; roundRect(ctx, 414, 120, 128, 50, 10); ctx.fill();
+      ctx.fillStyle = "#fff"; ctx.font = "bold 16px sans-serif"; ctx.textAlign = "center";
+      ctx.fillText("💼 公事包", 478, 151);
     } else {
-      ctx.fillStyle = "#334155"; ctx.strokeStyle = "#f87171"; ctx.lineWidth = 2;
-      roundRect(ctx, 382, 88, 150, 112, 10); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = "#fecaca"; ctx.font = "bold 14px sans-serif"; ctx.textAlign = "center";
-      ctx.fillText(`⛔ 被「${vis.toBag.blocker}」遮擋`, 457, 148);
+      const lbl = `⛔ 被「${vis.toBag.blocker}」遮擋`;
+      ctx.font = "bold 15px sans-serif";
+      const bw = Math.max(184, ctx.measureText(lbl).width + 26);
+      ctx.fillStyle = "#334155"; ctx.strokeStyle = "#f87171"; ctx.lineWidth = 2.5;
+      roundRect(ctx, 478 - bw / 2, 76, bw, 104, 10); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#fecaca"; ctx.textAlign = "center";
+      ctx.fillText(lbl, 478, 134);
+    }
+    // 中央走道嬰兒車低位扶手輪廓（座位丙視角時在正中央前景，不遮擋左右鞋與包）
+    if (seatIdx === 2 && ph.strollerX === 4) {
+      ctx.fillStyle = "rgba(71,85,105,0.75)"; ctx.strokeStyle = "#94a3b8"; ctx.lineWidth = 2;
+      roundRect(ctx, 304, 158, 72, 28, 6); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#e2e8f0"; ctx.font = "bold 11.5px sans-serif"; ctx.textAlign = "center";
+      ctx.fillText("嬰兒車", 340, 176);
     }
     ctx.textAlign = "left";
-    ctx.fillStyle = (shoeVis && bagVis) ? "#6ee7b7" : "#fde68a";
-    ctx.font = "bold 13.5px sans-serif";
-    ctx.fillText((shoeVis && bagVis) ? "👁️ 視野同時看見「鞋」與「公事包」，且正看向事發區！" : "👁️ 此視角無法同時看清鞋與公事包。", 136, 36);
   }
 
   $("s3-timeline").oninput = (e) => { stopS3Timer(); state.s3.phase = Number(e.target.value); renderS3(); };
@@ -2005,7 +2240,6 @@ function initLastMetroV6() {
   $("btn-s3-xiaoyu").onclick = () => {
     playSfx("click");
     state.s3.askedXiaoyu = true;
-    playSfx("click");
     setFeedback("s3-xiaoyu-reply", "阿哲：「我朋友小宇以前也在松江三店上大夜班，常說半夜最容易碰到怪事，所以我特別留了聯絡資料給站務室。」", "info");
     saveState();
   };
@@ -2101,7 +2335,19 @@ function initLastMetroV6() {
 
     const synced = s4.pair1Done && s4.pair2Done;
     $("s4-overlay-box").hidden = !synced;
-    if (synced) drawS4VectorCanvas();
+    if (synced) {
+      const vecNotes = {
+        v1: "第一次（00:23:58）：列車停穩前 2 秒，鞋與包順減速方向微晃，這一下確實可由煞車解釋。",
+        v2: "第二次（00:24:11）：列車早已停穩 11 秒、車門正開著！林副理用「左鞋」主動往回勾住包帶把包拖進對座底下。",
+        bento: "✓ 已存檔留念：第四關畫面角落清楚拍到林副理的便當紙袋貼著「藍色一次性封條＋右緣半月形污點」，已寫入筆記本供後續比對！",
+      };
+      ["btn-s4-v1", "btn-s4-v2", "btn-s4-bento"].forEach((id) => {
+        const key = id === "btn-s4-v1" ? "v1" : (id === "btn-s4-v2" ? "v2" : "bento");
+        $(id).classList.toggle("active", s4.vecMode === key);
+      });
+      $("s4-vec-note").textContent = vecNotes[s4.vecMode] || vecNotes.v1;
+      drawS4VectorCanvas();
+    }
     $("s4-branch-card").hidden = !s4.judged;
   }
 
@@ -2111,12 +2357,13 @@ function initLastMetroV6() {
     const W = cv.width, H = cv.height;
     ctx.clearRect(0, 0, W, H);
     ctx.fillStyle = "#080e17"; ctx.fillRect(0, 0, W, H);
-    // 疊入實景監視器底圖提升質感
+    // 疊入實景監視器底圖（倒影鏡水平翻轉呈現真實車窗倒影感）
     const bgKey = cam === "plt" ? "platform_cctv.jpg" : "metro_reflection.jpg";
     const bgIm = PHOTO_CACHE[bgKey];
     if (bgIm && bgIm.complete && bgIm.naturalWidth > 0) {
       ctx.save();
       ctx.globalAlpha = 0.26;
+      if (cam === "ref") { ctx.translate(W, 0); ctx.scale(-1, 1); }
       ctx.drawImage(bgIm, 0, 0, W, H);
       ctx.restore();
     }
@@ -2125,38 +2372,49 @@ function initLastMetroV6() {
     for (let y = 0; y < H; y += 6) ctx.fillRect(0, y, W, 2);
 
     ctx.fillStyle = "#cbd5e1"; ctx.font = "bold 12px monospace";
-    ctx.fillText(`REC  00:${String(sec).padStart(2, "0")}`, 10, 18);
+    ctx.fillText(`REC  00:${String(sec).padStart(2, "0")}${cam === "ref" ? "  [鏡像]" : ""}`, 10, 18);
+
+    // 畫清晰黃傘圖示輔助（不依賴紫色雨傘 emoji）
+    const drawYellowUmbrella = (xLeft, y, blackCurvedHandle, flipped = false) => {
+      ctx.save();
+      if (flipped) { ctx.translate(W, 0); ctx.scale(-1, 1); }
+      ctx.strokeStyle = "#eab308"; ctx.lineWidth = 7;
+      ctx.beginPath(); ctx.moveTo(xLeft + 26, y); ctx.lineTo(xLeft + 146, y); ctx.stroke();
+      ctx.fillStyle = "#facc15";
+      ctx.beginPath(); ctx.moveTo(xLeft + 146, y - 6); ctx.lineTo(xLeft + 162, y); ctx.lineTo(xLeft + 146, y + 6); ctx.closePath(); ctx.fill();
+      if (blackCurvedHandle) {
+        ctx.strokeStyle = "#0f172a"; ctx.lineWidth = 7;
+        ctx.beginPath(); ctx.arc(xLeft + 16, y + 8, 10, Math.PI, 0, true); ctx.stroke();
+        ctx.strokeStyle = "#94a3b8"; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.arc(xLeft + 16, y + 8, 10, Math.PI, 0, true); ctx.stroke();
+      } else {
+        ctx.strokeStyle = "#a16207"; ctx.lineWidth = 8;
+        ctx.beginPath(); ctx.moveTo(xLeft + 26, y); ctx.lineTo(xLeft - 2, y); ctx.stroke();
+      }
+      ctx.restore();
+    };
 
     if (cam === "car") {
       if (Math.abs(sec - 12) <= 1) {
-        ctx.strokeStyle = "#facc15"; ctx.lineWidth = 6;
-        ctx.beginPath(); ctx.moveTo(85, 80); ctx.lineTo(200, 80); ctx.stroke();
-        ctx.strokeStyle = "#111827"; ctx.lineWidth = 7;
-        ctx.beginPath(); ctx.arc(72, 87, 11, Math.PI, 0, true); ctx.stroke();
+        drawYellowUmbrella(62, 74, true, false);
         ctx.fillStyle = "#fde68a"; ctx.font = "bold 12.5px sans-serif";
-        ctx.fillText("☂️ 黃傘落地（黑色彎把）· 阿哲未抬頭", 22, 110);
+        ctx.fillText("黃傘落地（黑色彎把）· 阿哲未抬頭", 22, 108);
       } else if (Math.abs(sec - 18) <= 1) {
-        ctx.strokeStyle = "#eab308"; ctx.lineWidth = 6;
-        ctx.beginPath(); ctx.moveTo(95, 78); ctx.lineTo(215, 78); ctx.stroke();
-        ctx.strokeStyle = "#92400e"; ctx.lineWidth = 7;
-        ctx.beginPath(); ctx.moveTo(95, 78); ctx.lineTo(66, 78); ctx.stroke();
-        ctx.fillStyle = "#38bdf8"; ctx.beginPath(); ctx.arc(260, 44, 12, 0, Math.PI * 2); ctx.fill();
+        drawYellowUmbrella(62, 74, false, false);
+        ctx.fillStyle = "#38bdf8"; ctx.beginPath(); ctx.arc(266, 44, 12, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = "#bae6fd"; ctx.font = "bold 11.5px sans-serif";
-        ctx.fillText("阿哲抬頭", 236, 70);
+        ctx.fillText("阿哲抬頭", 242, 70);
         ctx.fillStyle = "#6ee7b7"; ctx.font = "bold 12.5px sans-serif";
-        ctx.fillText("☂️ 黃傘落地（木質直把）＋阿哲同框抬頭", 14, 110);
+        ctx.fillText("黃傘落地（木質直把）＋阿哲同框抬頭", 14, 108);
       } else {
         ctx.fillStyle = "#cbd5e1"; ctx.font = "bold 12.5px sans-serif";
         ctx.fillText("車廂一般行駛中（滑動檢視異動事件）", 38, 68);
       }
     } else if (cam === "ref") {
       if (Math.abs(sec - 11) <= 1) {
-        ctx.strokeStyle = "#eab308"; ctx.lineWidth = 6;
-        ctx.beginPath(); ctx.moveTo(95, 78); ctx.lineTo(215, 78); ctx.stroke();
-        ctx.strokeStyle = "#92400e"; ctx.lineWidth = 7;
-        ctx.beginPath(); ctx.moveTo(95, 78); ctx.lineTo(66, 78); ctx.stroke();
+        drawYellowUmbrella(62, 74, false, true);
         ctx.fillStyle = "#6ee7b7"; ctx.font = "bold 12.5px sans-serif";
-        ctx.fillText("🪞 倒影：木質直把黃傘落地", 56, 110);
+        ctx.fillText("🪞 倒影鏡像：木質直把黃傘落地", 46, 108);
       } else if (Math.abs(sec - 15) <= 1) {
         ctx.fillStyle = "#fde68a"; ctx.font = "bold 13.5px sans-serif";
         ctx.fillText("🪞 倒影：第一次碰包（列車減速）", 48, 70);
@@ -2164,14 +2422,14 @@ function initLastMetroV6() {
         ctx.fillStyle = "#ef4444"; roundRect(ctx, 215, 54, 26, 36, 5); ctx.fill();
         ctx.fillStyle = "#fde68a"; ctx.beginPath(); ctx.arc(228, 44, 9, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = "#bae6fd"; ctx.font = "bold 12px sans-serif";
-        ctx.fillText("紅衣小孩（剛過膝）", 178, 108);
+        ctx.fillText("紅衣小孩（剛過膝）", 174, 108);
         ctx.fillStyle = "#f87171"; ctx.font = "bold 13px sans-serif";
         ctx.fillText("🪞 第二次碰包！", 20, 70);
       } else if (Math.abs(sec - 30) <= 1) {
         ctx.fillStyle = "#dc2626"; roundRect(ctx, 212, 34, 30, 58, 5); ctx.fill();
         ctx.fillStyle = "#fde68a"; ctx.beginPath(); ctx.arc(227, 25, 10, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = "#fca5a5"; ctx.font = "bold 12px sans-serif";
-        ctx.fillText("紅衣成人（身高齊扶手）", 156, 108);
+        ctx.fillText("紅衣成人（身高齊扶手）", 152, 108);
       } else {
         ctx.fillStyle = "#cbd5e1"; ctx.font = "bold 12.5px sans-serif";
         ctx.fillText("車窗倒影監控中（滑動檢視異動事件）", 38, 68);
@@ -2198,17 +2456,36 @@ function initLastMetroV6() {
     }
   }
 
-  $("s4-r-car").oninput = (e) => { state.s4.tCar = Number(e.target.value); renderS4(); };
-  $("s4-r-ref").oninput = (e) => { state.s4.tRef = Number(e.target.value); renderS4(); };
-  $("s4-r-plt").oninput = (e) => { state.s4.tPlt = Number(e.target.value); renderS4(); };
+  function setS4CamTime(cam, val) {
+    const s4 = state.s4;
+    if (cam === "car") {
+      s4.tCar = Math.max(5, Math.min(36, val));
+      if (s4.pair1Done) s4.tRef = Math.max(5, Math.min(36, s4.tCar - 7));
+      if (s4.pair1Done && s4.pair2Done) s4.tPlt = Math.max(15, Math.min(42, s4.tRef + 6));
+    } else if (cam === "ref") {
+      s4.tRef = Math.max(5, Math.min(36, val));
+      if (s4.pair1Done) s4.tCar = Math.max(5, Math.min(36, s4.tRef + 7));
+      if (s4.pair2Done) s4.tPlt = Math.max(15, Math.min(42, s4.tRef + 6));
+    } else if (cam === "plt") {
+      s4.tPlt = Math.max(15, Math.min(42, val));
+      if (s4.pair2Done) {
+        s4.tRef = Math.max(5, Math.min(36, s4.tPlt - 6));
+        if (s4.pair1Done) s4.tCar = Math.max(5, Math.min(36, s4.tRef + 7));
+      }
+    }
+    renderS4();
+  }
+
+  $("s4-r-car").oninput = (e) => setS4CamTime("car", Number(e.target.value));
+  $("s4-r-ref").oninput = (e) => setS4CamTime("ref", Number(e.target.value));
+  $("s4-r-plt").oninput = (e) => setS4CamTime("plt", Number(e.target.value));
   document.querySelectorAll(".mini-nudge button").forEach((b) => {
     b.onclick = () => {
       playSfx("click");
       const d = Number(b.dataset.d);
-      if (b.dataset.cam === "car") state.s4.tCar = Math.max(5, Math.min(36, state.s4.tCar + d));
-      if (b.dataset.cam === "ref") state.s4.tRef = Math.max(5, Math.min(36, state.s4.tRef + d));
-      if (b.dataset.cam === "plt") state.s4.tPlt = Math.max(15, Math.min(42, state.s4.tPlt + d));
-      renderS4();
+      if (b.dataset.cam === "car") setS4CamTime("car", state.s4.tCar + d);
+      if (b.dataset.cam === "ref") setS4CamTime("ref", state.s4.tRef + d);
+      if (b.dataset.cam === "plt") setS4CamTime("plt", state.s4.tPlt + d);
     };
   });
 
@@ -2224,7 +2501,7 @@ function initLastMetroV6() {
       playSfx("ok");
       state.s4.tCar = 18; state.s4.tRef = 11;
       state.s4.pair1Done = true;
-      setFeedback("s4-feedback", "✓ 車廂鏡與倒影鏡已透過「木質直把黃傘落地＋阿哲抬頭同框」成功對齊！接下來請對齊倒影鏡與月台鏡的紅衣路人。", "ok");
+      setFeedback("s4-feedback", "✓ 車廂鏡與倒影鏡已透過「木質直把黃傘落地＋阿哲抬頭同框」成功對齊並自動連動！接下來請對齊倒影鏡與月台鏡的紅衣路人。", "ok");
       renderS4();
       saveState();
       return;
@@ -2233,21 +2510,22 @@ function initLastMetroV6() {
     setFeedback("s4-feedback", "✗ 兩支畫面目前看不到同一個共同物件事件。請分別調動車廂鏡與倒影鏡，對齊同一把「木質直把黃傘」落地瞬間。", "warn");
   };
 
-  // 標記共同事件二（倒影 28s 紅衣小孩 ↔ 月台 34s 紅衣小孩），錯配成人時只顯矛盾不報偏移量！
+  // 標記共同事件二（倒影 28s 紅衣小孩 ↔ 月台 34s 紅衣小孩）：先判小孩（含 27..29s），再判成人（30..31s）！
   $("btn-s4-mark-pair2").onclick = () => {
     const { tRef, tPlt } = state.s4;
-    if (Math.abs(tRef - 30) <= 1 && Math.abs(tPlt - 34) <= 1) {
-      playSfx("warn");
-      setFeedback("s4-feedback", "✗ 畫面矛盾！倒影鏡這位紅衣路人身高齊扶手是「成人」，月台鏡走過的卻是剛過膝蓋的「小孩」，不是同一人！", "warn");
-      return;
-    }
     if (Math.abs(tRef - 28) <= 1 && Math.abs(tPlt - 34) <= 1) {
       playSfx("ok");
       state.s4.tRef = 28; state.s4.tPlt = 34;
+      if (state.s4.pair1Done) state.s4.tCar = 35;
       state.s4.pair2Done = true;
       setFeedback("s4-feedback", "✓ 三鏡同步完成！系統已自動換算共同真實時刻：首次碰包 00:23:58、列車停穩 00:24:00、開門 00:24:03、第二次碰包 00:24:11！請在下方檢視方向疊合與便當紙袋。", "ok");
       renderS4();
       saveState();
+      return;
+    }
+    if (tRef >= 30 && tRef <= 31 && Math.abs(tPlt - 34) <= 1) {
+      playSfx("warn");
+      setFeedback("s4-feedback", "✗ 畫面矛盾！倒影鏡這位紅衣路人身高齊扶手是「成人」，月台鏡走過的卻是剛過膝蓋的「小孩」，不是同一人！", "warn");
       return;
     }
     playSfx("warn");
@@ -2263,15 +2541,18 @@ function initLastMetroV6() {
     ctx.fillStyle = "#0a111c"; ctx.fillRect(0, 0, W, H);
 
     if (mode === "bento") {
-      // 角落便當紙袋：藍色一次性封條＋半月形污點（第六關回查伏筆）
+      // 角落便當紙袋：藍色一次性封條＋右緣半月形污點（緊貼封條右緣，與文案完全一致）
       ctx.fillStyle = "#9c7448"; roundRect(ctx, 215, 58, 250, 195, 12); ctx.fill();
       ctx.fillStyle = "#2563eb"; roundRect(ctx, 290, 44, 100, 46, 6); ctx.fill();
       ctx.strokeStyle = "#93c5fd"; ctx.lineWidth = 2; ctx.strokeRect(290, 44, 100, 46);
-      // 半月形污點
+      // 右緣半月形污點（位於藍色封條右緣 x=388 處向內凹弧）
+      ctx.save();
+      ctx.beginPath(); ctx.rect(290, 44, 100, 46); ctx.clip();
       ctx.fillStyle = "#0f172a";
-      ctx.beginPath(); ctx.arc(360, 67, 13, 0.3 * Math.PI, 1.7 * Math.PI); ctx.fill();
+      ctx.beginPath(); ctx.arc(388, 67, 15, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = "#2563eb";
-      ctx.beginPath(); ctx.arc(366, 67, 10, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(395, 67, 12, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
       ctx.fillStyle = "#fde68a"; ctx.font = "bold 16px sans-serif"; ctx.textAlign = "center";
       ctx.fillText("🍱 第四關留存影像：林副理膝旁便當紙袋", 340, 28);
       ctx.fillStyle = "#fef3c7"; ctx.font = "bold 14px sans-serif";
@@ -2380,7 +2661,7 @@ function initLastMetroV6() {
   };
 
   function demoStage4(playReveal = false) {
-    state.s4.tCar = 18; state.s4.tRef = 28; state.s4.tPlt = 34;
+    state.s4.tCar = 35; state.s4.tRef = 28; state.s4.tPlt = 34;
     state.s4.pair1Done = true; state.s4.pair2Done = true;
     state.s4.vecMode = "v2"; state.s4.sawBento = true;
     state.s4.judged = true;
@@ -2454,8 +2735,10 @@ function initLastMetroV6() {
     }
   }
 
-  function renderS5() {
+  function renderS5(skipAutoScroll = false) {
     const s5 = state.s5;
+    const partADone = s5.partAStatus !== "none";
+    const solvedPath = ["0,0", "0,1", "1,1", "1,2", "1,3", "2,3"];
     const gridEl = $("s5-map-grid");
     gridEl.innerHTML = "";
     for (let r = 0; r < 3; r++) {
@@ -2469,10 +2752,14 @@ function initLastMetroV6() {
         if (r === 2 && c === 3) b.classList.add("end");
         const tIdx = s5.turns.indexOf(key);
         if (tIdx !== -1) b.classList.add("turned");
+        if (partADone && solvedPath.includes(key)) {
+          b.classList.add(key === "1,1" ? "stopped" : "visited");
+        }
         b.dataset.rc = key;
         const badge = (r === 0 && c === 0) ? "起點" :
                       (r === 2 && c === 3) ? "終點" :
-                      (tIdx !== -1 ? `轉彎 #${tIdx + 1}` : "");
+                      (partADone && key === "1,1" ? "停15秒" :
+                      (tIdx !== -1 ? `轉彎 #${tIdx + 1}` : ""));
         b.innerHTML = `<span>${label}</span>${badge ? `<span class="cell-badge">${badge}</span>` : ""}`;
         b.onclick = () => {
           if (s5.partAStatus !== "none") return;
@@ -2497,17 +2784,14 @@ function initLastMetroV6() {
     $("s5-turns-readout").textContent = `已放置轉彎標記：${s5.turns.length} / 3`;
 
     // 嚴守修正三：前段完成（自行或老吳帶路）即鎖定前段按鈕防止誤覆寫，並停留在後半段鏡面關卡！
-    const partADone = s5.partAStatus !== "none";
     $("btn-s5-wu-guide").disabled = partADone;
     $("btn-s5-run-path").disabled = partADone;
     $("btn-s5-reset-path").disabled = partADone;
-    $("btn-s5-enter-b").hidden = !partADone || !$("s5-part-b").hidden;
     if (partADone) {
       $("s5-part-b").hidden = false;
-      $("btn-s5-enter-b").hidden = true;
       renderS5B();
-      // 若前段已完成、後段未解，捲動對焦到後半段鏡面主機關方便手機操作
-      if (s5.partBStatus === "none") {
+      // 若前段已完成、後段未解且未跳過自動捲動，捲動對焦到後半段鏡面主機關方便手機操作
+      if (s5.partBStatus === "none" && !skipAutoScroll) {
         setTimeout(() => {
           const el = $("s5-part-b");
           if (el && !el.hidden) el.scrollIntoView({ behavior: "instant", block: "start" });
@@ -2610,11 +2894,7 @@ function initLastMetroV6() {
     state.s5.turns = ["0,1", "1,1", "1,3"]; // 書報攤、寄物櫃、超商 → 東南東東南
     if (state.s5.partAStatus !== "self") state.s5.partAStatus = "wu_guided";
     addNote("s5_route");
-    renderS5();
-    ["0,0", "0,1", "1,1", "1,2", "1,3", "2,3"].forEach((rc) => {
-      const el = document.querySelector(`#s5-map-grid .map-cell[data-rc="${rc}"]`);
-      if (el) el.classList.add(rc === "1,1" ? "stopped" : "visited");
-    });
+    renderS5(alsoDemoB);
     setFeedback("s5-feedback-a", "🧭 老吳帶路完成：正確路線為「東南東東南」，已標記停留 15 秒的「寄物櫃」並交還操作權！後半段鏡面關卡維持未解狀態，提示等級完全獨立，不扣分不鎖結局。", "ok");
     saveState();
     if (alsoDemoB) demoStage5B();
@@ -2705,9 +2985,13 @@ function initLastMetroV6() {
     ctx.textAlign = "left";
     ctx.fillStyle = "#7dd3fc"; ctx.font = "bold 12.5px sans-serif";
     ctx.fillText("點擊節點依序追蹤光路（所有鏡面皆固定不可移動）", 18, 22);
+    ctx.fillStyle = "#fde68a"; ctx.font = "bold 12px sans-serif"; ctx.textAlign = "right";
+    ctx.fillText("↑北  →東", W - 18, 22);
+    ctx.textAlign = "left";
   }
 
-  // 支援單指點按與手指拖曳連點光路
+  // 支援單指點按與手指拖曳連點光路（防連發音效＋支援 pointercancel）
+  let lastOpticsHitId = null;
   function handleOpticsPointer(ev) {
     if (state.s5.rayDone) return;
     const cv = $("s5-optics-canvas");
@@ -2717,6 +3001,8 @@ function initLastMetroV6() {
     for (const nd of S5_OPTICS_NODES) {
       const { x, y, cw, ch } = cellCenterOptics(nd.r, nd.c, cv.width, cv.height);
       if (Math.abs(px - x) <= cw / 2 - 4 && Math.abs(py - y) <= ch / 2 - 4) {
+        if (lastOpticsHitId === nd.id) return;
+        lastOpticsHitId = nd.id;
         if (nd.kind === "pillar") {
           playSfx("warn");
           setFeedback("s5-optics-fb", "柱子是實心遮擋物，鏡頭無法直接穿過柱子看到柱後的林副理！請改沿往東的固定飾板找反射。", "warn");
@@ -2732,11 +3018,13 @@ function initLastMetroV6() {
         return;
       }
     }
+    lastOpticsHitId = null;
   }
   let opticsDragging = false;
-  $("s5-optics-canvas").addEventListener("pointerdown", (e) => { opticsDragging = true; handleOpticsPointer(e); });
+  $("s5-optics-canvas").addEventListener("pointerdown", (e) => { opticsDragging = true; lastOpticsHitId = null; handleOpticsPointer(e); });
   $("s5-optics-canvas").addEventListener("pointermove", (e) => { if (opticsDragging) handleOpticsPointer(e); });
-  window.addEventListener("pointerup", () => { opticsDragging = false; });
+  window.addEventListener("pointerup", () => { opticsDragging = false; lastOpticsHitId = null; });
+  window.addEventListener("pointercancel", () => { opticsDragging = false; lastOpticsHitId = null; });
 
   $("btn-s5-ray-undo").onclick = () => {
     playSfx("click");
@@ -2783,13 +3071,17 @@ function initLastMetroV6() {
   function renderS5Replay() {
     const s5 = state.s5;
     const sec = s5.replaySec;
+    const prevSec = typeof s5.lastReplaySec === "number" ? s5.lastReplaySec : sec;
+    s5.lastReplaySec = sec;
     $("s5-time-slider").value = String(sec);
     $("s5-time-readout").textContent = `回放秒數：第 ${sec} 秒 / 15 秒（00:27:${String(2 + sec).padStart(2, "0")}）`;
-    $("btn-s5-split-toggle").textContent = s5.splitLayers ? "分開兩層：開" : "分開兩層：關";
+    $("btn-s5-split-toggle").textContent = s5.splitLayers ? "分層：開" : "分層：關";
     $("btn-s5-split-toggle").setAttribute("aria-pressed", String(s5.splitLayers));
 
-    if (sec === 7 || sec === 8) s5.sawBoard7 = true;
-    if (sec >= 9 && sec <= 11) s5.sawFlyer9 = true;
+    // 快速滑過第 7..8 秒或第 9..11 秒區間時一併計入觀察紀錄
+    const rLo = Math.min(prevSec, sec), rHi = Math.max(prevSec, sec);
+    if ((sec >= 7 && sec <= 8) || (rLo <= 8 && rHi >= 7)) s5.sawBoard7 = true;
+    if ((sec >= 9 && sec <= 11) || (rLo <= 11 && rHi >= 9)) s5.sawFlyer9 = true;
 
     const cv = $("s5-replay-canvas");
     const ctx = cv.getContext("2d");
@@ -2797,93 +3089,95 @@ function initLastMetroV6() {
     ctx.clearRect(0, 0, W, H);
     ctx.fillStyle = "#080d16"; ctx.fillRect(0, 0, W, H);
 
-    const drawTransmission = (ox, w) => {
+    // 上下分層（全寬 680px），確保手機畫面文字清晰無重疊！
+    const drawTransmission = (oy, h) => {
       ctx.save();
-      ctx.beginPath(); ctx.rect(ox, 36, w, H - 44); ctx.clip();
-      ctx.fillStyle = "#0f1c2e"; ctx.fillRect(ox, 36, w, H - 44);
-      ctx.fillStyle = "#7dd3fc"; ctx.font = "bold 13px sans-serif";
-      ctx.fillText("直穿層：玻璃後方旅客（手持白傳單）", ox + 12, 58);
+      ctx.beginPath(); ctx.rect(0, oy, W, h); ctx.clip();
+      ctx.fillStyle = "#0f1c2e"; ctx.fillRect(0, oy, W, h);
+      ctx.fillStyle = "#7dd3fc"; ctx.font = "bold 15px sans-serif";
+      ctx.fillText("直穿層｜玻璃後方旅客（手持白傳單）", 16, oy + 24);
 
       const boardClosed = sec >= 7 && sec < 9;
       if (boardClosed) {
-        ctx.fillStyle = "#1e293b"; ctx.fillRect(ox + 16, 70, w - 32, 185);
-        ctx.strokeStyle = "#f5c451"; ctx.lineWidth = 2; ctx.strokeRect(ox + 16, 70, w - 32, 185);
-        ctx.fillStyle = "#fde68a"; ctx.font = "bold 16px sans-serif"; ctx.textAlign = "center";
-        ctx.fillText("▼ 第 7 秒：展示背板滑下，隔開旅客！", ox + w / 2, 156);
-        ctx.font = "13px sans-serif";
-        ctx.fillText("旅客的白傳單暫時從畫面上消失", ox + w / 2, 184);
+        ctx.fillStyle = "#1e293b"; ctx.fillRect(28, oy + 38, W - 56, h - 54);
+        ctx.strokeStyle = "#f5c451"; ctx.lineWidth = 2.5; ctx.strokeRect(28, oy + 38, W - 56, h - 54);
+        ctx.fillStyle = "#fde68a"; ctx.font = "bold 18px sans-serif"; ctx.textAlign = "center";
+        ctx.fillText("▼ 展示背板滑下，暫時隔開旅客視野！", W / 2, oy + h * 0.52);
+        ctx.font = "14px sans-serif"; ctx.fillStyle = "#cbd5e1";
+        ctx.fillText("旅客手持的白傳單暫時從直穿層消失", W / 2, oy + h * 0.72);
         ctx.textAlign = "left";
       } else {
-        const px = sec >= 9 ? ox + w - 115 : ox + w / 2 - 40;
-        ctx.fillStyle = "#475569"; ctx.beginPath(); ctx.arc(px + 25, 118, 18, 0, Math.PI * 2); ctx.fill();
-        ctx.fillRect(px + 5, 138, 40, 76);
-        // 旅客白傳單（始終拿在手上）
-        ctx.fillStyle = "#e2e8f0"; ctx.fillRect(px + 44, 152, 34, 44);
-        ctx.fillStyle = "#0f172a"; ctx.font = "bold 11px sans-serif"; ctx.fillText("傳單", px + 49, 178);
+        const px = sec >= 9 ? W - 180 : W * 0.34;
+        const headY = oy + Math.min(72, h * 0.38);
+        ctx.fillStyle = "#475569"; ctx.beginPath(); ctx.arc(px + 25, headY, 16, 0, Math.PI * 2); ctx.fill();
+        ctx.fillRect(px + 7, headY + 18, 36, Math.min(64, h - 98));
+        ctx.fillStyle = "#e2e8f0"; ctx.fillRect(px + 48, headY + 26, 36, 44);
+        ctx.fillStyle = "#0f172a"; ctx.font = "bold 12px sans-serif"; ctx.fillText("傳單", px + 54, headY + 52);
         if (sec >= 9) {
-          ctx.fillStyle = "#a7f3d0"; ctx.font = "bold 13px sans-serif";
-          ctx.fillText("第 9 秒：旅客從另側露出，白傳單仍在手中！", ox + 12, 266);
+          ctx.fillStyle = "#a7f3d0"; ctx.font = "bold 14px sans-serif";
+          ctx.fillText("旅客從展示板另側露出，白傳單始終握在手中！", 16, oy + h - 14);
         }
       }
       ctx.restore();
     };
 
-    const drawReflection = (ox, w, alpha = 1) => {
+    const drawReflection = (oy, h, alpha = 1) => {
       ctx.save();
       ctx.globalAlpha = alpha;
-      ctx.beginPath(); ctx.rect(ox, 36, w, H - 44); ctx.clip();
-      ctx.fillStyle = alpha < 1 ? "rgba(24,18,12,0.45)" : "#131824";
-      ctx.fillRect(ox, 36, w, H - 44);
-      ctx.fillStyle = "#fde68a"; ctx.font = "bold 13px sans-serif";
-      ctx.fillText("反射層：柱後西裝人物（銀錶・深藍傘柄）", ox + 12, alpha < 1 ? 78 : 58);
+      ctx.beginPath(); ctx.rect(0, oy, W, h); ctx.clip();
+      ctx.fillStyle = alpha < 1 ? "rgba(24,18,12,0.42)" : "#131824";
+      ctx.fillRect(0, oy, W, h);
+      ctx.fillStyle = "#fde68a"; ctx.font = "bold 15px sans-serif";
+      ctx.fillText("反射層｜柱後西裝人物（銀錶・深藍長傘）", 16, alpha < 1 ? oy + 48 : oy + 24);
 
-      // 林副理西裝輪廓、銀錶、深藍長傘
-      const cx = ox + w / 2;
-      ctx.fillStyle = "#1e293b"; ctx.fillRect(cx - 56, 108, 72, 112); // 深灰西裝
+      const cx = W * 0.48;
+      const bodyTop = oy + (alpha < 1 ? 82 : 44);
+      const bodyH = Math.min(104, h - 78);
+      ctx.fillStyle = "#1e293b"; ctx.fillRect(cx - 88, bodyTop, 80, bodyH);
       // 銀錶高光
-      ctx.fillStyle = "#e2e8f0"; ctx.fillRect(cx - 10, 166, 14, 10);
-      ctx.fillStyle = "#7dd3fc"; ctx.font = "11px sans-serif"; ctx.fillText("⌚銀錶", cx - 16, 192);
+      ctx.fillStyle = "#e2e8f0"; ctx.fillRect(cx - 32, bodyTop + 44, 18, 12);
+      ctx.fillStyle = "#7dd3fc"; ctx.font = "bold 13px sans-serif"; ctx.fillText("⌚銀錶", cx - 42, bodyTop + 76);
       // 深藍長傘
-      ctx.fillStyle = "#1e3a8a"; ctx.fillRect(cx + 46, 104, 24, 134);
-      ctx.strokeStyle = "#60a5fa"; ctx.lineWidth = 2; ctx.strokeRect(cx + 46, 104, 24, 134);
-      ctx.fillStyle = "#bfdbfe"; ctx.fillText("☂深藍傘", cx + 36, 254);
+      ctx.fillStyle = "#1e3a8a"; ctx.fillRect(cx + 76, bodyTop - 4, 28, bodyH + 12);
+      ctx.strokeStyle = "#60a5fa"; ctx.lineWidth = 2; ctx.strokeRect(cx + 76, bodyTop - 4, 28, bodyH + 12);
+      ctx.fillStyle = "#bfdbfe"; ctx.font = "bold 13px sans-serif"; ctx.fillText("☂深藍長傘", cx + 112, bodyTop + 56);
 
       // 白物隨秒數移動：第 4 秒在西裝內袋出現 → 4..12 秒漸移向深藍傘 → 12 秒塞入傘摺！
       if (sec >= 3) {
         const p = Math.max(0, Math.min(1, (sec - 4) / 8));
-        const wx = (cx - 32) + p * 84;
-        const wy = 148 + Math.sin(p * Math.PI) * -12;
+        const wx = (cx - 52) + p * 124;
+        const wy = bodyTop + 26 + Math.sin(p * Math.PI) * -14;
         ctx.fillStyle = "#ffffff";
-        ctx.fillRect(wx, wy, 28, 36);
-        ctx.strokeStyle = "#f5c451"; ctx.lineWidth = 2; ctx.strokeRect(wx, wy, 28, 36);
-        ctx.fillStyle = "#fde68a"; ctx.font = "bold 12px sans-serif";
-        const tag = sec <= 4 ? "第4秒：自西裝內袋取出" : (sec >= 12 ? "第12秒：塞進深藍傘！" : "白物移動中（背板擋不到反射層！）");
-        ctx.fillText(tag, ox + 12, 282);
+        ctx.fillRect(wx, wy, 30, 38);
+        ctx.strokeStyle = "#f5c451"; ctx.lineWidth = 2.5; ctx.strokeRect(wx, wy, 30, 38);
+        ctx.fillStyle = "#fde68a"; ctx.font = "bold 14px sans-serif";
+        const tag = sec <= 4 ? "白影自西裝內袋取出" : (sec >= 12 ? "白影塞入深藍長傘傘摺！" : "白影持續移動中（背板擋不到反射層！）");
+        ctx.fillText(tag, 16, oy + h - 14);
       }
       ctx.restore();
     };
 
     ctx.fillStyle = "#132033"; ctx.fillRect(0, 0, W, 34);
-    ctx.fillStyle = "#f8fafc"; ctx.font = "bold 14px sans-serif";
-    ctx.fillText(`半透展示玻璃回放｜第 ${sec} 秒${s5.splitLayers ? "（已分離直穿／反射兩層）" : "（兩層疊影模式，可點「分開兩層」）"}`, 14, 22);
+    ctx.fillStyle = "#f8fafc"; ctx.font = "bold 14.5px sans-serif";
+    ctx.fillText(`半透展示玻璃回放｜第 ${sec} 秒${s5.splitLayers ? "（已上下分開兩層）" : "（兩層疊影模式，可點「分層」上下分開）"}`, 14, 22);
 
     if (s5.splitLayers) {
-      drawTransmission(0, W / 2 - 2);
-      drawReflection(W / 2 + 2, W / 2 - 2, 1);
-      ctx.fillStyle = "#f5c451"; ctx.fillRect(W / 2 - 2, 36, 4, H - 36);
+      drawTransmission(36, 188);
+      ctx.fillStyle = "#f5c451"; ctx.fillRect(0, 224, W, 4);
+      drawReflection(228, 192, 1);
     } else {
-      drawTransmission(0, W);
-      drawReflection(0, W, 0.72);
+      drawTransmission(36, H - 36);
+      drawReflection(36, H - 36, 0.72);
     }
 
     const boardDone = s5.sawBoard7 && s5.sawFlyer9;
-    $("s5-chk-board").textContent = (boardDone ? "✓ " : "☐ ") + "驗證第7/9秒背板遮擋";
+    $("s5-chk-board").textContent = (boardDone ? "✓ " : "☐ ") + "驗證背板遮擋差異";
     $("s5-chk-board").classList.toggle("done", boardDone);
-    $("s5-chk-id").textContent = (s5.checkedId ? "✓ " : "☐ ") + "銀錶/傘柄/衣袖辨人";
+    $("s5-chk-id").textContent = (s5.checkedId ? "✓ " : "☐ ") + "核對反射人物特徵";
     $("s5-chk-id").classList.toggle("done", s5.checkedId);
-    $("s5-chk-src").textContent = (s5.markedSrc ? "✓ " : "☐ ") + "第4秒來源";
+    $("s5-chk-src").textContent = (s5.markedSrc ? "✓ " : "☐ ") + "標記白物來源";
     $("s5-chk-src").classList.toggle("done", s5.markedSrc);
-    $("s5-chk-dst").textContent = (s5.markedDst ? "✓ " : "☐ ") + "第12秒去向";
+    $("s5-chk-dst").textContent = (s5.markedDst ? "✓ " : "☐ ") + "標記白物去向";
     $("s5-chk-dst").classList.toggle("done", s5.markedDst);
 
     const readyConclude = boardDone && s5.checkedId && s5.markedSrc && s5.markedDst;
@@ -2978,6 +3272,7 @@ function initLastMetroV6() {
     renderS5B();
     setFeedback("s5-replay-fb", "▶ 已示範完成固定鏡面雙重光路與 15 秒回放（第 7 秒背板排除旅客傳單、核對銀錶／傘柄／衣袖、第 4 秒西裝取出→第 12 秒塞入深藍傘）！", "ok");
     saveState();
+    setTimeout(() => { const b = $("btn-s5-finish"); if (b && !b.hidden) b.scrollIntoView({ behavior: "smooth", block: "center" }); }, 80);
   }
   $("btn-s5-autodemo").onclick = () => { playSfx("ok"); runStageDemo("5full", true); };
 
@@ -3030,17 +3325,34 @@ function initLastMetroV6() {
     const s6 = state.s6;
     $("s6-part-b").hidden = !s6.clipDone;
     $("s6-part-c").hidden = !s6.foleyDone;
+    $("s6-zip-slider").value = String(s6.zipPos);
+    $("s6-zpos").textContent = `${s6.zipPos} / 6`;
     if (s6.clipDone) drawS6ZipCanvas();
-    $("s6-trace-left").textContent = s6.leftLog.length ? "左桌聲序：" + s6.leftLog.join(" → ") : "左桌尚無聲序";
+    $("s6-trace-left").textContent = s6.leftLog.length ? "左桌聲序：" + s6.leftLog.slice(-6).join(" → ") : "左桌尚無聲序";
     const rightParts = [];
-    if (s6.zipOutSeq.length) rightParts.push("去程 " + s6.zipOutSeq.join("→"));
+    if (s6.zipOutSeq.length) rightParts.push("去程 " + s6.zipOutSeq.slice(-4).join("→"));
     if (s6.rightPaperDone) rightParts.push("抽紙 〰");
     if (s6.rightCamDone) rightParts.push("快門 ◈");
-    if (s6.zipBackSeq.length) rightParts.push("回程 " + s6.zipBackSeq.join("→"));
+    if (s6.zipBackSeq.length) rightParts.push("回程 " + s6.zipBackSeq.slice(-4).join("→"));
     $("s6-trace-right").textContent = rightParts.length ? "右桌聲序：" + rightParts.join(" ｜ ") : "右桌尚無聲序";
 
-    document.querySelectorAll(".ev-card-btn").forEach((b) => {
-      b.classList.toggle("checked", !!s6.checkedEv[b.dataset.s6ev]);
+    const evTitles = {
+      shutter1: "00:24:38｜第一次快門",
+      shutter2: "00:24:53｜第二次快門",
+      seal: "00:25:00｜便當紙袋封條",
+      call: "00:25:08～00:25:34｜通話原音",
+    };
+    document.querySelectorAll(".ev-card-btn[data-s6ev]").forEach((b) => {
+      const k = b.dataset.s6ev;
+      const done = !!s6.checkedEv[k];
+      b.classList.toggle("checked", done);
+      const st = b.querySelector("strong");
+      if (st && evTitles[k]) st.textContent = evTitles[k] + (done ? "（✓ 已核查）" : "（待核查 ›）");
+    });
+    document.querySelectorAll("#s6-motive-btns button[data-motive]").forEach((b) => {
+      const active = !!s6.motivePicked && b.dataset.motive === s6.motivePicked;
+      b.classList.toggle("btn-gold", active);
+      b.classList.toggle("btn-dark", !active);
     });
   }
 
@@ -3165,23 +3477,33 @@ function initLastMetroV6() {
     s6.zipPos = newPos;
     if (newPos > s6.zipMaxReached) s6.zipMaxReached = newPos;
     $("s6-zip-slider").value = String(newPos);
-    $("s6-zpos").textContent = `格位：${newPos} / 6`;
+    $("s6-zpos").textContent = `${newPos} / 6`;
 
     const lo = Math.min(old, newPos), hi = Math.max(old, newPos);
     const hit1 = lo < 1 && hi >= 1;
     const hit4 = lo < 4 && hi >= 4;
     if (dir === "out") {
       if (hit1) { playSfx("zip_knot"); s6.zipOutSeq.push("▮▮(雙頓)"); }
-      if (hit4) { playSfx("zip_clasp"); s6.zipOutSeq.push("▲(單響)"); }
+      if (hit4) {
+        if (hit1) setTimeout(() => playSfx("zip_clasp"), 190);
+        else playSfx("zip_clasp");
+        s6.zipOutSeq.push("▲(單響)");
+      }
       if (!hit1 && !hit4) playSfx("zip_slide");
       if (newPos >= 2 && newPos < 4) {
         setFeedback("s6-fb-b", "目前只拉到第 " + newPos + " 格，只產生了低沉雙頓 ▮▮，還沒越過第 4 格補扣！請繼續往開拉越過第 4 格。", "info");
       }
     } else {
       if (hit4) { playSfx("zip_clasp"); s6.zipBackSeq.push("▲(單響)"); }
-      if (hit1) { playSfx("zip_knot"); s6.zipBackSeq.push("▮▮(雙頓)"); }
+      if (hit1) {
+        if (hit4) setTimeout(() => playSfx("zip_knot"), 190);
+        else playSfx("zip_knot");
+        s6.zipBackSeq.push("▮▮(雙頓)");
+      }
       if (!hit1 && !hit4) playSfx("zip_slide");
     }
+    if (s6.zipOutSeq.length > 12) s6.zipOutSeq = s6.zipOutSeq.slice(-8);
+    if (s6.zipBackSeq.length > 12) s6.zipBackSeq = s6.zipBackSeq.slice(-8);
 
     const outOk = s6.zipOutSeq.includes("▮▮(雙頓)") && s6.zipOutSeq.includes("▲(單響)");
     const backOk = s6.zipBackSeq.includes("▲(單響)") && s6.zipBackSeq.includes("▮▮(雙頓)");
@@ -3203,7 +3525,7 @@ function initLastMetroV6() {
     state.s6.zipPos = 0; state.s6.zipMaxReached = 0;
     state.s6.zipOutSeq = []; state.s6.zipBackSeq = [];
     state.s6.rightZipDone = false; state.s6.rightPaperDone = false; state.s6.rightCamDone = false;
-    $("s6-zip-slider").value = "0"; $("s6-zpos").textContent = "格位：0 / 6";
+    $("s6-zip-slider").value = "0"; $("s6-zpos").textContent = "0 / 6";
     renderS6();
   };
 
@@ -3236,12 +3558,11 @@ function initLastMetroV6() {
     seal: "00:25:00 便當紙袋特寫：對照第四關影像，那張帶著「半月形污點」的藍色一次性封條依然完整連在袋口，根本沒撕開過！",
     call: "00:25:08～00:25:34 通話原音：「只有單價，總數還沒看到。上次我算錯，那六個師傅下個月還要不要工作？」——此時手機也剛跳出一則訊息：『副理，明天六個人照常集合嗎？』",
   };
-  document.querySelectorAll(".ev-card-btn").forEach((btn) => {
+  document.querySelectorAll(".ev-card-btn[data-s6ev]").forEach((btn) => {
     btn.onclick = () => {
       const k = btn.dataset.s6ev;
       state.s6.checkedEv[k] = true;
-      if (k === "call") playSfx("click");
-      else playSfx("click");
+      playSfx("click");
       setFeedback("s6-ev-detail", S6_EV_TEXT[k], "info");
       renderS6();
       saveState();
@@ -3328,11 +3649,11 @@ function initLastMetroV6() {
       pushS7Log("wu", "站長老吳", "警方已經在場做筆錄。你可以多回合追問、出示證物、故意說錯誘問，或直接檢視深藍傘的三項物證線索；想結案時再自行按「整理報告並提交警方」。");
     }
     const go = () => {
-      showView("view-s7", 7, "第七關 · 站務室多回合審訊");
+      showView("view-s7", 7, "第七關 · 站務室審訊");
       renderS7();
     };
     if (withIntro && !state.s7.done && state.s7.log.length <= 1) {
-      playStoryScript(SCRIPT_S7_OPEN, "開始多回合審訊與物證核對 →", go, 7, "第七關 · 站務室多回合審訊");
+      playStoryScript(SCRIPT_S7_OPEN, "開始多回合審訊與物證核對 →", go, 7, "第七關 · 站務室審訊");
     } else {
       go();
     }
@@ -3414,7 +3735,6 @@ function initLastMetroV6() {
       addQ("追問：「那你從西裝內袋拿出來的白色東西是什麼？」", s7.askedWestSuit, () => {
         s7.askedWestSuit = true;
         s7.linMentionedTissue = true;
-        playSfx("click");
         pushS7Log("you", "你", "整理雨傘？那你從西裝內袋拿出來的白色東西是什麼？");
         pushS7Log("lin", "林副理", "我停在寄物櫃前只是整理雨傘，從西裝拿出來的是一張衛生紙，拿來擦傘的。");
       });
@@ -3434,7 +3754,6 @@ function initLastMetroV6() {
       if (!s7.hasContradiction && !s7.linVolunteered) {
         s7.guard = "拒答";
       }
-      playSfx("click");
       pushS7Log("you", "你", "你就是把陳小姐的報價單價明細捲進深藍長傘裡了吧？");
       pushS7Log("lin", "林副理", "沒有親眼看見就少亂扣帽子，這個問題我拒絕回答！");
       pushS7Log("sys", "提示", "林副理拒絕回答直接指控。你仍可無縫切換「📂 證物」讓他動搖，或直接走「☂️ 傘證」物證路線！");
@@ -3477,12 +3796,14 @@ function initLastMetroV6() {
     ]);
   };
 
-  // Tab 2：出示證物（建立可核對矛盾，讓林從「警戒／拒答」轉為「動搖」願意修正！）
+  // Tab 2：出示證物（建立可核對矛盾，已出示標記 ✓ 避免重複洗版）
   function renderS7PresentList() {
     const list = $("s7-present-list");
     list.innerHTML = "";
+    const pres = state.s7.presented || (state.s7.presented = { refl: false, foley: false, bulge: false });
     const items = [
       {
+        key: "refl",
         label: "🪞 出示第五關「雙重反射影像」（白物從西裝移向傘）",
         fn: () => {
           state.s7.linMentionedUmbrella = true;
@@ -3496,6 +3817,7 @@ function initLastMetroV6() {
         },
       },
       {
+        key: "foley",
         label: "🍱 出示第六關「半月污點完好封條＋拉鍊錄音」",
         fn: () => {
           state.s7.hasContradiction = true;
@@ -3506,6 +3828,7 @@ function initLastMetroV6() {
         },
       },
       {
+        key: "bulge",
         label: "☂️ 出示「序幕 vs 現場傘形變化比對」（硬凸且束帶彈開）",
         fn: () => {
           state.s7.hasContradiction = true;
@@ -3518,11 +3841,24 @@ function initLastMetroV6() {
       },
     ];
     items.forEach((it) => {
+      const done = !!pres[it.key];
       const b = document.createElement("button");
       b.type = "button";
-      b.className = "btn-dark btn-lg";
-      b.textContent = it.label;
-      b.onclick = () => { playSfx("ok"); it.fn(); renderS7(); saveState(); };
+      b.className = "btn-dark btn-lg" + (done ? " btn-choice-ok" : "");
+      b.textContent = (done ? "✓ " : "") + it.label;
+      b.onclick = () => {
+        if (done) {
+          playSfx("info");
+          pushS7Log("sys", "已出示", "這項證物剛才已經向林副理出示並記入紀錄，可改切「🎯 誘問」或「☂️ 傘證」推進！");
+          renderS7();
+          return;
+        }
+        playSfx("ok");
+        pres[it.key] = true;
+        it.fn();
+        renderS7();
+        saveState();
+      };
       list.appendChild(b);
     });
   }
@@ -3533,7 +3869,7 @@ function initLastMetroV6() {
       {
         id: "blank",
         label: "故意說背面是「完全空白」的",
-        sentence: "「陳小姐剛確認過，不見那張報價單背面是完全空白的吧？你根本沒看過對不對？」",
+        sentence: "「陳小姐剛確認過，不見的那張報價單背面是完全空白的吧？你根本沒看過對不對？」",
         discloses: [],
         risk: "低風險：不會洩漏任何背面細節（仍保留「有畫／恐龍／六腳」全部保密性）。",
         targetVol: "drawing",
@@ -3582,6 +3918,12 @@ function initLastMetroV6() {
 
   function renderS7BaitDetails() {
     const topic = $("s7-bait-topic").value;
+    const topicNote = $("s7-bait-topic-note");
+    if (topicNote) {
+      topicNote.textContent = topic === "paper_back"
+        ? "（陳小姐私下告知：單價明細背面有女兒畫的六腳恐龍）"
+        : "（第五關反射僅見白物自西裝移向傘，不涉及報價單背面秘密）";
+    }
     const sel = $("s7-bait-detail");
     const prevVal = sel.value;
     const opts = BAIT_OPTIONS[topic] || [];
@@ -3649,12 +3991,13 @@ function initLastMetroV6() {
       playSfx("warn");
       pushS7Log("lin", "林副理", cur.linSlip);
       pushS7Log("sys", "保密失效提醒", "你已公開說出「六腳恐龍」，六腳不再算林的獨知證據。別擔心，直接切到「☂️ 檢視傘證」集齊三項實物線索依然能完整破案！");
+    } else if (alreadyPublic && cur.targetVol) {
+      playSfx("info");
+      pushS7Log("lin", "林副理", "「這件事剛剛你不是自己講出來了嗎？別拿你自己說過的事再來套我話！」");
+      pushS7Log("sys", "提醒", "此層級細節先前已由你公開說過，因此林副理不會再說漏嘴，亦不再計為獨知證據（但更細的未公開層級或「☂️ 傘證」物證路線依然有效）。");
     } else {
       playSfx("info");
       pushS7Log("lin", "林副理", cur.linSlip);
-      if (alreadyPublic && cur.targetVol) {
-        pushS7Log("sys", "提醒", "此層級細節先前已由你公開說過，因此不再重複計為林副理的獨知證據（但更細的未公開層級或物證路線依然有效）。");
-      }
     }
     renderS7();
     saveState();
@@ -3684,8 +4027,9 @@ function initLastMetroV6() {
         run: () => {
           p.umbrellaBulge = true;
           state.s7.hasContradiction = true;
+          state.s7.guard = "動搖（願意開口修正）";
           pushS7Log("you", "你", "警官請看，對照他進站時的影像，這把深藍傘中段原本平整，現在明顯被長條紙張撐出硬凸稜角，連束帶扣都被撐彈開了。");
-          pushS7Log("sys", "物證 ②", "✓ 已收錄警方物證線索 ②「傘面由平整變硬凸且束帶彈開」。");
+          pushS7Log("sys", "物證 ②", "✓ 已收錄警方物證線索 ②「傘面由平整變硬凸且束帶彈開」（林副理防線已動搖）。");
         },
       },
       {
@@ -3715,8 +4059,16 @@ function initLastMetroV6() {
     });
   }
 
-  // 主動提交警方交接（交接前明列已查清與未查清事項！）
-  function buildUnresolvedItems() {
+  // 主動提交警方交接（交接前明列已查清與未查清事項；結局一絕不劇透第 5–7 關！）
+  function buildUnresolvedItems(endingNum = null) {
+    if (endingNum === 1) {
+      const items = [
+        "【已查清事項】M-1108 公事包已完成物主核身並歸還陳小姐，確認鎖在內部的總價正本仍在；三鏡同步已證實林副理於停穩 11 秒後用左鞋主動回勾包帶。",
+        "【未追查事項】外袋夾層失蹤的單價明細去向尚未查明，站長老吳已通報捷運警察後續處理。",
+        "【後續懸念】林副理進站後中途停留位置、車上操作聲音與手邊深藍長傘尚未進一步比對，隨時可從「📑 選關」回到第五關繼續追查。",
+      ];
+      return items;
+    }
     const items = [];
     items.push("【未證實事項】既有證據僅證實林副理曾在車上朝膝上白面按下快門，無法證明照片是否已傳出，亦無法判定明早標案結果（由陳小姐通知公司重估風險）。");
     if (!state.s7.physical.whiteToUmbrella) items.push("【待補物證】尚未列入「第五關白物移向傘」反射紀錄。");
@@ -3810,7 +4162,7 @@ function initLastMetroV6() {
     showView("view-ending", 8, `結局 ${num} · 結案紀錄`);
     $("end-noodle-easter").hidden = true;
 
-    const unresolved = buildUnresolvedItems();
+    const unresolved = buildUnresolvedItems(num);
     $("end-unresolved-list").innerHTML = unresolved.map((u) => `<div class="summary-item missing">${u}</div>`).join("");
 
     if (num === 1) {
@@ -3836,7 +4188,6 @@ function initLastMetroV6() {
         ${volNote2}
         <p>老吳拍拍你的肩：「警方已經立案續查，陳小姐也通知公司重新評估報價風險。物證還差一步，下次收齊再交接。」</p>
       `;
-      playSfx("click");
     } else {
       const volTextMap = {
         six_legs: "再加上你在站務室成功守住保密防線，誘使林副理親口吐出從未公開的「六隻腳」獨知細節，連警方做筆錄時都忍不住多看了你一眼。",
@@ -3858,11 +4209,10 @@ function initLastMetroV6() {
       $("end-noodle-easter").hidden = false;
       if (state.ateNoodlesTwoBites) {
         $("end-noodle-text").textContent = "站務室準備交班，你拉起泡麵——麵條吸乾湯汁整坨提了起來。老吳瞥了一眼：「至少你吃到兩口，比整碗報廢好多了。群組求支援？不好意思，我手機沒電了。」（螢幕角落清晰亮著：98%）";
-        playVoiceKey("e3_ch_01", () => playSfx("click"), 4600, false);
       } else {
         $("end-noodle-text").textContent = "站務室準備交班，你掀開免洗筷拉起泡麵——老吳看著整坨提起來的麵笑說：「泡麵湯全吸乾整坨提起來了。群組在求支援？不好意思，我手機沒電了。」（螢幕角落清晰亮著：98%）";
-        playVoiceKey("e3_ch_01", () => playSfx("click"), 4600, false);
       }
+      playVoiceKey("e3_ch_01");
     }
   }
 
@@ -3923,15 +4273,68 @@ function initLastMetroV6() {
     ctx.fillStyle = "#64748b"; ctx.font = "22px sans-serif";
     ctx.fillText("無劇透紀念圖卡｜本機離線生成", 84, 1090);
 
-    const a = document.createElement("a");
-    a.href = cv.toDataURL("image/png");
-    a.download = `最後一班捷運_結案紀錄_結局${state.endingReached || 3}.png`;
-    a.click();
+    const dataUrl = cv.toDataURL("image/png");
+    const fileName = `最後一班捷運_結案紀錄_結局${state.endingReached || 3}.png`;
+    // 兼顧桌機直接下載與 iOS Safari / PWA 主畫面長按儲存
+    $("rev-modal-title").textContent = "📸 結案紀錄圖卡";
+    $("review-body").innerHTML = `
+      <div class="nb-card">
+        <p style="margin-bottom:8px;">手機（iPhone／Android）可<strong>長按下方圖片儲存到相簿</strong>，或點下方按鈕直接下載／分享：</p>
+        <img src="${dataUrl}" alt="最後一班捷運結案紀錄圖卡" style="width:100%;height:auto;border-radius:10px;border:1px solid #334155;display:block;margin-bottom:10px;">
+        <div class="action-row">
+          <a class="btn-gold btn-sm" href="${dataUrl}" download="${fileName}" style="text-align:center;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;">⬇ 下載 PNG</a>
+        </div>
+      </div>
+    `;
+    pauseStoryForModal();
+    $("review-modal").hidden = false;
   };
 
   /* =========================================================================
    * 16. 頂部快捷列、選關器（獨立重玩不覆寫首輪）、回查彈窗與封面管理
    * ========================================================================= */
+  function resetAllStageDOM() {
+    // 清除各關非 state 控管的殘留 DOM 狀態（重開新局／單關重玩共用）
+    ["s1-tab-both", "s1-tab-lin", "s1-tab-ch"].forEach((tid) => {
+      const el = $(tid);
+      if (el) { el.classList.toggle("active", tid === "s1-tab-both"); el.setAttribute("aria-selected", String(tid === "s1-tab-both")); }
+    });
+    if ($("s1-claim-box")) $("s1-claim-box").innerHTML = S1_CLAIMS.both;
+    setFeedback("s1-feedback", "先切換「包體視角」並選用合適的「鑑別工具」，點擊公事包對應部位核對三項私人痕跡。");
+    $("s1-q-feedback").hidden = true;
+    setFeedback("s2-feedback-a", "請依序放入「市政府→國父行駛」、「國父停靠」、「國父→敦化行駛」、「敦化停靠」、「敦化→復興行駛」五個片段。");
+    setFeedback("s2-feedback-b", "三條通道皆可實地試跑（00:20:10 起算），看看最快能什麼時候到達月台。");
+    $("s2-feedback-c").hidden = true;
+    setFeedback("s3-feedback", "先拖動事件順序滑桿觀察「嬰兒車移動 → 黃傘掉落 → 誰抬頭」，再分別於兩次碰包時點切換五人視角並圈選能同時看到鞋與包的視野。");
+    $("s3-xiaoyu-reply").hidden = true;
+    setFeedback("s4-feedback", "三支攝影機表定起點不同但等速播放。請各自拖動或微調，找出共同實物事件並按下標記核對。");
+    $("s4-judge-fb").hidden = true;
+    $("s4-early-confirm").hidden = true;
+    setFeedback("s5-feedback-a", "點選格內放置 3 個轉彎點，按下「讓剪影走一次」核對感測紀錄。");
+    setFeedback("s5-optics-fb", "從左下「鏡→」開始，點擊它往東打到的第一個固定反光面，再一路追蹤到能看見旅客與林副理的位置。");
+    setFeedback("s5-replay-fb", "播放觀察畫面中展示背板滑下前後的差異，核對反射層人物特徵，再將時間軸拉到白物剛取出與最終藏匿的秒數分別標記。");
+    $("s5-conclude-fb").hidden = true;
+    setFeedback("s6-fb-a", "先聽廣播確認區段範圍，別被上一站的黃傘落地聲干擾。");
+    setFeedback("s6-fb-b", "先在左桌試演便當說法，再到右桌親手將拉鍊從 0 拉開越過第 4 格並拉回 0，比對去回程是否正好反向重現。");
+    setFeedback("s6-ev-detail", "點選上方四筆關鍵證據逐一核查（至少核查封條與通話）。");
+    $("s6-fb-c").hidden = true;
+    document.querySelectorAll("#s6-claim-checks input").forEach((i) => { i.checked = false; });
+    document.querySelectorAll("#s6-motive-btns button").forEach((b) => {
+      b.classList.remove("btn-gold");
+      b.classList.add("btn-dark");
+    });
+    $("s7-bait-confirm").hidden = true;
+    $("s7-submit-review").hidden = true;
+    document.querySelectorAll("[data-s7tab]").forEach((b) => {
+      const isAsk = b.dataset.s7tab === "ask";
+      b.classList.toggle("active", isAsk);
+      b.setAttribute("aria-selected", String(isAsk));
+    });
+    ["ask", "present", "bait", "physical"].forEach((k) => {
+      $(`s7-panel-${k}`).hidden = k !== "ask";
+    });
+  }
+
   function openCover() {
     stopVoice();
     stopS2SimTimer(); stopS3Timer(); stopS5ReplayTimer();
@@ -3941,45 +4344,78 @@ function initLastMetroV6() {
     showView("view-cover", 0, "台北不眠夜・第三案");
   }
 
-  $("btn-pick-deduction").onclick = () => { playSfx("click"); state.mode = "deduction"; updateModeUI(); saveState(); };
-  $("btn-pick-story").onclick = () => { playSfx("click"); state.mode = "story"; updateModeUI(); saveState(); };
+  $("btn-pick-deduction").onclick = () => {
+    playSfx("click");
+    state.mode = "deduction";
+    saveModePref("deduction");
+    updateModeUI();
+    if (state.currentView !== "view-cover") saveState();
+  };
+  $("btn-pick-story").onclick = () => {
+    playSfx("click");
+    state.mode = "story";
+    saveModePref("story");
+    updateModeUI();
+    if (state.currentView !== "view-cover") saveState();
+  };
 
   $("btn-mode-top").onclick = () => {
     playSfx("click");
     state.mode = state.mode === "deduction" ? "story" : "deduction";
+    saveModePref(state.mode);
     updateModeUI();
-    saveState();
+    if (state.currentView !== "view-cover") saveState();
   };
 
   $("btn-mute").onclick = () => {
     muted = !muted;
     voiceAudio.muted = muted;
     try { localStorage.setItem("lm_v6_muted", muted ? "1" : "0"); } catch (_) {}
-    if (muted) { try { voiceAudio.pause(); } catch (_) {} $("voice-indicator").hidden = true; }
+    if (muted) {
+      clearTimeout(storyTimer);
+      try { voiceAudio.pause(); } catch (_) {}
+      $("voice-indicator").hidden = true;
+      if (state.currentView === "view-story" && autoAdvance) {
+        scheduleStoryAutoAdvance(curStoryReadMs);
+      }
+    }
     updateMuteUI();
   };
 
-  $("btn-notebook").onclick = () => { playSfx("click"); renderNotebook(); $("nb-modal").hidden = false; };
-  $("btn-close-nb").onclick = () => { playSfx("click"); $("nb-modal").hidden = true; };
+  function closeModal(id) {
+    const el = $(id);
+    if (!el || el.hidden) return;
+    el.hidden = true;
+    resumeStoryIfNoModal();
+  }
+
+  $("btn-notebook").onclick = () => { playSfx("click"); renderNotebook(); pauseStoryForModal(); $("nb-modal").hidden = false; };
+  $("btn-close-nb").onclick = () => { playSfx("click"); closeModal("nb-modal"); };
 
   $("btn-hint-top").onclick = () => { playSfx("click"); openHintModal(); };
-  document.querySelectorAll(".btn-hint-inline").forEach((b) => {
-    b.onclick = () => {
-      playSfx("click");
-      const st = b.dataset.hintStage;
-      if (st === "5") openHintModal(!$("s5-part-b").hidden ? "5b" : "5a");
-      else openHintModal(st);
-    };
-  });
-  $("btn-close-hint").onclick = () => { playSfx("click"); $("hint-modal").hidden = true; };
+  $("btn-close-hint").onclick = () => { playSfx("click"); closeModal("hint-modal"); };
 
   function openReviewModal(cards) {
+    $("rev-modal-title").textContent = "🔍 調閱已留存紀錄";
     $("review-body").innerHTML = cards.map((c) =>
       `<div class="nb-card"><div class="nb-card-head"><span class="nb-card-title">${c.title}</span><span class="nb-card-tag">${c.tag}</span></div><p>${c.body}</p></div>`
     ).join("");
+    pauseStoryForModal();
     $("review-modal").hidden = false;
   }
-  $("btn-close-review").onclick = () => { playSfx("click"); $("review-modal").hidden = true; };
+  $("btn-close-review").onclick = () => { playSfx("click"); closeModal("review-modal"); };
+
+  // 點擊遮罩外部或按 Escape 皆可關閉彈窗
+  ["nb-modal", "hint-modal", "chapter-modal", "review-modal"].forEach((id) => {
+    $(id).addEventListener("click", (e) => {
+      if (e.target === $(id)) { playSfx("click"); closeModal(id); }
+    });
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      ["nb-modal", "hint-modal", "chapter-modal", "review-modal"].forEach((id) => closeModal(id));
+    }
+  });
 
   // 選關器：注意第三關預覽絕不提前透露時刻與秒差！
   const CHAPTERS = [
@@ -4003,19 +4439,21 @@ function initLastMetroV6() {
       b.innerHTML = `<strong>${ch.title}</strong><span>${ch.desc}</span>`;
       b.onclick = () => {
         playSfx("click");
-        $("chapter-modal").hidden = true;
+        closeModal("chapter-modal");
         jumpToChapterForReplay(ch.id, $("chk-hide-answers").checked);
       };
       grid.appendChild(b);
     });
+    pauseStoryForModal();
     $("chapter-modal").hidden = false;
   }
 
   function jumpToChapterForReplay(chId, hideAnswers) {
     stopVoice(); stopS2SimTimer(); stopS3Timer(); stopS5ReplayTimer();
     const keepMode = state.mode;
+    resetAllStageDOM();
     if (hideAnswers) {
-      // 獨立重玩單關：暫時使用乾淨狀態隱藏答案，並標記 isReplay=true 不覆寫首輪存檔！
+      // 獨立重玩單關：使用乾淨狀態隱藏答案，並標記 isReplay=true 不覆寫首輪存檔！
       state = createFreshState();
       state.mode = keepMode;
       state.isReplay = true;
@@ -4027,6 +4465,18 @@ function initLastMetroV6() {
       if (chId >= 5) { addNote("s4_sync_hook"); addNote("s4_bento_seal"); }
       if (chId >= 6) { addNote("s5_route"); addNote("s5_reflection"); state.s5.partBStatus = "self"; state.s7.physical.whiteToUmbrella = true; }
       if (chId >= 7) { addNote("s6_foley_motive"); addNote("s7_dino_secret"); state.s7.physical.whiteToUmbrella = true; }
+    } else {
+      // 保留答案瀏覽：從主存檔載入（若有），且仍設 isReplay=true 避免覆寫原本進度位置！
+      const saved = loadSavedState();
+      const fresh = createFreshState();
+      if (saved) {
+        state = Object.assign(fresh, saved);
+        ["s1", "s2", "s3", "s4", "s5", "s6", "s7"].forEach((k) => {
+          state[k] = Object.assign(fresh[k], saved[k] || {});
+        });
+      }
+      state.mode = keepMode;
+      state.isReplay = true;
     }
     renderNotebook();
     if (chId === 0) startPrologue();
@@ -4041,13 +4491,14 @@ function initLastMetroV6() {
 
   $("btn-chapters").onclick = () => { playSfx("click"); openChapterModal(); };
   $("btn-cover-chapters").onclick = () => { playSfx("click"); openChapterModal(); };
-  $("btn-close-chapters").onclick = () => { playSfx("click"); $("chapter-modal").hidden = true; };
+  $("btn-close-chapters").onclick = () => { playSfx("click"); closeModal("chapter-modal"); };
 
   $("btn-clear-save").onclick = () => {
     playSfx("warn");
     try { localStorage.removeItem(SAVE_KEY); localStorage.removeItem(FIRST_RUN_KEY); } catch (_) {}
     state = createFreshState();
-    $("chapter-modal").hidden = true;
+    resetAllStageDOM();
+    closeModal("chapter-modal");
     renderNotebook();
     openCover();
   };
@@ -4058,8 +4509,8 @@ function initLastMetroV6() {
     state = createFreshState();
     state.mode = pickedMode;
     state.isReplay = false;
+    resetAllStageDOM();
     renderNotebook();
-    saveState();
     startPrologue();
   };
 
@@ -4067,12 +4518,15 @@ function initLastMetroV6() {
     playSfx("click");
     const saved = loadSavedState();
     if (!saved) { startPrologue(); return; }
+    const pickedMode = state.mode;
     const fresh = createFreshState();
     state = Object.assign(fresh, saved);
     ["s1", "s2", "s3", "s4", "s5", "s6", "s7"].forEach((k) => {
       state[k] = Object.assign(fresh[k], saved[k] || {});
     });
+    state.mode = pickedMode;
     state.isReplay = false;
+    resetAllStageDOM();
     updateModeUI();
     renderNotebook();
     const st = state.currentStage;
@@ -4117,7 +4571,11 @@ function initLastMetroV6() {
     ctx.fill();
   }
 
-  // 啟動初始化
+  // 啟動初始化（還原使用者偏好的模式，不覆寫遊戲存檔）
+  try {
+    const savedMode = localStorage.getItem(MODE_KEY);
+    if (savedMode === "story" || savedMode === "deduction") state.mode = savedMode;
+  } catch (_) {}
   updateMuteUI();
   renderNotebook();
   openCover();

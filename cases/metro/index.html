@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>最後一班捷運｜台北不眠夜・第三案</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1220'/%3E%3Crect x='10' y='18' width='44' height='28' rx='6' fill='none' stroke='%2338bdf8' stroke-width='4'/%3E%3Ccircle cx='22' cy='38' r='3.5' fill='%23f5c451'/%3E%3Ccircle cx='42' cy='38' r='3.5' fill='%23f5c451'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="style.css?v=24">
+  <link rel="stylesheet" href="style.css?v=25">
   <meta name="robots" content="noindex, nofollow">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -31,8 +31,8 @@
       </div>
       <nav class="top-nav" aria-label="站務快捷列">
         <button type="button" class="btn-nav" id="btn-notebook" aria-label="開啟站務筆記本">📓 <span id="nb-count">0</span></button>
-        <button type="button" class="btn-nav" id="btn-hint-top" aria-label="開啟四級協助" hidden>💡 協助</button>
-        <button type="button" class="btn-nav" id="btn-mode-top" aria-label="切換推理或故事模式">模式:推理</button>
+        <button type="button" class="btn-nav" id="btn-hint-top" aria-label="開啟四級協助" hidden>💡</button>
+        <button type="button" class="btn-nav" id="btn-mode-top" aria-label="切換推理或故事模式">推理</button>
         <button type="button" class="btn-nav" id="btn-chapters" aria-label="開啟選關與存檔">選關</button>
         <button type="button" class="btn-nav" id="btn-mute" aria-label="切換靜音" aria-pressed="false">🔊</button>
       </nav>
@@ -58,11 +58,11 @@
         <div class="mode-grid">
           <button type="button" class="mode-btn active" id="btn-pick-deduction" data-mode="deduction" aria-pressed="true">
             <strong>🔍 推理模式</strong>
-            <span>親手操作七大現場機關與多回合訊問（建議首玩・約 45～60 分鐘）</span>
+            <span>親手操作七大現場機關與多回合訊問（建議首玩・<span class="nowrap">約 45–60 分鐘</span>）</span>
           </button>
           <button type="button" class="mode-btn" id="btn-pick-story" data-mode="story" aria-pressed="false">
             <strong>🎬 故事模式</strong>
-            <span>自動演示各關檢驗與重建，保留訊問與結案選擇（約 15～25 分鐘）</span>
+            <span>自動演示各關檢驗與重建，保留訊問與結案選擇（<span class="nowrap">約 15–25 分鐘</span>）</span>
           </button>
         </div>
       </div>
@@ -97,7 +97,7 @@
         <p class="story-text" id="story-text">……</p>
         <div class="story-controls">
           <button type="button" class="btn-dark" id="btn-story-prev" hidden>← 上一句</button>
-          <button type="button" class="btn-dark" id="btn-auto-toggle" aria-pressed="true">自動：開</button>
+          <button type="button" class="btn-dark" id="btn-auto-toggle" aria-pressed="true">自動換句：開</button>
           <button type="button" class="btn-gold btn-story-next" id="btn-story-next">下一句 →</button>
         </div>
       </div>
@@ -107,13 +107,16 @@
     <section class="view" id="view-prologue" hidden aria-labelledby="pro-title">
       <div class="stage-head">
         <div>
-          <span class="stage-kicker">序幕 · 今天不要有事</span>
-          <h2 id="pro-title">凌晨 00:32・詢問處值班檯</h2>
+          <span class="stage-kicker" id="pro-kicker">凌晨 00:32 · 忠孝復興站詢問處</span>
+          <h2 id="pro-title">大夜班值班檯</h2>
         </div>
       </div>
 
       <div class="scene-banner">
-        <img src="art_prologue_noodle.jpg" alt="深夜詢問處泡麵與松江三店保溫瓶" class="scene-img">
+        <img id="pro-scene-img" src="art_prologue_noodle.jpg" alt="深夜詢問處大夜班值班檯" class="scene-img">
+        <div class="story-meta">
+          <span class="meta-chip" id="pro-badge-timer">⏱️ 泡麵計時 03:00</span>
+        </div>
       </div>
 
       <div class="card" id="pro-step-noodle">
@@ -128,7 +131,7 @@
       <div class="card" id="pro-step-umbrella" hidden>
         <p class="lead-p">一名穿西裝的男子快步走近詢問處，掛電話前壓低聲音說：「上次我算錯的，那六個人我自己去講。」他腋下的<strong>深藍長傘</strong>束帶扣「啪」一聲彈開，他立刻反手夾回腋下。幾乎同一瞬間，另一名女子也急匆匆衝向窗口，你的手機鬧鐘偏偏在此刻響起：「泡麵好了」。</p>
         <div class="btn-stack">
-          <button type="button" class="btn-dark btn-lg" id="btn-pro-photo">📸 順手用站務機拍下他腋下長傘的外形（選配存證）</button>
+          <button type="button" class="btn-dark btn-lg" id="btn-pro-photo">📸 拍下他腋下長傘外形（選配存證）</button>
           <button type="button" class="btn-gold btn-xl" id="btn-pro-enter-s1">直接迎向窗口處理失物爭執 →</button>
         </div>
         <div class="feedback-bar" id="pro-feedback" hidden aria-live="polite"></div>
@@ -164,22 +167,24 @@
       <div class="work-card" id="s1-bench">
         <div class="bench-row">
           <span class="mini-label">包體視角</span>
-          <div class="pill-group" id="s1-view-group">
+          <div class="pill-grid-4" id="s1-view-group">
             <button type="button" class="pill-btn active" data-bagview="front">正面</button>
-            <button type="button" class="pill-btn" data-bagview="bottom">翻到底部</button>
+            <button type="button" class="pill-btn" data-bagview="bottom">底部</button>
             <button type="button" class="pill-btn" data-bagview="side">外袋側緣</button>
-            <button type="button" class="pill-btn" data-bagview="tag">拉開名牌套</button>
-            <button type="button" class="pill-btn" id="btn-s1-rotate">↻ 轉動方向</button>
+            <button type="button" class="pill-btn" data-bagview="tag">名牌套</button>
+          </div>
+          <div style="margin-top:6px;">
+            <button type="button" class="btn-dark btn-xs" id="btn-s1-rotate">↻ 轉動正面方向 180°</button>
           </div>
         </div>
         <div class="bench-row">
           <span class="mini-label">鑑別工具</span>
-          <div class="pill-group" id="s1-tool-group">
-            <button type="button" class="pill-btn active" data-tool="eye">👁️ 肉眼</button>
-            <button type="button" class="pill-btn" data-tool="loupe">🔍 放大鏡</button>
-            <button type="button" class="pill-btn" data-tool="light">🔦 側光燈</button>
-            <button type="button" class="pill-btn" data-tool="mirror">🪞 小鏡</button>
-            <button type="button" class="pill-btn" data-tool="ruler">📏 尺</button>
+          <div class="pill-grid-5" id="s1-tool-group">
+            <button type="button" class="pill-btn active" data-tool="eye">👁️肉眼</button>
+            <button type="button" class="pill-btn" data-tool="loupe">🔍放大</button>
+            <button type="button" class="pill-btn" data-tool="light">🔦側光</button>
+            <button type="button" class="pill-btn" data-tool="mirror">🪞小鏡</button>
+            <button type="button" class="pill-btn" data-tool="ruler">📏尺</button>
           </div>
         </div>
 
@@ -194,10 +199,10 @@
           <div class="sub-work-title">經物主同意試拉空外袋拉鍊（留下聲紋紀錄供後續比對）</div>
           <p class="sub-p">拖曳或點按把拉頭從關閉端（0）拉到全開（6）再拉回關閉端（0），感受線結與另一側的阻力差異。</p>
           <input type="range" id="s1-zip-slider" class="range-input" min="0" max="6" step="1" value="0" aria-label="空外袋拉鍊位置">
-          <div class="nudge-row">
-            <button type="button" class="btn-dark btn-sm" id="btn-s1-zip-dec">◀ 往回拉</button>
-            <span class="readout-pill" id="s1-zip-readout">位置：0 / 6（關閉端）</span>
-            <button type="button" class="btn-dark btn-sm" id="btn-s1-zip-inc">往開拉 ▶</button>
+          <div class="nudge-row-3">
+            <button type="button" class="btn-dark btn-sm" id="btn-s1-zip-dec">◀ 回拉</button>
+            <span class="readout-pill" id="s1-zip-readout">0 / 6（關閉）</span>
+            <button type="button" class="btn-dark btn-sm" id="btn-s1-zip-inc">開拉 ▶</button>
           </div>
           <div class="wave-trace" id="s1-zip-trace" aria-live="polite">尚未試拉</div>
         </div>
@@ -217,9 +222,9 @@
         <span class="stage-kicker">第一次初訊 · 驗證林副理說詞</span>
         <p class="lead-p">三項痕跡已核對完成，都支持陳小姐熟悉這只包（仍須正式核身，還不能直接斷言偷竊）。現在換你向林副理提問，測試他是否真的了解這只包：</p>
         <div class="btn-stack" id="s1-q-choices">
-          <button type="button" class="btn-dark btn-lg" data-s1q="bait">「你剛說腳釘沒修過，可底部明明換了兩顆不同款式的腳釘吧？」</button>
-          <button type="button" class="btn-dark btn-lg" data-s1q="direct">「底部其實換過一顆十字頭腳釘，外袋拉鍊也有釣線修補痕跡，你怎麼解釋？」</button>
-          <button type="button" class="btn-dark btn-lg" data-s1q="bag">「這只包名牌套裡放著一顆星星貼紙，你對這件事有什麼說法？」</button>
+          <button type="button" class="btn-dark btn-lg" data-s1q="bait">A.「你剛說腳釘沒修過，可底部明明換了兩顆不同款式的腳釘吧？」</button>
+          <button type="button" class="btn-dark btn-lg" data-s1q="direct">B.「底部其實換過一顆十字頭腳釘，外袋拉鍊也有釣線修補痕跡，你怎麼解釋？」</button>
+          <button type="button" class="btn-dark btn-lg" data-s1q="bag">C.「這只包名牌套裡放著一顆星星貼紙，你對這件事有什麼說法？」</button>
         </div>
         <div class="feedback-bar" id="s1-q-feedback" hidden aria-live="polite"></div>
         <button type="button" class="btn-gold btn-xl" id="btn-s1-finish" hidden>記錄證據並核對林副理的進站截圖 →</button>
@@ -267,22 +272,22 @@
         <div class="sub-work-title">步驟 2｜模擬國父紀念館站「00:20:10 進站」三條通道能否趕上 00:22:00 末班車</div>
         <p class="sub-p">公告註明此為該入口分流管制（其他入口不受影響）。點選通道播放試跑，支援暫停、倒轉與微調：</p>
 
-        <div class="pill-group" id="s2-route-group">
+        <div class="pill-grid-3" id="s2-route-group">
           <button type="button" class="pill-btn active" data-route="escalator">電扶梯</button>
           <button type="button" class="pill-btn" data-route="stairs">樓梯通道</button>
           <button type="button" class="pill-btn" data-route="elevator">無障礙電梯</button>
         </div>
 
-        <div class="canvas-wrap">
+        <div class="canvas-wrap" style="margin-top:8px;">
           <canvas id="s2-sim-canvas" width="680" height="330" aria-label="國父紀念館站通道模擬畫面"></canvas>
         </div>
 
         <input type="range" id="s2-sim-slider" class="range-input" min="0" max="150" step="1" value="0" aria-label="通道試跑時間軸">
         <div class="nudge-row">
-          <button type="button" class="btn-dark btn-sm" id="btn-s2-play">▶ 播放試跑</button>
+          <button type="button" class="btn-dark btn-sm" id="btn-s2-play">▶ 播放</button>
           <button type="button" class="btn-dark btn-sm" id="btn-s2-rev">⏪ 倒轉</button>
-          <button type="button" class="btn-dark btn-sm" id="btn-s2-m5">-5秒</button>
-          <button type="button" class="btn-dark btn-sm" id="btn-s2-p5">+5秒</button>
+          <button type="button" class="btn-dark btn-sm" id="btn-s2-m5">-5s</button>
+          <button type="button" class="btn-dark btn-sm" id="btn-s2-p5">+5s</button>
         </div>
         <div class="check-strip">
           <span class="chk-pill" id="s2-chk-esc">☐ 試跑電扶梯</span>
@@ -306,13 +311,13 @@
         <div class="feedback-bar" id="s2-feedback-c" hidden aria-live="polite"></div>
 
         <div class="sub-work" id="s2-date-verify" hidden>
-          <div class="sub-work-title">核對林副理展示的完整手機畫面與市政府站候車影像</div>
+          <div class="sub-work-title" id="s2-date-title">核對林副理展示的完整手機畫面</div>
           <div class="phone-mock">
             <div class="phone-bar">
               <span>捷運乘車紀錄（今日：2026/12/27）</span>
-              <button type="button" class="btn-outline-tag" id="btn-s2-tap-date">📅 2026/12/26 00:20:10</button>
+              <button type="button" class="btn-outline-tag" id="btn-s2-tap-date">👆 點此核對日期：2026/12/26 00:20:10</button>
             </div>
-            <div class="phone-body">進站：BL17 國父紀念館站・入口分流區｜狀態：已完成刷卡</div>
+            <div class="phone-body">進站：BL17 國父紀念館站・入口分流區<br>狀態：已完成刷卡</div>
           </div>
           <div class="cctv-card" id="s2-cityhall-card" hidden>
             <strong>📹 今晚 00:17:30～00:19:00 市政府站月台候車影像：</strong>
@@ -349,19 +354,19 @@
         <input type="range" id="s3-timeline" class="range-input" min="0" max="7" step="1" value="0" aria-label="車廂事件順序滑桿">
         <div class="nudge-row">
           <button type="button" class="btn-dark btn-sm" id="btn-s3-play">▶ 播放</button>
-          <button type="button" class="btn-dark btn-sm" id="btn-s3-prev-ev">◀ 上一段</button>
-          <button type="button" class="btn-dark btn-sm" id="btn-s3-next-ev">下一段 ▶</button>
-          <button type="button" class="btn-dark btn-sm" id="btn-s3-toggle-rays" aria-pressed="true">視線：開</button>
+          <button type="button" class="btn-dark btn-sm" id="btn-s3-prev-ev">◀ 上段</button>
+          <button type="button" class="btn-dark btn-sm" id="btn-s3-next-ev">下段 ▶</button>
+          <button type="button" class="btn-dark btn-sm" id="btn-s3-toggle-rays" aria-pressed="true">視線:開</button>
         </div>
 
         <div class="bench-row" style="margin-top:10px;">
           <span class="mini-label">切換五位乘客視角（以車門 D1/D2 與扶手校正左右）</span>
-          <div class="pill-group" id="s3-seat-group">
-            <button type="button" class="pill-btn active" data-seat="0">座位 甲</button>
-            <button type="button" class="pill-btn" data-seat="1">座位 乙</button>
-            <button type="button" class="pill-btn" data-seat="2">座位 丙</button>
-            <button type="button" class="pill-btn" data-seat="3">座位 丁</button>
-            <button type="button" class="pill-btn" data-seat="4">座位 戊</button>
+          <div class="pill-grid-5" id="s3-seat-group">
+            <button type="button" class="pill-btn active" data-seat="0">甲</button>
+            <button type="button" class="pill-btn" data-seat="1">乙</button>
+            <button type="button" class="pill-btn" data-seat="2">丙</button>
+            <button type="button" class="pill-btn" data-seat="3">丁</button>
+            <button type="button" class="pill-btn" data-seat="4">戊</button>
           </div>
         </div>
 
@@ -369,18 +374,19 @@
         <div class="dual-canvas">
           <div class="canvas-box">
             <div class="canvas-cap">車廂俯視配置（射線遇第一個遮擋物即停）</div>
-            <canvas id="s3-top-canvas" width="680" height="260" aria-label="第 3 節車廂俯視視線示意圖"></canvas>
+            <canvas id="s3-top-canvas" width="680" height="230" aria-label="第 3 節車廂俯視視線示意圖"></canvas>
           </div>
           <div class="canvas-box">
-            <div class="canvas-cap" id="s3-fpv-cap">座位 甲 第一人稱視野（對照車門與扶手）</div>
-            <canvas id="s3-fpv-canvas" width="680" height="230" aria-label="乘客第一人稱視角畫面"></canvas>
+            <div class="canvas-cap" id="s3-fpv-cap">座位 甲 第一人稱視野</div>
+            <canvas id="s3-fpv-canvas" width="680" height="200" aria-label="乘客第一人稱視角畫面"></canvas>
+            <div class="canvas-cap" id="s3-fpv-status" style="border-top:1px solid #243247;border-bottom:none;color:#fde68a;">請推進事件順序並切換五位乘客核對視野。</div>
           </div>
         </div>
 
         <!-- 分別圈選第一次與第二次碰包視野（不能只選人名） -->
-        <div class="action-row" style="margin-top:10px;">
-          <button type="button" class="btn-gold" id="btn-s3-mark-1">🎯 圈選此視角為「第一次碰包有效視野」</button>
-          <button type="button" class="btn-gold" id="btn-s3-mark-2">🎯 圈選此視角為「第二次碰包有效視野」</button>
+        <div class="btn-stack" style="margin-top:10px;">
+          <button type="button" class="btn-gold btn-lg" id="btn-s3-mark-1">🎯 圈選目前視角為「第一次碰包有效視野」</button>
+          <button type="button" class="btn-dark btn-lg" id="btn-s3-mark-2">🎯 圈選目前視角為「第二次碰包有效視野」</button>
         </div>
 
         <div class="check-strip">
@@ -484,10 +490,10 @@
         <div class="canvas-wrap">
           <canvas id="s4-vec-canvas" width="680" height="290" aria-label="鞋尖與包帶移動方向疊合圖"></canvas>
         </div>
-        <div class="pill-group" style="margin-top:8px;">
-          <button type="button" class="pill-btn active" id="btn-s4-v1">第一次碰包（00:23:58・進站煞車）</button>
-          <button type="button" class="pill-btn" id="btn-s4-v2">第二次碰包（00:24:11・停穩 11 秒後）</button>
-          <button type="button" class="pill-btn" id="btn-s4-bento">🍱 檢視角落便當紙袋</button>
+        <div class="pill-grid-3" style="margin-top:8px;">
+          <button type="button" class="pill-btn active" id="btn-s4-v1">第一次碰包</button>
+          <button type="button" class="pill-btn" id="btn-s4-v2">第二次碰包</button>
+          <button type="button" class="pill-btn" id="btn-s4-bento">🍱 便當紙袋</button>
         </div>
         <div class="info-strip" id="s4-vec-note" style="margin-top:8px;">
           第一次（00:23:58）：列車停穩前 2 秒，鞋與包同向微晃，可由進站煞車解釋。請切看第二次碰包與畫面角落便當紙袋。
@@ -556,13 +562,12 @@
           <button type="button" class="btn-dark" id="btn-s5-reset-path">↩ 清除標記</button>
         </div>
         <div class="action-row" style="margin-top:8px;">
-          <button type="button" class="btn-dark" id="btn-s5-check-locker">🔐 查站內設施門禁</button>
-          <button type="button" class="btn-dark" id="btn-s5-wu-guide">🧭 請老吳帶路（只跳前段）</button>
+          <button type="button" class="btn-dark btn-sm" id="btn-s5-check-locker">🔐 查站內設施門禁</button>
+          <button type="button" class="btn-dark btn-sm" id="btn-s5-wu-guide">🧭 老吳帶路（僅前段）</button>
         </div>
         <div class="feedback-bar" id="s5-feedback-a" aria-live="polite">
           點選格內放置 3 個轉彎點，按下「讓剪影走一次」核對感測紀錄。
         </div>
-        <button type="button" class="btn-gold btn-xl" id="btn-s5-enter-b" hidden>前往寄物櫃旁，展開後半段「跟著白紙走」→</button>
       </div>
 
       <!-- 5B：後半段主機關・固定鏡面光路＋15秒回放（獨立提示從 0 起算！） -->
@@ -573,7 +578,7 @@
         <div class="canvas-wrap">
           <canvas id="s5-optics-canvas" width="680" height="360" aria-label="站內 4×5 固定鏡面光路平面圖"></canvas>
         </div>
-        <div class="nudge-row" style="margin-top:8px;">
+        <div class="pill-grid-3" style="margin-top:8px;">
           <button type="button" class="btn-dark btn-sm" id="btn-s5-ray-undo">↩ 退一步</button>
           <button type="button" class="btn-dark btn-sm" id="btn-s5-ray-clear">清空光路</button>
           <button type="button" class="btn-gold btn-sm" id="btn-s5-ray-verify">✓ 核對光路</button>
@@ -585,27 +590,28 @@
         <!-- 15 秒雙層回放播放器 -->
         <div class="sub-work" id="s5-replay-box" hidden>
           <div class="sub-work-title">15 秒雙重反射回放（00:27:02～00:27:17）</div>
-          <p class="sub-p">畫面同時疊合「直穿（拿傳單旅客）」與「反射（柱後林副理）」。可用單指按鈕或滑桿分開兩層影像，找出哪片白影才是林副理手中的白物：</p>
+          <p class="sub-p">畫面同時疊合「直穿（拿傳單旅客）」與「反射（柱後人物）」。可用下方按鈕分開兩層影像，並拉動時間軸觀察遮擋與白物去向：</p>
 
           <div class="canvas-wrap">
-            <canvas id="s5-replay-canvas" width="680" height="300" aria-label="15秒雙重反射監控回放"></canvas>
+            <canvas id="s5-replay-canvas" width="680" height="420" aria-label="15秒雙重反射監控回放"></canvas>
           </div>
 
           <div class="bench-row" style="margin-top:8px;">
             <span class="mini-label" id="s5-time-readout">回放秒數：第 1 秒 / 15 秒</span>
             <input type="range" id="s5-time-slider" class="range-input" min="0" max="15" step="1" value="1" aria-label="15秒回放時間軸">
           </div>
-          <div class="nudge-row">
+          <div class="pill-grid-3">
             <button type="button" class="btn-dark btn-sm" id="btn-s5-play-r">▶ 播放</button>
             <button type="button" class="btn-dark btn-sm" id="btn-s5-rev-r">⏪ 倒帶</button>
-            <button type="button" class="btn-dark btn-sm" id="btn-s5-split-toggle" aria-pressed="false">分開兩層：關</button>
-            <button type="button" class="btn-dark btn-sm" id="btn-s5-id-check">🔎 核對銀錶/傘柄/衣袖</button>
+            <button type="button" class="btn-dark btn-sm" id="btn-s5-split-toggle" aria-pressed="false">分層：關</button>
           </div>
-
-          <div class="action-row" style="margin-top:10px;">
-            <button type="button" class="btn-dark" id="btn-s5-follow-flyer">追蹤旅客白傳單</button>
-            <button type="button" class="btn-dark" id="btn-s5-mark-src">⭕ 標記此刻為白物來源</button>
-            <button type="button" class="btn-dark" id="btn-s5-mark-dst">⭕ 標記此刻為白物去向</button>
+          <div class="pill-grid-2" style="margin-top:8px;">
+            <button type="button" class="btn-dark btn-sm" id="btn-s5-id-check">🔎 核對人物特徵</button>
+            <button type="button" class="btn-dark btn-sm" id="btn-s5-follow-flyer">追蹤旅客傳單</button>
+          </div>
+          <div class="pill-grid-2" style="margin-top:8px;">
+            <button type="button" class="btn-dark btn-sm" id="btn-s5-mark-src">⭕ 標記白物來源</button>
+            <button type="button" class="btn-dark btn-sm" id="btn-s5-mark-dst">⭕ 標記白物去向</button>
           </div>
 
           <div class="check-strip">
@@ -698,18 +704,20 @@
 
           <!-- 右桌：空外袋 6 格拉鍊＋練習紙＋手機 -->
           <div class="foley-desk">
-            <div class="desk-title">右桌｜M-1108 空外袋（6 格拉鍊）・練習紙・手機</div>
+            <div class="desk-title">右桌｜M-1108 外袋（6 格拉鍊）・白紙・手機</div>
             <p class="desk-sub">從關閉端（0）拉開越過第 4 格再拉回（0），慢速即可，不考手速：</p>
-            <canvas id="s6-zip-canvas" width="520" height="120" aria-label="六格拉鍊互動示意"></canvas>
-            <input type="range" id="s6-zip-slider" class="range-input" min="0" max="6" step="1" value="0" aria-label="右桌外袋拉鍊格位">
-            <div class="nudge-row">
-              <button type="button" class="btn-dark btn-xs" id="btn-s6-zdec">◀ 往回拉</button>
-              <span class="readout-pill" id="s6-zpos">格位：0 / 6</span>
-              <button type="button" class="btn-dark btn-xs" id="btn-s6-zinc">往開拉 ▶</button>
+            <div class="canvas-wrap">
+              <canvas id="s6-zip-canvas" width="520" height="120" aria-label="六格拉鍊互動示意"></canvas>
             </div>
-            <div class="action-row" style="margin-top:6px;">
-              <button type="button" class="btn-dark btn-xs" id="btn-f-paper">抽出練習紙</button>
-              <button type="button" class="btn-dark btn-xs" id="btn-f-cam2">按下手機快門</button>
+            <input type="range" id="s6-zip-slider" class="range-input" min="0" max="6" step="1" value="0" aria-label="右桌外袋拉鍊格位">
+            <div class="nudge-row-3">
+              <button type="button" class="btn-dark btn-xs" id="btn-s6-zdec">◀ 回拉</button>
+              <span class="readout-pill" id="s6-zpos">0 / 6</span>
+              <button type="button" class="btn-dark btn-xs" id="btn-s6-zinc">開拉 ▶</button>
+            </div>
+            <div class="pill-grid-3" style="margin-top:8px;">
+              <button type="button" class="btn-dark btn-xs" id="btn-f-paper">抽出白紙</button>
+              <button type="button" class="btn-dark btn-xs" id="btn-f-cam2">手機快門</button>
               <button type="button" class="btn-dark btn-xs" id="btn-f-reset">↩ 重演</button>
             </div>
             <div class="wave-trace" id="s6-trace-right">右桌尚無聲序</div>
@@ -730,20 +738,20 @@
         <div class="sub-work-title">步驟 3｜核對兩次快門、半月污點封條與通話動機</div>
         <div class="evidence-cards">
           <button type="button" class="ev-card-btn" data-s6ev="shutter1">
-            <strong>00:24:38｜第一次快門</strong>
+            <strong>00:24:38｜第一次快門（待核查 ›）</strong>
             <span>點看車窗反射：另一名乘客正舉起手機自拍。</span>
           </button>
           <button type="button" class="ev-card-btn" data-s6ev="shutter2">
-            <strong>00:24:53｜第二次快門</strong>
+            <strong>00:24:53｜第二次快門（待核查 ›）</strong>
             <span>點看車廂畫面：林副理手機鏡頭朝向膝上白紙面。</span>
           </button>
           <button type="button" class="ev-card-btn" data-s6ev="seal">
-            <strong>00:25:00｜便當紙袋封條（對照第四關影像）</strong>
-            <span>點看特寫：同一張帶半月形污點的藍色封條依然完好連在袋口，未曾撕開！</span>
+            <strong>00:25:00｜便當紙袋封條（待核查 ›）</strong>
+            <span>點看特寫：同一張帶半月形污點的藍色封條依然完好連在袋口！</span>
           </button>
           <button type="button" class="ev-card-btn" data-s6ev="call">
-            <strong>00:25:08～00:25:34｜通話原音</strong>
-            <span>點播原音：「只有單價，總數還沒看到。上次我算錯，那六個師傅下個月還要不要工作？」</span>
+            <strong>00:25:08～00:25:34｜通話原音（待核查 ›）</strong>
+            <span>點看紀錄：「只有單價，總數還沒看到。上次我算錯，那六個師傅下個月還要不要工作？」</span>
           </button>
         </div>
         <div class="feedback-bar" id="s6-ev-detail" aria-live="polite">點選上方四筆關鍵證據逐一核查（至少核查封條與通話）。</div>
@@ -833,9 +841,10 @@
           <div class="bench-row">
             <span class="mini-label">步驟 1：選擇要驗證的事</span>
             <select id="s7-bait-topic" class="select-input" aria-label="要驗證的事">
-              <option value="paper_back">報價明細背面的手繪記號（陳小姐私下告知：六腳恐龍）</option>
-              <option value="umbrella_item">寄物櫃前塞進傘摺裡的白物</option>
+              <option value="paper_back">報價明細背面的手繪記號</option>
+              <option value="umbrella_item">寄物櫃前塞進傘摺的白物</option>
             </select>
+            <div class="sub-p" id="s7-bait-topic-note" style="margin-top:4px;">（陳小姐私下告知：單價明細背面有女兒畫的六腳恐龍）</div>
           </div>
           <div class="bench-row">
             <span class="mini-label">步驟 2：挑選要故意說錯的細節</span>
@@ -843,7 +852,7 @@
           </div>
           <div class="info-strip" id="s7-bait-preview" style="margin-top:8px;"></div>
           <div class="action-row" style="margin-top:8px;">
-            <button type="button" class="btn-dark" id="btn-s7-bait-preview">👀 預覽句子與保密風險</button>
+            <button type="button" class="btn-gold" id="btn-s7-bait-preview">👀 預覽句子與保密風險</button>
           </div>
           <div class="sub-work" id="s7-bait-confirm" hidden>
             <p class="sub-p" id="s7-bait-risk-text"></p>
@@ -863,7 +872,8 @@
 
       <!-- 主動提交警方交接（絕不自動結案！） -->
       <div class="card">
-        <button type="button" class="btn-gold btn-xl" id="btn-s7-open-submit">📋 整理報告並提交警方交接</button>
+        <p class="sub-p">確認已完成想要的追問或物證查核後，再點下方提交結案：</p>
+        <button type="button" class="btn-dark btn-xl" id="btn-s7-open-submit" style="border-color:#f5c451 !important;color:#fde68a !important;">📋 整理報告並提交警方交接</button>
         <div class="sub-work" id="s7-submit-review" hidden>
           <div class="sub-work-title">交接前最終核對（未查清事項將一併載明）</div>
           <div id="s7-submit-summary" class="summary-list"></div>
@@ -957,11 +967,11 @@
         <button type="button" class="btn-dark btn-sm" id="btn-close-hint">關閉 ✕</button>
       </div>
       <p class="sub-p">可直接點選任一等級查看，無須逐級解鎖；第四級會播放示範並說明推理理由。</p>
-      <div class="pill-group" id="hint-level-btns">
+      <div class="pill-grid-2" id="hint-level-btns">
         <button type="button" class="pill-btn" data-hlevel="1">第 1 級｜方向</button>
         <button type="button" class="pill-btn" data-hlevel="2">第 2 級｜關鍵點</button>
         <button type="button" class="pill-btn" data-hlevel="3">第 3 級｜部分示範</button>
-        <button type="button" class="pill-btn" data-hlevel="4">第 4 級｜完整示範與理由</button>
+        <button type="button" class="pill-btn" data-hlevel="4">第 4 級｜完整示範</button>
       </div>
       <div class="hint-body" id="hint-body">請點選上方任一協助等級。</div>
       <button type="button" class="btn-gold btn-lg" id="btn-hint-run-demo" hidden>▶ 立即在關卡中播放第四級示範</button>
@@ -1003,7 +1013,7 @@
     </div>
   </div>
 
-  <script src="script.js?v=24"></script>
+  <script src="script.js?v=25"></script>
 
 <!-- PWA 手機體驗補強：防繞過檢查＋iPhone 首次觸控解鎖音效＋返回合輯浮動鈕 -->
 <script>
@@ -1017,7 +1027,7 @@
 </script>
 <style>
   .pwa-back-home{
-    position:fixed; left:10px; top:calc(env(safe-area-inset-top, 0px) + 8px); z-index:9999;
+    position:fixed; left:10px; top:calc(env(safe-area-inset-top, 0px) + 8px); z-index:200;
     background:rgba(11,14,20,0.86); color:#f3e8d2; border:1px solid rgba(243,232,210,0.38);
     border-radius:999px; padding:5px 12px; font-size:12px; font-weight:700; line-height:1.3;
     text-decoration:none; backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px);
@@ -1029,7 +1039,7 @@
     top:calc(env(safe-area-inset-top, 0px) + 44px) !important;
   }
   .app-shell{
-    padding-top:calc(env(safe-area-inset-top, 0px) + 118px) !important;
+    padding-top:calc(env(safe-area-inset-top, 0px) + 122px) !important;
   }
   #spot-banner{
     top:calc(env(safe-area-inset-top, 0px) + 96px) !important;
