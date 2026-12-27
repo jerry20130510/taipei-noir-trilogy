@@ -1,4 +1,4 @@
-const CACHE_NAME = 'tw-midnight-trilogy-pwa-v26';
+const CACHE_NAME = 'tw-midnight-trilogy-pwa-v27';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -19,7 +19,7 @@ self.addEventListener('install', event => {
 self.addEventListener('activate', event => {
   event.waitUntil(
     caches.keys().then(keys => Promise.all(
-      keys.filter(k => k !== CACHE_NAME).map(k => caches.delete(k))
+      keys.filter(k => k.startsWith('tw-midnight-trilogy-pwa-') && k !== CACHE_NAME).map(k => caches.delete(k))
     )).then(() => self.clients.claim())
   );
 });

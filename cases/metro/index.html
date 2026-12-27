@@ -3,15 +3,16 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>最後一班捷運｜台北不眠夜・第三案</title>
+  <title>最後一班捷運 6.4｜台北不眠夜・第三案</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1220'/%3E%3Crect x='10' y='18' width='44' height='28' rx='6' fill='none' stroke='%2338bdf8' stroke-width='4'/%3E%3Ccircle cx='22' cy='38' r='3.5' fill='%23f5c451'/%3E%3Ccircle cx='42' cy='38' r='3.5' fill='%23f5c451'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="style.css?v=26">
+  <link rel="stylesheet" href="style.css?v=27">
   <meta name="robots" content="noindex, nofollow">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="theme-color" content="#0b0e14">
   <link rel="icon" href="../../icons/icon-180.png">
   <link rel="apple-touch-icon" href="../../icons/icon-180.png">
+
 </head>
 <body>
   <!-- 頂部固定導覽（含頂部安全區實心背板，防止捲動穿透） -->
@@ -45,7 +46,7 @@
       <div class="cover-hero">
         <img src="station.jpg" alt="台北捷運忠孝復興站深夜大夜班站務詢問處" class="cover-img">
         <div class="cover-overlay">
-          <span class="badge-gold">台北不眠夜・第三案</span>
+          <span class="badge-gold">台北不眠夜・第三案　｜　6.4 版</span>
           <h1 id="cover-title">最後一班捷運<br><span class="title-sub">末班車的遺失公事包</span></h1>
           <p class="cover-lead">
             凌晨 00:32，忠孝復興站大夜班。末班車清車拾獲一只 M-1108 公事包，兩名乘客同時衝到窗口認領。先把包還給真正的失主，再追查失蹤的報價明細。
@@ -113,25 +114,28 @@
       </div>
 
       <div class="scene-banner">
-        <img id="pro-scene-img" src="art_prologue_noodle.jpg?v=26" alt="深夜詢問處大夜班值班檯" class="scene-img">
+        <button id="food64" class="spot64" type="button" aria-label="查看桌上的泡麵"></button>
+        <button id="look64" class="spot64" type="button" aria-label="查看男子夾著的物品" hidden></button>
+        <img id="pro-scene-img" src="art_prologue_noodle.jpg?v=27" alt="深夜詢問處大夜班值班檯" class="scene-img">
         <div class="story-meta">
-          <span class="meta-chip" id="pro-badge-timer">⏱️ 泡麵計時 03:00</span>
+          <span class="meta-chip" id="pro-badge-timer">⏱️ 泡麵倒數 01:00</span>
         </div>
       </div>
 
       <div class="card" id="pro-step-noodle">
-        <p class="lead-p">凌晨 00:32，台北捷運忠孝復興站大夜班。你的牛肉泡麵剛泡好，老吳才剛念完「今天到現在半個人都沒掉東西」，阿美的對講機就響了——末班車撿到一只 <strong>M-1108</strong> 公事包。</p>
-        <p class="sub-p">在兩名乘客衝過來之前，這碗泡麵你要怎麼處理？</p>
-        <div class="btn-stack">
+        <p class="lead-p">凌晨 00:32，台北捷運忠孝復興站大夜班。你的牛肉泡麵還剩一分鐘，老吳才剛念完「今天到現在半個人都沒掉東西」，阿美的對講機就響了——末班車撿到一只 <strong>M-1108</strong> 公事包。</p>
+        <p class="sub-p">點一下桌上的泡麵，決定接下來怎麼辦。</p>
+        <div id="choices64" class="btn-stack" hidden>
           <button type="button" class="btn-dark btn-lg" id="btn-pro-eat">🍜 趁還沒人來，先趕快吃兩口再蓋好</button>
           <button type="button" class="btn-dark btn-lg" id="btn-pro-leave">⏱️ 先蓋著壓住免洗筷，專心接通報</button>
         </div>
       </div>
 
       <div class="card" id="pro-step-umbrella" hidden>
-        <p class="lead-p">一名穿西裝的男子快步走近詢問處，掛電話前壓低聲音說：「上次我算錯的，那六個人我自己去講。」他腋下的<strong>深藍長傘</strong>束帶扣「啪」一聲彈開，他立刻反手夾回腋下。幾乎同一瞬間，另一名女子也急匆匆衝向窗口，你的手機鬧鐘偏偏在此刻響起：「泡麵好了」。</p>
+        <p class="lead-p">手機鬧鐘響了。窗口外傳來「啪」的一聲，穿西裝的男子趕緊把東西夾回腋下。他怎麼夾得這麼緊？點畫面查看，或先處理失物。</p>
         <div class="btn-stack">
-          <button type="button" class="btn-dark btn-lg" id="btn-pro-photo">📸 拍下他腋下長傘外形（選配存證）</button>
+          <div id="zoom64" hidden><div class="lens64"><img src="booth_confront.jpg?v=27" alt="林副理腋下的長傘與鬆開的束帶"></div><p>00:33　黑色彎柄，深藍傘布。束帶垂在手臂下方。</p></div>
+          <button type="button" class="btn-dark btn-lg" id="btn-pro-photo" hidden>拍下長傘外形</button>
           <button type="button" class="btn-gold btn-xl" id="btn-pro-enter-s1">直接迎向窗口處理失物爭執 →</button>
         </div>
         <div class="feedback-bar" id="pro-feedback" hidden aria-live="polite"></div>
@@ -190,6 +194,7 @@
 
         <div class="canvas-wrap">
           <canvas id="s1-canvas" width="680" height="400" aria-label="M-1108 公事包互動鑑別檯"></canvas>
+          <canvas hidden id="s1-detail" width="360" height="180" aria-label="剛點選的局部放大圖"></canvas>
         </div>
 
         <div class="hotspot-row" id="s1-inspect-actions"></div>
@@ -313,15 +318,25 @@
         <div class="sub-work" id="s2-date-verify" hidden>
           <div class="sub-work-title" id="s2-date-title">核對林副理展示的完整手機畫面</div>
           <div class="phone-mock">
-            <div class="phone-bar">
-              <span>捷運乘車紀錄（今日：2026/12/27）</span>
-              <button type="button" class="btn-outline-tag" id="btn-s2-tap-date">👆 點此核對日期：2026/12/26 00:20:10</button>
+            <p>值班日曆　2026/12/27<br>放大紀錄，點選與今晚不符的欄位。</p>
+            <button type="button" class="btn-dark" id="s2-zoom" aria-expanded="false">放大手機截圖</button>
+            <div id="s2-receipt" hidden>
+              <strong>捷運乘車紀錄</strong>
+              <button type="button" id="btn-s2-tap-date">2026/12/26</button>
+              <button type="button">00:20:10</button>
+              <button type="button">國父紀念館站</button>
+              <button type="button">進站刷卡成功</button>
             </div>
-            <div class="phone-body">進站：BL17 國父紀念館站・入口分流區<br>狀態：已完成刷卡</div>
+            <p id="s2-field-tip" role="status"></p>
           </div>
           <div class="cctv-card" id="s2-cityhall-card" hidden>
-            <strong>📹 今晚 00:17:30～00:19:00 市政府站月台候車影像：</strong>
-            林副理原本站在 2 車候車線，聽見陳小姐講電話提到「單價明細在外袋，總價正本鎖裡面」後，立刻往旁移動改排 3 車，於 00:19 與陳小姐上同一班車。
+            <strong>市政府站月台 · 候車影像重建</strong>
+            <canvas id="s2-city" width="680" height="340" aria-label="林副理和陳小姐的候車位置"></canvas>
+            <label for="s2-city-time">拖動回放，找出林副理改排第三車的第一個畫面。</label>
+            <input id="s2-city-time" type="range" min="0" max="4" class="range-input" value="0">
+            <output id="s2-city-desc"></output>
+            <button type="button" class="btn-dark btn-lg" id="s2-city-check">標記這個時刻</button>
+            <p id="s2-city-result" role="status"></p>
           </div>
           <button type="button" class="btn-gold btn-xl" id="btn-s2-finish" hidden>記下破綻，進入車廂目擊重建 →</button>
         </div>
@@ -374,11 +389,11 @@
         <div class="dual-canvas">
           <div class="canvas-box">
             <div class="canvas-cap">車廂俯視配置（射線遇第一個遮擋物即停）</div>
-            <canvas id="s3-top-canvas" width="680" height="230" aria-label="第 3 節車廂俯視視線示意圖"></canvas>
+            <canvas id="s3-top-canvas" width="680" height="312" aria-label="第 3 節車廂俯視視線示意圖"></canvas>
           </div>
           <div class="canvas-box">
             <div class="canvas-cap" id="s3-fpv-cap">座位 甲 第一人稱視野</div>
-            <canvas id="s3-fpv-canvas" width="680" height="200" aria-label="乘客第一人稱視角畫面"></canvas>
+            <canvas id="s3-fpv-canvas" width="680" height="260" aria-label="乘客第一人稱視角畫面"></canvas>
             <div class="canvas-cap" id="s3-fpv-status" style="border-top:1px solid #243247;border-bottom:none;color:#fde68a;">請推進事件順序並切換五位乘客核對視野。</div>
           </div>
         </div>
@@ -496,7 +511,7 @@
           <button type="button" class="pill-btn" id="btn-s4-bento">🍱 便當紙袋</button>
         </div>
         <div class="info-strip" id="s4-vec-note" style="margin-top:8px;">
-          第一次（00:23:58）：列車停穩前 2 秒，鞋與包同向微晃，可由進站煞車解釋。請切看第二次碰包與畫面角落便當紙袋。
+          第一次（00:23:58）：觀察鞋尖與包帶的移動方向。請切看第二次碰包與畫面角落便當紙袋。
         </div>
 
         <p class="sub-p" style="margin-top:10px;">根據聯播結果，哪一項動作與林副理「煞車不小心碰到」的說法直接矛盾？</p>
@@ -593,7 +608,7 @@
           <p class="sub-p">畫面同時疊合「直穿（拿傳單旅客）」與「反射（柱後人物）」。可用下方按鈕分開兩層影像，並拉動時間軸觀察遮擋與白物去向：</p>
 
           <div class="canvas-wrap">
-            <canvas id="s5-replay-canvas" width="680" height="420" aria-label="15秒雙重反射監控回放"></canvas>
+            <p id="s5-guide" class="sub-p" aria-live="polite"></p><canvas id="s5-replay-canvas" width="680" height="420" aria-label="15秒雙重反射監控回放"></canvas>
           </div>
 
           <div class="bench-row" style="margin-top:8px;">
@@ -605,15 +620,6 @@
             <button type="button" class="btn-dark btn-sm" id="btn-s5-rev-r">⏪ 倒帶</button>
             <button type="button" class="btn-dark btn-sm" id="btn-s5-split-toggle" aria-pressed="false">分層：關</button>
           </div>
-          <div class="pill-grid-2" style="margin-top:8px;">
-            <button type="button" class="btn-dark btn-sm" id="btn-s5-id-check">🔎 核對人物特徵</button>
-            <button type="button" class="btn-dark btn-sm" id="btn-s5-follow-flyer">追蹤旅客傳單</button>
-          </div>
-          <div class="pill-grid-2" style="margin-top:8px;">
-            <button type="button" class="btn-dark btn-sm" id="btn-s5-mark-src">⭕ 標記白物來源</button>
-            <button type="button" class="btn-dark btn-sm" id="btn-s5-mark-dst">⭕ 標記白物去向</button>
-          </div>
-
           <div class="check-strip">
             <span class="chk-pill" id="s5-chk-board">☐ 驗證背板遮擋差異</span>
             <span class="chk-pill" id="s5-chk-id">☐ 核對反射人物特徵</span>
@@ -654,7 +660,7 @@
       <!-- 6A：選出正確車廂錄音區段（不含上一站黃傘聲） -->
       <div class="work-card" id="s6-part-a">
         <div class="sub-work-title">步驟 1｜從阿哲原始錄音中，依站內廣播選出「敦化離站至復興開門」區段</div>
-        <p class="sub-p">點按試聽各段廣播與環境特徵（支援無聲文字與波形節奏顯示），選出正確區段：</p>
+        <p class="sub-p">逐段試聽三段廣播，靜音可讀字幕。重點選取要採用的片段，再按確認。</p>
         <div class="btn-stack" id="s6-clip-list">
           <button type="button" class="btn-dark btn-lg clip-btn" data-clip="A">
             <strong>錄音片段 A</strong>
@@ -669,6 +675,7 @@
             <span>廣播：「本列車已完成清車」｜錄有月台空調低頻與腳步殘響</span>
           </button>
         </div>
+        <button type="button" id="clip-confirm" class="btn-gold">確認選擇</button>
         <div class="feedback-bar" id="s6-fb-a" aria-live="polite">
           先聽廣播確認區段範圍，別被上一站的黃傘落地聲干擾。
         </div>
@@ -705,7 +712,7 @@
           <!-- 右桌：空外袋 6 格拉鍊＋練習紙＋手機 -->
           <div class="foley-desk">
             <div class="desk-title">右桌｜M-1108 外袋（6 格拉鍊）・白紙・手機</div>
-            <p class="desk-sub">從關閉端（0）拉開越過第 4 格再拉回（0），慢速即可，不考手速：</p>
+            <p class="desk-sub">先完成左桌，再拉到第 5 或 6 格，抽紙、拍照，最後回拉至 0。</p>
             <div class="canvas-wrap">
               <canvas id="s6-zip-canvas" width="520" height="120" aria-label="六格拉鍊互動示意"></canvas>
             </div>
@@ -729,7 +736,7 @@
           <button type="button" class="btn-dark" id="btn-s6-compare-both">比對兩桌完整聲序進入核對</button>
         </div>
         <div class="feedback-bar" id="s6-fb-b" aria-live="polite">
-          先在左桌試演便當說法，再到右桌親手將拉鍊從 0 拉開越過第 4 格並拉回 0，比對去回程是否正好反向重現。
+          先撕封條、掰筷、拍晚餐，再到右桌重演。
         </div>
       </div>
 
@@ -739,22 +746,29 @@
         <div class="evidence-cards">
           <button type="button" class="ev-card-btn" data-s6ev="shutter1">
             <strong>00:24:38｜第一次快門（待核查 ›）</strong>
-            <span>點看車窗反射：另一名乘客正舉起手機自拍。</span>
+            <span>放大車窗反射，找出按快門的人。</span>
           </button>
           <button type="button" class="ev-card-btn" data-s6ev="shutter2">
             <strong>00:24:53｜第二次快門（待核查 ›）</strong>
-            <span>點看車廂畫面：林副理手機鏡頭朝向膝上白紙面。</span>
+            <span>放大車廂畫面，找出手機對準的位置。</span>
           </button>
           <button type="button" class="ev-card-btn" data-s6ev="seal">
             <strong>00:25:00｜便當紙袋封條（待核查 ›）</strong>
-            <span>點看特寫：同一張帶半月形污點的藍色封條依然完好連在袋口！</span>
+            <span>比對兩個時點的封條。</span>
           </button>
           <button type="button" class="ev-card-btn" data-s6ev="call">
             <strong>00:25:08～00:25:34｜通話原音（待核查 ›）</strong>
-            <span>點看紀錄：「只有單價，總數還沒看到。上次我算錯，那六個師傅下個月還要不要工作？」</span>
+            <span>聽通話，核對訊息與缺少的資料。</span>
           </button>
         </div>
-        <div class="feedback-bar" id="s6-ev-detail" aria-live="polite">點選上方四筆關鍵證據逐一核查（至少核查封條與通話）。</div>
+        <div class="phone-mock" id="call64" hidden><div class="phone-bar">00:25:08～00:25:34　通話紀錄</div><div class="phone-body">新訊息　｜　副理，明天六個人照常集合嗎？</div></div>
+        <details id="pair64" hidden><summary>並排核對兩次快門（點照片可放大）</summary><div class="shots64"><button id="left64"><img src="shutter1.jpg" alt="第一次快門">00:24:38</button><button id="right64"><img src="shutter2.jpg" alt="第二次快門">00:24:53</button></div></details>
+        <div id="s6-enlarge" hidden>
+          <p class="sub-p" id="s6-instruction"></p>
+          <div class="canvas-wrap"><canvas width="680" height="290" id="s6-before" hidden></canvas>
+          <canvas width="680" height="290" id="s6-focus"></canvas></div>
+        </div>
+        <div class="feedback-bar" id="s6-ev-detail" aria-live="polite">點選上方四筆關鍵證據逐一核查（含兩次快門）。</div>
 
         <div class="sub-work" style="margin-top:10px;">
           <div class="sub-work-title">勾選所有「有直接證據支持、不越界推論」的敘述：</div>
@@ -791,7 +805,7 @@
       </div>
 
       <div class="scene-banner">
-        <img src="booth_confront.jpg" alt="站務室審訊對峙" class="scene-img">
+        <img src="booth_confront.jpg?v=27" alt="站務室審訊對峙" class="scene-img">
       </div>
 
       <!-- 實時審訊狀態列（記錄已說出口資訊與物證進度） -->
@@ -825,7 +839,7 @@
           <div class="btn-stack" id="s7-ask-list"></div>
           <div class="action-row" style="margin-top:8px;">
             <button type="button" class="btn-dark btn-sm" id="btn-s7-silence">🤫 保持沉默施壓</button>
-            <button type="button" class="btn-dark btn-sm" id="btn-s7-review">🔍 回查第一幕與前關影像</button>
+            <button type="button" class="btn-dark btn-sm" id="btn-s7-review">🔍 回查傘形影像</button>
           </div>
         </div>
 
@@ -867,6 +881,41 @@
         <div class="s7-panel" id="s7-panel-physical" hidden>
           <p class="sub-p">即使林副理拒答或保密已洩露，只要集齊以下三項實物線索，警方即可依法詢問並請當事人自願開傘確認：</p>
           <div class="btn-stack" id="s7-physical-list"></div>
+          <section id="s7-inspect" class="sub-work" hidden>
+            <h3 id="s7-instruction"></h3>
+            <div id="s7-replay" hidden>
+              <canvas id="s7-frame" width="680" height="420" aria-label="第五關雙重反射回放"></canvas>
+              <label for="s7-second" id="s7-time"></label>
+              <input id="s7-second" type="range" min="0" max="15" value="4">
+              <div class="action-row">
+                <button type="button" class="btn-dark" id="s7-source">第 4 秒 · 西裝</button>
+                <button type="button" class="btn-dark" id="s7-dest">第 12 秒 · 長傘</button>
+              </div>
+            </div>
+            <div id="archive64" hidden>
+              <p>序幕沒有拍照。調閱詢問處監視器，找出兩人抵達窗口的畫面，點選男子夾著的物品。</p>
+              <div class="scene-banner"><img id="archive-img" src="station.jpg" alt="詢問處監視器"><button id="capture64" class="spot64" aria-label="擷取窗口畫面" hidden></button></div>
+              <label for="archive-time" id="archive-label">00:31</label>
+              <input class="range-input" id="archive-time" type="range" min="31" max="33" value="31">
+            </div>
+            <div id="s7-photos" hidden>
+              <div id="s7-early">
+                <p>00:26:30 · 月台監視器｜抵達寄物櫃前</p>
+                <div class="compare64"><img src="umbrella_before.jpg" alt="月台傘形重建"><img id="slide64" src="umbrella_after.jpg" alt="窗口傘形重建"></div>
+                <label for="compare64">傘形等比例重建　｜　拖曳比對月台與窗口</label>
+                <input id="compare64" type="range" value="0" min="0" max="100">
+                <div class="action-row"><button class="btn-dark" id="early64">月台</button><button class="btn-dark" id="late64">窗口</button></div>
+                <p>00:27:14 · 反射畫面中，白物移入傘摺。</p>
+              </div>
+              <p id="s7-source-name"></p>
+              <div id="s7-target">
+                <img src="umbrella_after.jpg" alt="深藍傘近景，請選擇要檢查的位置" id="s7-late">
+                <span id="s7-ring" hidden></span>
+              </div>
+
+            </div>
+            <p id="s7-result" role="status"></p>
+          </section>
         </div>
       </div>
 
@@ -1013,102 +1062,7 @@
     </div>
   </div>
 
-  <script src="script.js?v=26"></script>
-
-<!-- PWA 手機體驗補強：防繞過檢查＋iPhone 首次觸控解鎖音效＋返回合輯浮動鈕 -->
-<script>
-(function(){
-  try {
-    if (localStorage.getItem('tw_trilogy_gate_ok_v1') !== '64d1012aa7f89a7f') {
-      location.replace('../../index.html');
-    }
-  } catch(e) {}
-})();
-</script>
-<style>
-  .pwa-back-home{
-    position:fixed; left:10px; top:calc(env(safe-area-inset-top, 0px) + 8px); z-index:200;
-    background:rgba(11,14,20,0.86); color:#f3e8d2; border:1px solid rgba(243,232,210,0.38);
-    border-radius:999px; padding:5px 12px; font-size:12px; font-weight:700; line-height:1.3;
-    text-decoration:none; backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px);
-    box-shadow:0 2px 8px rgba(0,0,0,0.4);
-  }
-  .pwa-back-home:active{ transform:scale(0.96); }
-  /* 避開左上角「← 合輯」浮動鈕，確保 390px 手機頂部標題零重疊 */
-  header{
-    top:calc(env(safe-area-inset-top, 0px) + 44px) !important;
-  }
-  .app-shell{
-    padding-top:calc(env(safe-area-inset-top, 0px) + 122px) !important;
-  }
-  #spot-banner{
-    top:calc(env(safe-area-inset-top, 0px) + 96px) !important;
-  }
-  #notebook-drawer, #map-drawer{
-    padding-top:calc(env(safe-area-inset-top, 0px) + 46px) !important;
-  }
-  /* 修正 iOS Safari 自動 focus / 黏滯 hover 導致的黃底淺黃字低對比問題 */
-  #start, #start:hover, #start:focus, #start:focus-visible, #start:active,
-  #act, #act:hover, #act:focus, #act:focus-visible, #act:active,
-  dialog:not(.call) #actions button:first-child,
-  dialog:not(.call) #actions button:first-child:hover,
-  dialog:not(.call) #actions button:first-child:focus,
-  dialog:not(.call) #actions button:first-child:focus-visible,
-  dialog:not(.call) #actions button:first-child:active{
-    background:#ffcf80 !important;
-    color:#161108 !important;
-    -webkit-text-fill-color:#161108 !important;
-    border-color:#ffcf80 !important;
-    font-weight:700 !important;
-  }
-  #start:hover, #act:hover, dialog:not(.call) #actions button:first-child:hover{
-    background:#ffe0a3 !important;
-  }
-  dialog.call #actions button,
-  dialog.call #actions button:first-child,
-  dialog.call #actions button:hover,
-  dialog.call #actions button:first-child:hover,
-  dialog.call #actions button:focus,
-  dialog.call #actions button:focus-visible,
-  dialog.call #actions button:active{
-    background:#142b34 !important;
-    color:#fff7e6 !important;
-    -webkit-text-fill-color:#fff7e6 !important;
-    border:1px solid rgba(126,232,210,0.55) !important;
-    font-weight:700 !important;
-    text-align:left !important;
-  }
-  dialog.call #actions button:hover,
-  dialog.call #actions button:focus-visible,
-  dialog.call #actions button:active{
-    background:#1e3f4c !important;
-    border-color:#ffcf80 !important;
-    color:#ffffff !important;
-    -webkit-text-fill-color:#ffffff !important;
-  }
-</style>
-<a class="pwa-back-home" href="../../index.html" aria-label="返回三部曲合輯">← 合輯</a>
-<script>
-(function(){
-  function unlockAudio(){
-    try {
-      var AC = window.AudioContext || window.webkitAudioContext;
-      if (AC) {
-        var ctx = new AC();
-        if (ctx.state === 'suspended') ctx.resume();
-        var buf = ctx.createBuffer(1, 1, 22050);
-        var src = ctx.createBufferSource();
-        src.buffer = buf; src.connect(ctx.destination); src.start(0);
-        setTimeout(function(){ try { ctx.close(); } catch(e){} }, 150);
-      }
-    } catch(e){}
-    window.removeEventListener('touchstart', unlockAudio, true);
-    window.removeEventListener('pointerdown', unlockAudio, true);
-  }
-  window.addEventListener('touchstart', unlockAudio, { capture: true, passive: true });
-  window.addEventListener('pointerdown', unlockAudio, { capture: true, passive: true });
-})();
-</script>
-
+  <a class="pwa-back-home" href="../../index.html" aria-label="返回三部曲合輯">← 合輯</a>
+  <script src="script.js?v=27"></script>
 </body>
 </html>
